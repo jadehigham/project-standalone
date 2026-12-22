@@ -384,6 +384,8 @@ void WLibrarySidebar::mousePressEvent(QMouseEvent* event) {
     if (event->buttons().testFlag(Qt::RightButton)) {
         return;
     }
+    const QPersistentModelIndex pressed(indexAt(event->pos()));
+    const bool wasExpanded = pressed.isValid() && isExpanded(pressed);
     QTreeView::mousePressEvent(event);
 
     // Touch ergonomics: tapping a leaf row collapses the sidebar so the
@@ -394,6 +396,9 @@ void WLibrarySidebar::mousePressEvent(QMouseEvent* event) {
         return;
     }
     bool leaf = !idx.model()->hasChildren(idx);
+    if (!leaf && m_tapExpands && pressed == idx) {
+        mousePressExpand(idx, wasExpanded);
+    }
     if (leaf) {
         emit leafIndexActivated(idx);
         emit leafItemActivated(idx.data(Qt::DisplayRole).toString());
@@ -401,6 +406,55 @@ void WLibrarySidebar::mousePressEvent(QMouseEvent* event) {
                                    QStringLiteral("sidebar_visible")),
                 0);
     }
+}
+
+void WLibrarySidebar::mousePressExpand(const QModelIndex& index, bool wasExpanded) {
+    // A press on the arrow has been handled by QTreeView already.
+    if (isExpanded(index) == wasExpanded) {
+        setExpanded(index, !wasExpanded);
+    }
+}
+
+void WLibrarySidebar::rowsInserted(const QModelIndex& parent, int start, int end) {
+    QTreeView::rowsInserted(parent, start, end);
+    if (m_expandedFeatureTitles.isEmpty() || !parent.isValid()) {
+        return;
+    }
+    // Either a drive came in below a feature, or its playlists below the drive.
+    const QModelIndex feature = parent.parent().isValid() ? parent.parent() : parent;
+    if (feature.parent().isValid() ||
+            !m_expandedFeatureTitles.contains(
+                    feature.data(Qt::DisplayRole).toString(), Qt::CaseInsensitive)) {
+        return;
+    }
+    queueExpandFeature(feature);
+}
+
+void WLibrarySidebar::setExpandedFeatures(const QStringList& titles) {
+    m_expandedFeatureTitles = titles;
+    // Drives that were in before this view existed insert no rows any more.
+    for (int row = 0; model() && row < model()->rowCount(); ++row) {
+        const QModelIndex feature = model()->index(row, 0);
+        if (titles.contains(feature.data(Qt::DisplayRole).toString(), Qt::CaseInsensitive)) {
+            queueExpandFeature(feature);
+        }
+    }
+}
+
+void WLibrarySidebar::queueExpandFeature(const QModelIndex& feature) {
+    // Queued: the sidebar model may still be inside an insert here.
+    QMetaObject::invokeMethod(
+            this,
+            [this, feature = QPersistentModelIndex(feature)] {
+                if (!feature.isValid()) {
+                    return;
+                }
+                expand(feature);
+                for (int row = 0; row < model()->rowCount(feature); ++row) {
+                    expand(model()->index(row, 0, feature));
+                }
+            },
+            Qt::QueuedConnection);
 }
 
 void WLibrarySidebar::focusInEvent(QFocusEvent* event) {

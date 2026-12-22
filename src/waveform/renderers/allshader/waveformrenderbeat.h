@@ -35,6 +35,8 @@ class allshader::WaveformRenderBeat final : public allshader::WaveformRenderer {
     mixxx::RGBAShader m_shader;
     QColor m_color;
     QColor m_downbeatColor;
+    // <BeatTickLength>: pixels, 0 draws full beat lines.
+    int m_tickLength = 0;
     VertexData m_vertices;
     RGBAData m_colors;
     float m_devicePixelRatio;

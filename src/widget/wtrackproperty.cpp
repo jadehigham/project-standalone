@@ -58,6 +58,12 @@ void WTrackProperty::setup(const QDomNode& node, const SkinContext& context) {
         return;
     }
 
+    // Not a Qt property of Track, see getPropertyStringFromTrack().
+    if (property == QLatin1String("fileType")) {
+        m_displayProperty = property;
+        return;
+    }
+
     // Check if property with that name exists in Track class
     int propertyIndex = Track::staticMetaObject.indexOfProperty(property.toUtf8().constData());
     if (propertyIndex == -1) {
@@ -120,6 +126,9 @@ void WTrackProperty::updateLabel() {
 const QString WTrackProperty::getPropertyStringFromTrack(QString& property) const {
     if (property.isEmpty() || !m_pCurrentTrack) {
         return {};
+    }
+    if (property == QLatin1String("fileType")) {
+        return m_pCurrentTrack->getType().toUpper();
     }
     QVariant propVar = m_pCurrentTrack->property(property.toUtf8().constData());
     if (propVar.isValid() && propVar.canConvert<QString>()) {

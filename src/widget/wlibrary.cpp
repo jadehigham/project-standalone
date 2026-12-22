@@ -7,6 +7,7 @@
 #include "moc_wlibrary.cpp"
 #include "skin/legacy/skincontext.h"
 #include "util/math.h"
+#include "widget/wrx3panels.h"
 #include "widget/wtracktableview.h"
 
 WLibrary::WLibrary(QWidget* parent)
@@ -23,6 +24,7 @@ void WLibrary::setup(const QDomNode& node, const SkinContext& context) {
                     node,
                     "ShowButtonText",
                     true);
+    m_bLoadButtons = context.selectBool(node, "LoadButtons", false);
     m_trackTableBackgroundColorOpacity = math_clamp(
             context.selectDouble(
                     node,
@@ -46,6 +48,11 @@ bool WLibrary::registerView(const QString& name, QWidget* pView) {
     }
     addWidget(pView);
     m_viewMap[name] = pView;
+    if (m_bLoadButtons) {
+        if (auto* pTrackTable = qobject_cast<WTrackTableView*>(pView)) {
+            new WRx3LoadButtons(pTrackTable);
+        }
+    }
     return true;
 }
 

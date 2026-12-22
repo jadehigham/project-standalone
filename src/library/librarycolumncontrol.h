@@ -39,6 +39,11 @@ class LibraryColumnControl : public QObject {
     // where Library is never instantiated.
     static LibraryColumnControl* tryInstance();
 
+    /// `[Library],TitleFirst`: lists start with the title instead of the artist.
+    bool titleFirst() const;
+    static int findLogicalIndexForColumn(
+            WTrackTableViewHeader* pHeader, const QString& name);
+
     // Apply current visibility + width state to a header. Safe to call
     // repeatedly. No-op if pHeader has no model or zero width.
     void applyTo(WTrackTableViewHeader* pHeader);
@@ -95,8 +100,6 @@ class LibraryColumnControl : public QObject {
     // Pushes `col`'s current visible+weight onto its size CO. No-op while a
     // size-CO change is the thing driving those two.
     void syncSizeCO(const ManagedColumn& col);
-    int findLogicalIndexForColumn(WTrackTableViewHeader* pHeader,
-            const QString& name);
     int countVisibleManaged() const;
     static int clampWeight(int w);
 

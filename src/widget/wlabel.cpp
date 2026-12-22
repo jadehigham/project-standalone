@@ -2,6 +2,8 @@
 
 #include <QEvent>
 #include <QFont>
+#include <QPainter>
+#include <QStyleOption>
 #include <QtGlobal>
 
 #include "moc_wlabel.cpp"
@@ -71,6 +73,8 @@ void WLabel::setup(const QDomNode& node, const SkinContext& context) {
                     " unknown, use right, center or left";
         }
     }
+
+    context.hasNodeSelectInt(node, "FractionSize", &m_fractionSize);
 
     // Adds an ellipsis to truncated text
     QString elide;
@@ -146,6 +150,39 @@ bool WLabel::event(QEvent* pEvent) {
 void WLabel::resizeEvent(QResizeEvent* event) {
     QLabel::resizeEvent(event);
     setText(m_longText);
+}
+
+void WLabel::paintEvent(QPaintEvent* pEvent) {
+    const qsizetype point = m_fractionSize > 0 ? m_longText.lastIndexOf(QLatin1Char('.')) : -1;
+    if (point < 0) {
+        QLabel::paintEvent(pEvent);
+        return;
+    }
+    QStyleOption option;
+    option.initFrom(this);
+    QPainter painter(this);
+    style()->drawPrimitive(QStyle::PE_Widget, &option, &painter, this);
+
+    const QString whole = m_longText.left(point);
+    const QString fraction = m_longText.mid(point);
+    QFont smallFont = font();
+    smallFont.setPixelSize(static_cast<int>(m_fractionSize * m_scaleFactor));
+    const QFontMetrics metrics(font());
+    const int wholeWidth = metrics.horizontalAdvance(whole);
+    const int fractionWidth = QFontMetrics(smallFont).horizontalAdvance(fraction);
+    const QRect area = contentsRect();
+    int x = area.left();
+    if (alignment() & Qt::AlignRight) {
+        x = area.right() + 1 - wholeWidth - fractionWidth;
+    } else if (alignment() & Qt::AlignHCenter) {
+        x = area.left() + (area.width() - wholeWidth - fractionWidth) / 2;
+    }
+    const int baseline = area.top() + (area.height() - metrics.height()) / 2 + metrics.ascent();
+    painter.setPen(palette().color(foregroundRole()));
+    painter.setFont(font());
+    painter.drawText(x, baseline, whole);
+    painter.setFont(smallFont);
+    painter.drawText(x + wholeWidth, baseline, fraction);
 }
 
 void WLabel::fillDebugTooltip(QStringList* debug) {

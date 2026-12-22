@@ -1054,6 +1054,7 @@ add_library(mixxx-lib STATIC EXCLUDE_FROM_ALL
   src/widget/wrelatedsearch.cpp
   src/widget/wsamplerdrive.cpp
   src/widget/wthemepicker.cpp
+  src/widget/wrx3panels.cpp
   src/widget/wusblist.cpp
   src/widget/wversionlabel.cpp
   src/widget/wstatuslight.cpp

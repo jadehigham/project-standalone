@@ -4,6 +4,7 @@
 
 #include "control/controlproxy.h"
 #include "moc_wnumberpos.cpp"
+#include "skin/legacy/skincontext.h"
 #include "util/duration.h"
 
 WNumberPos::WNumberPos(const QString& group, QWidget* parent)
@@ -36,6 +37,12 @@ WNumberPos::WNumberPos(const QString& group, QWidget* parent)
     m_pTimeFormat->connectValueChanged(
             this, &WNumberPos::slotSetTimeFormat);
     slotSetTimeFormat(m_pTimeFormat->get());
+}
+
+void WNumberPos::setup(const QDomNode& node, const SkinContext& context) {
+    // For skins that say REMAIN next to the number.
+    m_hideRemainingSign = context.selectBool(node, "HideRemainingSign", false);
+    WNumber::setup(node, context);
 }
 
 void WNumberPos::mousePressEvent(QMouseEvent* pEvent) {
@@ -105,7 +112,8 @@ void WNumberPos::slotSetTimeElapsed(double dTimeElapsed) {
             setText(QLatin1String("-") % timeFormat(-dTimeElapsed, precision));
         }
     } else if (m_displayMode == TrackTime::DisplayMode::REMAINING) {
-        setText(QLatin1String("-") % timeFormat(dTimeRemaining, precision));
+        setText((m_hideRemainingSign ? QString() : QStringLiteral("-")) +
+                timeFormat(dTimeRemaining, precision));
     } else if (m_displayMode == TrackTime::DisplayMode::ELAPSED_AND_REMAINING) {
         if (dTimeElapsed >= 0.0) {
             setText(timeFormat(dTimeElapsed, precision)

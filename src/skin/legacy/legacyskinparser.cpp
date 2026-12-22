@@ -87,6 +87,7 @@
 #include "widget/wrelatedsearch.h"
 #include "widget/wsamplerdrive.h"
 #include "widget/wthemepicker.h"
+#include "widget/wrx3panels.h"
 #include "widget/wusblist.h"
 #include "widget/wversionlabel.h"
 #include "widget/wnotificationstrip.h"
@@ -596,6 +597,15 @@ QList<QWidget*> LegacySkinParser::parseNode(const QDomElement& node) {
         result = wrapWidget(parseStandardWidget<WAccentPicker>(node));
     } else if (nodeName == "UsbList") {
         result = wrapWidget(parseStandardWidget<WUsbList>(node));
+    } else if (nodeName == "Rx3Source") {
+        result = wrapWidget(parseStandardWidget<WRx3Source>(node));
+    } else if (nodeName == "Rx3Keyboard") {
+        result = wrapWidget(parseStandardWidget<WRx3Keyboard>(node));
+    } else if (nodeName == "Rx3Record") {
+        auto* pRecord = new WRx3Record(m_pParent, m_pRecordingManager);
+        commonWidgetSetup(node, pRecord);
+        pRecord->setup(node, *m_pContext);
+        result = wrapWidget(static_cast<QWidget*>(pRecord));
     } else if (nodeName == "Display") {
         result = wrapWidget(parseStandardWidget<WDisplay>(node));
     } else if (nodeName == "BeatSpinBox") {
@@ -1703,6 +1713,12 @@ QWidget* LegacySkinParser::parseLibrarySidebar(const QDomElement& node) {
     // Bite DJ: <HiddenFeatures>Tracks,Auto DJ,...</HiddenFeatures> hides
     // top-level sidebar rows by feature title. Match is case-insensitive
     // against LibraryFeature::title(); unknown titles are ignored silently.
+    pLibrarySidebar->setTapExpands(m_pContext->selectBool(node, "TapExpands", false));
+    QString expandedFeatures;
+    if (m_pContext->hasNodeSelectString(node, "ExpandedFeatures", &expandedFeatures)) {
+        pLibrarySidebar->setExpandedFeatures(
+                expandedFeatures.split(QLatin1Char(','), Qt::SkipEmptyParts));
+    }
     QString hiddenFeatures;
     if (m_pContext->hasNodeSelectString(node, "HiddenFeatures", &hiddenFeatures) &&
             !hiddenFeatures.isEmpty()) {

@@ -12,6 +12,8 @@ class WNumberPos : public WNumber {
   public:
     explicit WNumberPos(const QString& group, QWidget* parent = nullptr);
 
+    void setup(const QDomNode& node, const SkinContext& context) override;
+
   protected:
     void mousePressEvent(QMouseEvent* pEvent) override;
 
@@ -28,6 +30,7 @@ class WNumberPos : public WNumber {
     TrackTime::DisplayMode m_displayMode;
     TrackTime::DisplayFormat m_displayFormat;
     double m_dOldTimeElapsed;
+    bool m_hideRemainingSign = false;
     ControlProxy* m_pTimeElapsed;
     ControlProxy* m_pTimeRemaining;
     ControlProxy* m_pTrackLoaded;

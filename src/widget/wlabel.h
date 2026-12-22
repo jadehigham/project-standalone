@@ -34,6 +34,7 @@ class WLabel : public QLabel, public WBaseWidget {
   protected:
     bool event(QEvent* pEvent) override;
     void resizeEvent(QResizeEvent* event) override;
+    void paintEvent(QPaintEvent* pEvent) override;
     void fillDebugTooltip(QStringList* debug) override;
     QString m_skinText;
     // Foreground and background colors.
@@ -47,4 +48,7 @@ class WLabel : public QLabel, public WBaseWidget {
     double m_scaleFactor;
     int m_highlight;
     int m_widthHint;
+    // Pixel size of the part of a number from the decimal point on, 0 to paint
+    // the text in one size.
+    int m_fractionSize = 0;
 };

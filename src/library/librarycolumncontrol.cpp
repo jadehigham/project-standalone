@@ -417,6 +417,11 @@ void LibraryColumnControl::applyAllToHeader(WTrackTableViewHeader* pHeader) {
     }
 }
 
+bool LibraryColumnControl::titleFirst() const {
+    return m_pConfig->getValue(
+            ConfigKey(kLibraryGroup, QStringLiteral("TitleFirst")), false);
+}
+
 int LibraryColumnControl::findLogicalIndexForColumn(
         WTrackTableViewHeader* pHeader, const QString& name) {
     QAbstractItemModel* pModel = pHeader->model();

@@ -99,6 +99,7 @@ void WaveformRenderBeat::setup(const QDomNode& node, const SkinContext& context)
     } else {
         m_downbeatColor = QColor();
     }
+    m_tickLength = context.selectInt(node, "BeatTickLength");
 }
 
 void WaveformRenderBeat::paintGL() {
@@ -255,7 +256,13 @@ void WaveformRenderBeat::paintGL() {
                 positiveModulo(beatIndex, kBeatsPerBar) == 0;
         const float opacity = isFading ? droppedOpacity : 1.f;
 
-        if (isDownbeat) {
+        if (m_tickLength > 0) {
+            // Short ticks at both edges, clear of the signal between them.
+            const float tick = std::min(static_cast<float>(m_tickLength), y2 / 2);
+            const QColor& color = isDownbeat ? m_downbeatColor : m_color;
+            addVerticalBar(x1, 0.f, x2, tick, color, opacity);
+            addVerticalBar(x1, y2 - tick, x2, y2, color, opacity);
+        } else if (isDownbeat) {
             // Widen the line evenly on both sides of the beat.
             const float grow = (kDownbeatLineWidth - (x2 - x1)) / 2;
             addVerticalBar(x1 - grow, 0.f, x2 + grow, y2, m_downbeatColor, opacity);

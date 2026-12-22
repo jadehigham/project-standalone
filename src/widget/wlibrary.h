@@ -77,4 +77,6 @@ class WLibrary : public QStackedWidget, public WBaseWidget {
     QMap<QString, QWidget*> m_viewMap;
     double m_trackTableBackgroundColorOpacity;
     bool m_bShowButtonText;
+    // LOAD 1 / LOAD 2 on the selected row of the track table.
+    bool m_bLoadButtons = false;
 };

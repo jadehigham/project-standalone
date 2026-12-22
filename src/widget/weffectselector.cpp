@@ -1,12 +1,14 @@
 #include "widget/weffectselector.h"
 
 #include <QAbstractItemView>
+#include <QStyledItemDelegate>
 #include <QtDebug>
 
 #include "effects/effectsmanager.h"
 #include "effects/visibleeffectslist.h"
 #include "moc_weffectselector.cpp"
 #include "widget/effectwidgetutils.h"
+#include "widget/touchscrollfilter.h"
 
 WEffectSelector::WEffectSelector(QWidget* pParent, EffectsManager* pEffectsManager)
         : QComboBox(pParent),
@@ -45,6 +47,14 @@ void WEffectSelector::setup(const QDomNode& node, const SkinContext& context) {
                 context,
                 QStringLiteral("EffectSelector node could not attach to effect "
                                "slot."));
+    }
+
+    if (context.selectBool(node, "TouchList", false)) {
+        // The combo box's own delegate ignores the item height and colour of
+        // the style sheet, which leaves rows too low for a finger.
+        setItemDelegate(new QStyledItemDelegate(this));
+        setMaxVisibleItems(8);
+        TouchScrollFilter::install(view());
     }
 
     populate();

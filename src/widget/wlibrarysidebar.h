@@ -33,6 +33,17 @@ class WLibrarySidebar : public QTreeView, public WBaseWidget {
     // Bite DJ: hide top-level feature rows whose title() matches one of the
     // listed strings. Called from LegacySkinParser after the model is bound.
     void setHiddenFeatures(const QStringList& titles);
+    /// Keep these features and their drives open as drives come and go.
+    void setExpandedFeatures(const QStringList& titles);
+    /// Let a tap anywhere on a row with children open or close it, not only a
+    /// tap on the small arrow.
+    void setTapExpands(bool tapExpands) {
+        m_tapExpands = tapExpands;
+        if (tapExpands) {
+            // No icons: they are drawn in one fixed colour.
+            setIconSize(QSize(1, 1));
+        }
+    }
 
   public slots:
     void selectIndex(const QModelIndex&);
@@ -53,6 +64,9 @@ class WLibrarySidebar : public QTreeView, public WBaseWidget {
     bool event(QEvent* pEvent) override;
 
   private:
+    void rowsInserted(const QModelIndex& parent, int start, int end) override;
+    void queueExpandFeature(const QModelIndex& feature);
+    void mousePressExpand(const QModelIndex& index, bool wasExpanded);
     void focusSelectedIndex();
     QModelIndex selectedIndex();
     void applyHiddenFeatures();
@@ -60,4 +74,6 @@ class WLibrarySidebar : public QTreeView, public WBaseWidget {
     QBasicTimer m_expandTimer;
     QModelIndex m_hoverIndex;
     QStringList m_hiddenFeatureTitles;
+    QStringList m_expandedFeatureTitles;
+    bool m_tapExpands{false};
 };

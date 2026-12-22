@@ -217,6 +217,17 @@ void WTrackTableViewHeader::setModel(QAbstractItemModel* pModel) {
     // Restore saved header state to get sizes, column positioning, etc. back.
     m_hiddenColumnSizes.clear();
     restoreHeaderState();
+    if (auto* pColumnControl = LibraryColumnControl::tryInstance();
+            pColumnControl && pColumnControl->titleFirst() &&
+            pTrackModel->getModelSetting("header_state_pb").isEmpty()) {
+        const int title = LibraryColumnControl::findLogicalIndexForColumn(
+                this, QStringLiteral("title"));
+        const int artist = LibraryColumnControl::findLogicalIndexForColumn(
+                this, QStringLiteral("artist"));
+        if (title >= 0 && artist >= 0 && visualIndex(title) > visualIndex(artist)) {
+            moveSection(visualIndex(title), visualIndex(artist));
+        }
+    }
 
     // Here we can override values to prevent restoring corrupt values from database
     setSectionsMovable(true);
