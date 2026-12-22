@@ -19,6 +19,7 @@
 #include <sched.h>
 #include <signal.h>
 #include <sys/resource.h>
+#include <sys/statvfs.h>
 #include <unistd.h>
 
 #include "analyzer/trackanalysisscheduler.h"
@@ -90,6 +91,12 @@ constexpr int kNumEjectDrives = 4;
 // databases use: the whole point of recording to the stick is that the DJ pulls
 // it out and finds the set on it from another machine.
 const QString kRecordingsSubdir = QStringLiteral("Recordings");
+
+// The drive picked for the Record screen (setRecordTargetRow).
+const ConfigKey kRecordTargetUuidKey(QStringLiteral("[BiteDJ]"),
+        QStringLiteral("record_drive_uuid"));
+const ConfigKey kRecordTargetLabelKey(QStringLiteral("[BiteDJ]"),
+        QStringLiteral("record_drive_label"));
 
 // How long to wait for the engine to confirm a recording actually started. The
 // recorder opens its file on the audio thread on one of the next callbacks, so
@@ -468,6 +475,21 @@ bool SystemSettings::isOnRemovableMedia(const QString& path) {
     return false;
 }
 
+namespace {
+
+/// Same value for as long as one filesystem stays mounted.
+QString filesystemFingerprint(const QString& mountPoint) {
+    struct statvfs stats;
+    if (statvfs(QFile::encodeName(mountPoint).constData(), &stats) != 0) {
+        return QString();
+    }
+    return QStringLiteral("%1-%2").arg(
+            QString::number(static_cast<quint64>(stats.f_fsid), 16),
+            QString::number(static_cast<quint64>(stats.f_blocks)));
+}
+
+} // namespace
+
 QList<SystemSettings::UsbMount> SystemSettings::enumerateUsbMounts() {
     QList<UsbMount> mounts;
     QSet<QString> seen;
@@ -500,7 +522,9 @@ QList<SystemSettings::UsbMount> SystemSettings::enumerateUsbMounts() {
             seen.insert(rootPath);
             mounts.append(UsbMount{
                     QString::fromUtf8(info.device()),
-                    rootPath});
+                    rootPath,
+                    mixxx::volumeUuidForMountPoint(rootPath),
+                    filesystemFingerprint(rootPath)});
         }
     }
     return mounts;
@@ -534,29 +558,34 @@ void SystemSettings::refresh(bool force) {
     // element-wise compare is sufficient.
     bool changed = force || mounts.size() != m_usbMounts.size();
     for (int i = 0; !changed && i < mounts.size(); ++i) {
-        if (mounts.at(i).mountPoint != m_usbMounts.at(i).mountPoint ||
-                mounts.at(i).device != m_usbMounts.at(i).device) {
-            changed = true;
-        }
+        changed = !(mounts.at(i) == m_usbMounts.at(i));
     }
     if (!changed) {
+        for (int i = 0; i < mounts.size(); ++i) {
+            if (m_usbMounts.at(i).uuid.isEmpty()) {
+                m_usbMounts[i].uuid = mounts.at(i).uuid;
+            }
+        }
         return;
     }
 
-    // Determine which mounts vanished since the last enumeration (compared by
-    // mountpoint, which is stable across the eject/yank we care about). Computed
-    // before the move below so we still have the previous set to diff against.
+    // Determine which mounts vanished since the last enumeration. Compared by
+    // device and filesystem as well as mountpoint: a stick swapped for another
+    // one with the same name comes back at the same path, and everything read
+    // off the first one has to go. Computed before the move below so we still
+    // have the previous set to diff against.
     QStringList removedMountPoints;
     for (const UsbMount& old : std::as_const(m_usbMounts)) {
         bool stillPresent = false;
         for (const UsbMount& cur : std::as_const(mounts)) {
-            if (cur.mountPoint == old.mountPoint) {
+            if (cur == old) {
                 stillPresent = true;
                 break;
             }
         }
         if (!stillPresent) {
             removedMountPoints.append(old.mountPoint);
+            m_driveLibraries.remove(old.mountPoint);
         }
     }
 
@@ -1022,6 +1051,75 @@ void SystemSettings::ejectDrive(int driveNumber) {
                << "(USB path" << usbPath << ") but no mounted drive is on it";
     notify(tr("No drive mounted on USB port %1").arg(driveNumber),
             Notifications::Severity::Warning);
+}
+
+SystemSettings::DriveInfo SystemSettings::driveInfo(int index) const {
+    DriveInfo info;
+    if (index < 0 || index >= m_usbMounts.size()) {
+        return info;
+    }
+    info.mountPoint = m_usbMounts.at(index).mountPoint;
+    info.label = m_usbRowLabels.value(index);
+    const QDir root(info.mountPoint);
+    info.hasRekordbox = root.exists(QStringLiteral("PIONEER/rekordbox/export.pdb")) ||
+            root.exists(QStringLiteral(".PIONEER/rekordbox/export.pdb"));
+    const auto it = m_driveLibraries.constFind(info.mountPoint);
+    if (it != m_driveLibraries.constEnd()) {
+        info.songs = it->songs;
+        info.playlists = it->playlists;
+    }
+    const QStorageInfo storage(info.mountPoint);
+    info.bytesTotal = storage.bytesTotal();
+    info.bytesFree = storage.bytesAvailable();
+    return info;
+}
+
+void SystemSettings::setDriveLibrary(const QString& mountPoint, int songs, int playlists) {
+    m_driveLibraries.insert(mountPoint, DriveLibrary{songs, playlists});
+    emit driveInfoChanged();
+}
+
+void SystemSettings::openRow(int index) {
+    if (index >= 0 && index < m_usbMounts.size()) {
+        emit openDriveRequested(m_usbMounts.at(index).mountPoint);
+    }
+}
+
+int SystemSettings::recordTargetRow() const {
+    const QString uuid = m_pConfig->getValueString(kRecordTargetUuidKey);
+    const QString label = m_pConfig->getValueString(kRecordTargetLabelKey);
+    if (!uuid.isEmpty() || !label.isEmpty()) {
+        for (int i = 0; i < m_usbMounts.size(); ++i) {
+            if (uuid.isEmpty() ? m_usbRowLabels.value(i) == label
+                               : m_usbMounts.at(i).uuid == uuid) {
+                return i;
+            }
+        }
+        // Never fall back to another stick once the DJ has picked one.
+        return -1;
+    }
+    for (int i = 0; i < m_usbMounts.size(); ++i) {
+        const QDir root(m_usbMounts.at(i).mountPoint);
+        if (!root.exists(QStringLiteral("PIONEER")) && !root.exists(QStringLiteral(".PIONEER"))) {
+            return i;
+        }
+    }
+    return m_usbMounts.isEmpty() ? -1 : 0;
+}
+
+QString SystemSettings::recordTargetLabel() const {
+    const int row = recordTargetRow();
+    return row >= 0 ? m_usbRowLabels.value(row)
+                    : m_pConfig->getValueString(kRecordTargetLabelKey);
+}
+
+void SystemSettings::setRecordTargetRow(int index) {
+    if (index < 0 || index >= m_usbMounts.size()) {
+        return;
+    }
+    m_pConfig->set(kRecordTargetUuidKey, ConfigValue(m_usbMounts.at(index).uuid));
+    m_pConfig->set(kRecordTargetLabelKey, ConfigValue(m_usbRowLabels.value(index)));
+    emit driveInfoChanged();
 }
 
 int SystemSettings::rowIndexForMountPoint(const QString& mountPoint) const {

@@ -2,6 +2,7 @@
 
 #include <QAtomicPointer>
 #include <QFileSystemWatcher>
+#include <QHash>
 #include <QList>
 #include <QObject>
 #include <QProcess>
@@ -52,7 +53,49 @@ class SystemSettings : public QObject {
     struct UsbMount {
         QString device;
         QString mountPoint;
+        // Filesystem UUID, empty when it has none or it can't be read.
+        QString uuid;
+        // The filesystem's own id and size, for systems without udev links.
+        QString fingerprint;
+
+        bool operator==(const UsbMount& other) const {
+            // udev may not have published the UUID yet: unknown is not different.
+            return device == other.device && mountPoint == other.mountPoint &&
+                    fingerprint == other.fingerprint &&
+                    (uuid.isEmpty() || other.uuid.isEmpty() || uuid == other.uuid);
+        }
     };
+
+    // What a skin shows about one drive.
+    struct DriveInfo {
+        QString label;
+        QString mountPoint;
+        // A Rekordbox export is on the drive.
+        bool hasRekordbox = false;
+        // -1 until its library has been read.
+        int songs = -1;
+        int playlists = -1;
+        qint64 bytesTotal = 0;
+        qint64 bytesFree = 0;
+    };
+    // Stats the drive, so call it on demand and not per frame.
+    DriveInfo driveInfo(int index) const;
+
+    // Published by the Rekordbox feature once a drive's library is read.
+    void setDriveLibrary(const QString& mountPoint, int songs, int playlists);
+
+    // Asks the library to show the drive in this row.
+    void openRow(int index);
+
+    // The drive the Record screen writes to. It is remembered by filesystem
+    // UUID (by label when there is none), so it is found again on any port.
+    // Before one was ever chosen, the first drive without a Rekordbox library
+    // is suggested, else the first drive. -1 when the chosen drive, or any
+    // drive, is not plugged in.
+    int recordTargetRow() const;
+    // Label of the chosen drive, also while it is not plugged in.
+    QString recordTargetLabel() const;
+    void setRecordTargetRow(int index);
 
     // Mount points (cleaned paths) of the USB drives currently mounted under
     // the removable-media roots, freshly enumerated on each call.
@@ -175,6 +218,11 @@ class SystemSettings : public QObject {
     // state in WUsbList — including the disabling of every other row's button,
     // which is what enforces one recording at a time on screen.
     void usbRecordingChanged(int recordingIndex);
+
+    // Song counts or the record target changed; the rows themselves did not.
+    void driveInfoChanged();
+
+    void openDriveRequested(const QString& mountPoint);
 
   private slots:
     void onRefreshRequested(double value);
@@ -299,6 +347,12 @@ class SystemSettings : public QObject {
     std::shared_ptr<RecordingManager> m_pRecordingManager;
 
     QList<UsbMount> m_usbMounts;
+    struct DriveLibrary {
+        int songs;
+        int playlists;
+    };
+    // By mount point; an entry goes when its drive does.
+    QHash<QString, DriveLibrary> m_driveLibraries;
     QStringList m_usbRowLabels;
 
     // Mountpoint of the drive being recorded to, empty when nothing is. This —

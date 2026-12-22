@@ -1,5 +1,6 @@
 #pragma once
 
+#include <memory>
 #include <QFont>
 #include <QList>
 #include <QObject>
@@ -17,6 +18,7 @@
 #include "util/db/dbconnectionpool.h"
 #include "util/parented_ptr.h"
 
+class RekordboxFeature;
 class AnalysisFeature;
 class BrowseFeature;
 class ControlObject;
@@ -120,6 +122,10 @@ class Library: public QObject {
 #endif
 
   public slots:
+    // A drive was mounted or removed: look for its library right away.
+    void slotUsbDrivesChanged();
+    // Shows the library of the drive mounted at `mountPoint`.
+    void slotOpenDrive(const QString& mountPoint);
     void slotShowTrackModel(QAbstractItemModel* model);
     void slotSwitchToView(const QString& view);
     void slotLoadTrack(TrackPointer pTrack);
@@ -240,6 +246,12 @@ class Library: public QObject {
     QScopedPointer<ControlPushButton> m_pClearCachedWaveforms;
     QScopedPointer<ControlPushButton> m_pResetPlayedTracks;
     QScopedPointer<ControlPushButton> m_pKeyMatch;
+    // Owned by this through QObject; null while the feature is disabled.
+    RekordboxFeature* m_pRekordboxFeature = nullptr;
+    // [Library],show_all_tracks: every track of the drive in use.
+    std::unique_ptr<ControlPushButton> m_pShowAllTracks;
+    // A track list was opened and its drive, if any, is still there.
+    bool m_trackListOpen = false;
     QScopedPointer<ControlPushButton> m_pRekordboxKey;
     QScopedPointer<ControlPushButton> m_pClearCueOverrides;
     QScopedPointer<ControlPushButton> m_pClearMetaOverrides;

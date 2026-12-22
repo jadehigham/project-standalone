@@ -611,6 +611,14 @@ void CoreServices::initialize(QApplication* pApp) {
             &SystemSettings::mountEjected,
             m_pLibrary.get(),
             &Library::mountEjected);
+    connect(m_pSystemSettings.get(),
+            &SystemSettings::usbRowsChanged,
+            m_pLibrary.get(),
+            &Library::slotUsbDrivesChanged);
+    connect(m_pSystemSettings.get(),
+            &SystemSettings::openDriveRequested,
+            m_pLibrary.get(),
+            &Library::slotOpenDrive);
 
     // The UI controls must be created here so that controllers can bind to
     // them on startup.

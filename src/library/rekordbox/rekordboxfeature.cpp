@@ -39,6 +39,7 @@
 #include "library/treeitem.h"
 #include "moc_rekordboxfeature.cpp"
 #include "notifications/notifications.h"
+#include "preferences/systemsettings.h"
 #include "track/beats.h"
 #include "track/cue.h"
 #include "track/globaltrackcache.h"
@@ -78,6 +79,14 @@ constexpr int kBgEmptyScansBeforeRemoval = 3;
 // Bite DJ: a device's rows are written in batches (BatchedTransaction in
 // queryutil.h), so the in-memory library database is never write-locked for
 // longer than one batch while a drive imports.
+
+/// The mount directory a device's tree item stands for. This, not the row's
+/// label, identifies a device: two sticks with the same volume name can be
+/// mounted at once below different roots and then share a label.
+QString deviceKey(const TreeItem* pDevice) {
+    const QList<QVariant> data = pDevice->getData().toList();
+    return data.isEmpty() ? QString() : QDir::cleanPath(data[0].toString());
+}
 
 QString findRekordboxPdbPath(const QString& devicePath) {
     const QDir deviceDir(devicePath);
@@ -268,12 +277,17 @@ QList<TreeItem*> findRekordboxDevices() {
         }
     }
 #elif defined(__LINUX__)
-    // To get devices on Linux, we look for directories under /media and
-    // /run/media/$USER.
+    // To get devices on Linux, we look for directories under /media,
+    // /run/media and /mnt.
     QFileInfoList devices;
 
     // Add folders under /media to devices.
     devices += QDir(QStringLiteral("/media")).entryInfoList(QDir::AllDirs | QDir::NoDotAndDotDot);
+    // The other roots SystemSettings lists drives from: a stick must not show
+    // up there and stay without its playlists here.
+    devices += QDir(QStringLiteral("/run/media"))
+                       .entryInfoList(QDir::AllDirs | QDir::NoDotAndDotDot);
+    devices += QDir(QStringLiteral("/mnt")).entryInfoList(QDir::AllDirs | QDir::NoDotAndDotDot);
 
     // The per-user mount roots only make sense when we actually know the
     // user. When USER is unset (e.g. the appliance session running as PID 1
@@ -590,8 +604,8 @@ void buildPlaylistTree(
         QSet<uint32_t> ancestors = {});
 
 QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* deviceItem) {
-    QString device = deviceItem->getLabel();
-    QString devicePath = deviceItem->getData().toList().at(0).toString();
+    const QString devicePath = deviceItem->getData().toList().at(0).toString();
+    const QString device = deviceKey(deviceItem);
 
     qDebug() << "parseDeviceDB device: " << device << " devicePath: " << devicePath;
 
@@ -1070,11 +1084,11 @@ void clearDeviceTables(QSqlDatabase& database, TreeItem* child) {
 
     QSqlQuery deleteTracksQuery(database);
     deleteTracksQuery.prepare("delete from " + kRekordboxLibraryTable + " where device=:device");
-    deleteTracksQuery.bindValue(":device", child->getLabel());
+    deleteTracksQuery.bindValue(":device", deviceKey(child));
 
     if (!deleteTracksQuery.exec()) {
         LOG_FAILED_QUERY(deleteTracksQuery)
-                << "device:" << child->getLabel();
+                << "device:" << deviceKey(child);
     }
 
     transaction.commit();
@@ -2411,7 +2425,7 @@ void RekordboxFeature::mergeFoundDevicesIntoSidebar(
         bool removeChild = true;
 
         for (const auto& pDeviceFound : foundDevices) {
-            if (pDeviceFound->getLabel() == child->getLabel()) {
+            if (deviceKey(pDeviceFound.get()) == deviceKey(child)) {
                 removeChild = false;
                 break;
             }
@@ -2436,7 +2450,7 @@ void RekordboxFeature::mergeFoundDevicesIntoSidebar(
     for (const QString& label : staged) {
         bool stillMounted = false;
         for (const auto& pDeviceFound : foundDevices) {
-            if (pDeviceFound->getLabel() == label) {
+            if (deviceKey(pDeviceFound.get()) == label) {
                 stillMounted = true;
                 break;
             }
@@ -2447,8 +2461,13 @@ void RekordboxFeature::mergeFoundDevicesIntoSidebar(
     }
 
     for (auto&& pDeviceFound : foundDevices) {
-        const QString label = pDeviceFound->getLabel();
-        if (findDeviceByLabel(label) || findStagedDevice(label)) {
+        const QString label = deviceKey(pDeviceFound.get());
+        if (findRekordboxPdbPath(label).isEmpty()) {
+            // Pulled between the scan on the worker thread and now. Adding it
+            // would show a dead drive until several more scans had missed it.
+            continue;
+        }
+        if (findDeviceByKey(label) || findStagedDevice(label)) {
             // Already shown, or already staged for parsing — don't add or
             // parse it again.
             continue;
@@ -2483,7 +2502,7 @@ QString RekordboxFeature::driveKeyOfDevice(const TreeItem* pDevice) const {
 
 RekordboxFeature::StagedDevice* RekordboxFeature::findStagedDevice(const QString& label) {
     for (auto& stagedDevice : m_stagedDevices) {
-        if (stagedDevice.pItem->getLabel() == label) {
+        if (deviceKey(stagedDevice.pItem.get()) == label) {
             return &stagedDevice;
         }
     }
@@ -2494,14 +2513,14 @@ QStringList RekordboxFeature::stagedDeviceLabels() const {
     QStringList labels;
     labels.reserve(static_cast<int>(m_stagedDevices.size()));
     for (const auto& stagedDevice : m_stagedDevices) {
-        labels.append(stagedDevice.pItem->getLabel());
+        labels.append(deviceKey(stagedDevice.pItem.get()));
     }
     return labels;
 }
 
 std::unique_ptr<TreeItem> RekordboxFeature::takeStagedDevice(const QString& label) {
     for (auto it = m_stagedDevices.begin(); it != m_stagedDevices.end(); ++it) {
-        if (it->pItem->getLabel() == label) {
+        if (deviceKey(it->pItem.get()) == label) {
             std::unique_ptr<TreeItem> pDevice = std::move(it->pItem);
             m_stagedDevices.erase(it);
             return pDevice;
@@ -2558,8 +2577,71 @@ void RekordboxFeature::promoteCompletedDrives() {
     // to attach to.
     emit requestSidebarVisibility(this, true);
 
+    QStringList addedMounts;
+    for (const auto& pChild : childrenToAdd) {
+        addedMounts.append(deviceKey(pChild.get()));
+    }
+
     m_pSidebarModel->insertTreeItemRows(
             std::move(childrenToAdd), m_pSidebarModel->getRootItem()->childRows());
+
+    for (const QString& mountPoint : std::as_const(addedMounts)) {
+        publishDriveLibrary(mountPoint);
+        emit deviceReady(mountPoint);
+    }
+}
+
+void RekordboxFeature::publishDriveLibrary(const QString& mountPoint) {
+    SystemSettings* pSettings = SystemSettings::tryInstance();
+    const TreeItem* pDevice = findDeviceByKey(mountPoint);
+    if (!pSettings || !pDevice) {
+        return;
+    }
+    QSqlQuery query(m_pTrackCollection->database());
+    query.prepare("SELECT COUNT(*) FROM " + kRekordboxLibraryTable + " WHERE device=:device");
+    query.bindValue(":device", mountPoint);
+    int songs = 0;
+    if (query.exec() && query.next()) {
+        songs = query.value(0).toInt();
+    }
+    // Leaves of the device's subtree, minus the leading "All Tracks" entry.
+    int playlists = 0;
+    QList<const TreeItem*> pending{pDevice};
+    while (!pending.isEmpty()) {
+        const TreeItem* pItem = pending.takeLast();
+        for (int i = 0; i < pItem->childRows(); ++i) {
+            const TreeItem* pChild = pItem->child(i);
+            if (pChild->childRows() > 0) {
+                pending.append(pChild);
+            } else {
+                ++playlists;
+            }
+        }
+    }
+    pSettings->setDriveLibrary(mountPoint, songs, qMax(0, playlists - 1));
+}
+
+void RekordboxFeature::scanDevicesNow() {
+    onBackgroundPollTick();
+}
+
+QString RekordboxFeature::openMountPoint() const {
+    return m_pRekordboxPlaylistModel->backingLocation();
+}
+
+bool RekordboxFeature::openDevice(const QString& mountPoint) {
+    TreeItem* pDevice = findDeviceByKey(QDir::cleanPath(mountPoint.isEmpty()
+                    ? m_pRekordboxPlaylistModel->backingLocation()
+                    : mountPoint));
+    if (!pDevice && mountPoint.isEmpty()) {
+        pDevice = m_pSidebarModel->getRootItem()->child(0);
+    }
+    if (!pDevice) {
+        return false;
+    }
+    // A shown device is parsed, so this is its "all tracks" playlist.
+    activateChild(m_pSidebarModel->index(pDevice->parentRow(), 0));
+    return true;
 }
 
 void RekordboxFeature::ejectDevice(const QString& mountPoint) {
@@ -2610,6 +2692,11 @@ void RekordboxFeature::ejectDevice(const QString& mountPoint) {
 
         QSqlDatabase database = m_pTrackCollection->database();
         clearDeviceTables(database, child);
+        if (QDir::cleanPath(m_pRekordboxPlaylistModel->backingLocation()) == wanted) {
+            // The open list caches its rows: without this they stay on screen
+            // for whoever goes back to the list.
+            m_pRekordboxPlaylistModel->select();
+        }
         m_pSidebarModel->removeRows(deviceIndex, 1);
 
         if (root->childRows() == 0) {
@@ -2746,7 +2833,7 @@ void RekordboxFeature::pumpBackgroundParseQueue() {
             continue;
         }
         TreeItem* item = stagedDevice.pItem.get();
-        const QString label = item->getLabel();
+        const QString label = deviceKey(item);
         QList<QVariant> data = item->getData().toList();
         if (data.size() < 2 || data[1].toString() != IS_RECORDBOX_DEVICE) {
             // Not a parseable device row; it would never gain playlists, so
@@ -2777,14 +2864,14 @@ void RekordboxFeature::pumpBackgroundParseQueue() {
     }
 }
 
-TreeItem* RekordboxFeature::findDeviceByLabel(const QString& label) const {
+TreeItem* RekordboxFeature::findDeviceByKey(const QString& label) const {
     TreeItem* root = m_pSidebarModel->getRootItem();
     if (!root) {
         return nullptr;
     }
     for (int i = 0; i < root->childRows(); ++i) {
         TreeItem* child = root->child(i);
-        if (child && child->getLabel() == label) {
+        if (child && deviceKey(child) == label) {
             return child;
         }
     }

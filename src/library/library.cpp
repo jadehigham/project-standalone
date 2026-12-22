@@ -163,6 +163,14 @@ Library::Library(
             &Library::slotRekordboxKeyChanged);
     slotRekordboxKeyChanged(m_pRekordboxKey->get());
 
+    m_pShowAllTracks = std::make_unique<ControlPushButton>(
+            ConfigKey(QStringLiteral("[Library]"), QStringLiteral("show_all_tracks")));
+    connect(m_pShowAllTracks.get(), &ControlObject::valueChanged, this, [this](double value) {
+        if (value > 0) {
+            slotOpenDrive(QString());
+        }
+    });
+
     m_pClearCueOverrides.reset(new ControlPushButton(
             ConfigKey(QStringLiteral("[Library]"),
                     QStringLiteral("clear_cue_overrides"))));
@@ -310,7 +318,18 @@ Library::Library(
     // requestSidebarVisibility as devices come and go.
     if (m_pConfig->getValue(
                 ConfigKey(kConfigGroup, "ShowRekordboxLibrary"), true)) {
-        addFeature(new RekordboxFeature(this, m_pConfig));
+        m_pRekordboxFeature = new RekordboxFeature(this, m_pConfig);
+        addFeature(m_pRekordboxFeature);
+        // Don't leave the list empty when the first stick goes in, but never
+        // take away a list the DJ is looking at.
+        connect(m_pRekordboxFeature,
+                &RekordboxFeature::deviceReady,
+                this,
+                [this](const QString& mountPoint) {
+                    if (!m_trackListOpen && m_pRekordboxFeature->openDevice(mountPoint)) {
+                        emit sidebarLeafItemActivated(QDir(mountPoint).dirName());
+                    }
+                });
     }
 
     if (m_pConfig->getValue(
@@ -699,6 +718,8 @@ void Library::slotMountEjected(const QString& mountPoint) {
     }
 
     kLogger.info() << "Closing library view backed by ejected mount" << mountPoint;
+    m_trackListOpen = false;
+    emit sidebarLeafItemActivated(QString());
 
     // Stop a directory listing that is still walking the dead mount; for the
     // browse model this also empties the table.
@@ -713,12 +734,33 @@ void Library::slotMountEjected(const QString& mountPoint) {
             1);
 }
 
+void Library::slotUsbDrivesChanged() {
+    if (m_pRekordboxFeature) {
+        m_pRekordboxFeature->scanDevicesNow();
+    }
+}
+
+void Library::slotOpenDrive(const QString& mountPoint) {
+    // A drive without a Rekordbox library is browsed from the sidebar.
+    const bool opened = m_pRekordboxFeature && m_pRekordboxFeature->openDevice(mountPoint);
+    if (opened) {
+        const QString shown = mountPoint.isEmpty() ? m_pRekordboxFeature->openMountPoint()
+                                                   : mountPoint;
+        emit sidebarLeafItemActivated(QDir(shown).dirName());
+    }
+    ControlObject::set(ConfigKey(QStringLiteral("[Sidebar]"),
+                               QStringLiteral("sidebar_visible")),
+            opened ? 0 : 1);
+}
+
 void Library::slotShowTrackModel(QAbstractItemModel* model) {
     // qDebug() << "Library::slotShowTrackModel" << model;
     TrackModel* trackModel = dynamic_cast<TrackModel*>(model);
     VERIFY_OR_DEBUG_ASSERT(trackModel) {
         return;
     }
+    // The internal library is shown at startup and is always empty here.
+    m_trackListOpen = !trackModel->backingLocation().isEmpty();
     emit showTrackModel(model);
     emit switchToView(m_sTrackViewName);
     emit restoreSearch(trackModel->currentSearch());
@@ -762,6 +804,12 @@ void Library::slotCreateCrate() {
 void Library::onSkinLoadFinished() {
     // Enable the default selection when a new skin is loaded.
     m_pSidebarModel->activateDefaultSelection();
+    // A drive that was in before the skin came up has announced itself to
+    // widgets that did not exist yet.
+    if (m_pRekordboxFeature && m_pRekordboxFeature->openDevice(QString())) {
+        emit sidebarLeafItemActivated(
+                QDir(m_pRekordboxFeature->openMountPoint()).dirName());
+    }
 }
 
 bool Library::requestAddDir(const QString& dir) {

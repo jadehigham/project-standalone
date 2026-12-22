@@ -106,6 +106,18 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     // instant the drive is unmounted, so a dead volume can't be tapped in the
     // window before the background poll would have culled it.
     void ejectDevice(const QString& mountPoint);
+    // Look for devices without waiting for the next poll tick.
+    void scanDevicesNow();
+    // Shows every track of the drive mounted at `mountPoint`, or, when that is
+    // empty, of the drive whose playlist was opened last (else the first one).
+    // False when no parsed Rekordbox library is known for it.
+    /// Mount point of the drive whose list was opened last.
+    QString openMountPoint() const;
+    bool openDevice(const QString& mountPoint);
+
+  signals:
+    // The library of the drive mounted at `mountPoint` has entered the sidebar.
+    void deviceReady(const QString& mountPoint);
 
   private slots:
     void htmlLinkClicked(const QUrl& link);
@@ -132,7 +144,9 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
             std::vector<std::unique_ptr<TreeItem>> foundDevices,
             bool allowTableTruncate);
     void pumpBackgroundParseQueue();
-    TreeItem* findDeviceByLabel(const QString& label) const;
+    TreeItem* findDeviceByKey(const QString& mountPoint) const;
+    // Tells SystemSettings how many tracks and playlists the drive holds.
+    void publishDriveLibrary(const QString& mountPoint);
 
     // A device found on disk but deliberately withheld from the sidebar, see
     // m_stagedDevices.
