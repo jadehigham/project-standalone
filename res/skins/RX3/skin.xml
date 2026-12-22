@@ -1,0 +1,135 @@
+<!--
+  RX3: a 1024x600 touch skin for Bite DJ with the screen layout of a
+  stand-alone two-deck player. Every place is in pixels: the page groups have no
+  <Layout>, so their children sit at <Pos>. Nothing is hidden behind a right
+  click, a double tap or a hover.
+-->
+<skin>
+  <manifest>
+    <title>RX3</title>
+    <author>Bite DJ contributors</author>
+    <version>1.0.0</version>
+    <description>Two stacked waveforms and drive-first browsing for a 7 inch 1024x600 touch screen</description>
+    <language>*</language>
+    <license>GPL</license>
+    <attributes>
+      <attribute config_key="[App],num_decks">2</attribute>
+      <attribute config_key="[App],num_samplers">0</attribute>
+      <attribute persist="true" config_key="[Skin],show_maximized_library">0</attribute>
+      <attribute persist="true" config_key="[Master],skin_settings">0</attribute>
+      <attribute config_key="[Skin],show_library_coverart">0</attribute>
+      <attribute config_key="[Sidebar],sidebar_visible">1</attribute>
+      <attribute config_key="[Skin],show_keyboard">0</attribute>
+      <attribute config_key="[Skin],show_info">0</attribute>
+      <attribute config_key="[Skin],info_deck">0</attribute>
+      <attribute persist="true" config_key="[Skin],rx_strip">0</attribute>
+    </attributes>
+  </manifest>
+
+  <ObjectName>Mixxx</ObjectName>
+  <Style src="skin:style.qss"/>
+  <MinimumSize>1024,600</MinimumSize>
+  <SizePolicy>me,me</SizePolicy>
+  <Layout>vertical</Layout>
+
+  <LaunchImageStyle>
+    LaunchImage { background-color: #000 }
+    QLabel { min-height: 40px; }
+    QProgressBar { background-color: #333; max-height: 6px; }
+    QProgressBar::chunk { background-color: #2b73d5; }
+  </LaunchImageStyle>
+
+  <Children>
+    <WidgetGroup>
+      <ObjectName>SkinContainer</ObjectName>
+      <Layout>vertical</Layout>
+      <SizePolicy>me,me</SizePolicy>
+      <Children>
+        <!-- The strips cover the top bar while they have something to say. -->
+        <WidgetGroup>
+          <ObjectName>TopbarStack</ObjectName>
+          <Layout>stacked</Layout>
+          <Size>0me,44f</Size>
+          <Children>
+            <NotificationStrip>
+              <ObjectName>NotificationStrip</ObjectName>
+              <SizePolicy>me,me</SizePolicy>
+              <Connection>
+                <ConfigKey>[Notifications],visible</ConfigKey>
+                <BindProperty>visible</BindProperty>
+              </Connection>
+            </NotificationStrip>
+            <WidgetGroup>
+              <ObjectName>SoftTakeoverStrip</ObjectName>
+              <Layout>horizontal</Layout>
+              <SizePolicy>me,me</SizePolicy>
+              <Children>
+                <WidgetGroup><Size>0me,0me</Size></WidgetGroup>
+                <Label>
+                  <ObjectName>SoftTakeoverLabel</ObjectName>
+                  <Text>MOVE CONTROL TO SYNC</Text>
+                  <Size>60max,me</Size>
+                </Label>
+                <SoftTakeoverIndicator>
+                  <ObjectName>SoftTakeoverArrow</ObjectName>
+                  <Size>120max,me</Size>
+                  <Color>#e8502e</Color>
+                </SoftTakeoverIndicator>
+                <WidgetGroup><Size>0me,0me</Size></WidgetGroup>
+              </Children>
+              <Connection>
+                <ConfigKey>[SoftTakeover],active</ConfigKey>
+                <BindProperty>visible</BindProperty>
+              </Connection>
+            </WidgetGroup>
+            <Template src="skin:topbar.xml"></Template>
+          </Children>
+        </WidgetGroup>
+        <!-- Page order matters: ControllerSettings opens settings as page 4
+             and the FLX4 mapping treats 0 as the play page, 1 as browse. -->
+        <WidgetStack currentpage="[Tab],current">
+          <ObjectName>TabStack</ObjectName>
+          <Children>
+            <WidgetGroup trigger="[Tab],overview">
+              <Size>1024f,556f</Size>
+              <Children><Template src="skin:play.xml"></Template></Children>
+            </WidgetGroup>
+            <WidgetGroup trigger="[Tab],library" on_hide_select="0">
+              <Layout>vertical</Layout>
+              <Size>1024f,556f</Size>
+              <Children><Template src="skin:library.xml"></Template></Children>
+            </WidgetGroup>
+            <WidgetGroup trigger="[Tab],source" on_hide_select="0">
+              <Size>1024f,556f</Size>
+              <Children><Template src="skin:source.xml"></Template></Children>
+            </WidgetGroup>
+            <WidgetGroup trigger="[Tab],record" on_hide_select="0">
+              <Size>1024f,556f</Size>
+              <Children><Template src="skin:record.xml"></Template></Children>
+            </WidgetGroup>
+            <WidgetGroup trigger="[Tab],settings" on_hide_select="0">
+              <Size>1024f,556f</Size>
+              <Children>
+                <WidgetGroup>
+                  <Layout>vertical</Layout>
+                  <Pos>0,0</Pos>
+                  <Size>1024f,490f</Size>
+                  <Children><Template src="skin:settings.xml"></Template></Children>
+                </WidgetGroup>
+                <WidgetGroup>
+                  <Pos>0,490</Pos>
+                  <Size>1024f,66f</Size>
+                  <Children><Template src="skin:mini.xml"></Template></Children>
+                </WidgetGroup>
+              </Children>
+            </WidgetGroup>
+            <WidgetGroup trigger="[Tab],shortcut" on_hide_select="0">
+              <Size>1024f,556f</Size>
+              <Children><Template src="skin:shortcut.xml"></Template></Children>
+            </WidgetGroup>
+          </Children>
+        </WidgetStack>
+      </Children>
+    </WidgetGroup>
+  </Children>
+</skin>

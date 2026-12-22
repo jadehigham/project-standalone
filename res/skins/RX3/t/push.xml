@@ -1,0 +1,16 @@
+<!-- A labelled button that sends 1 while held and 0 on release.
+     Variables: name, pos, size, text, key. -->
+<Template>
+  <PushButton>
+    <ObjectName><Variable name="name"/></ObjectName>
+    <Pos><Variable name="pos"/></Pos>
+    <Size><Variable name="size"/></Size>
+    <NumberStates>1</NumberStates>
+    <State><Number>0</Number><Text><Variable name="text"/></Text></State>
+    <Connection>
+      <ConfigKey><Variable name="key"/></ConfigKey>
+      <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+      <ButtonState>LeftButton</ButtonState>
+    </Connection>
+  </PushButton>
+</Template>

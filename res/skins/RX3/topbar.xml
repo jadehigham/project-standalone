@@ -1,0 +1,311 @@
+<!--
+  The top bar: clock or back button, page buttons, REC and INFO.
+  BROWSE, PLAYLIST and SEARCH are the same library page in three states:
+    BROWSE    the open track list        sidebar_visible 0, show_keyboard 0
+    PLAYLIST  the drives and playlists   sidebar_visible 1, show_keyboard 0
+    SEARCH    track list plus keyboard   sidebar_visible 0, show_keyboard 1
+  style.qss lights the button whose three properties match.
+-->
+<Template>
+  <WidgetGroup>
+    <ObjectName>RxTopbar</ObjectName>
+    <Size>1024f,44f</Size>
+    <Children>
+      <WidgetGroup>
+        <Pos>0,0</Pos>
+        <Size>212f,44f</Size>
+        <Children>
+          <Template src="skin:t/label.xml">
+            <SetVariable name="name">RxClockLabel</SetVariable>
+            <SetVariable name="pos">12,0</SetVariable>
+            <SetVariable name="size">56f,43f</SetVariable>
+            <SetVariable name="text">CLOCK</SetVariable>
+            <SetVariable name="align">left</SetVariable>
+          </Template>
+          <Time>
+            <ObjectName>RxClock</ObjectName>
+            <Pos>66,0</Pos>
+            <Size>80f,43f</Size>
+            <CustomFormat>HH:mm</CustomFormat>
+            <Alignment>left</Alignment>
+          </Time>
+        </Children>
+        <Connection>
+          <ConfigKey>[Tab],overview</ConfigKey>
+          <BindProperty>visible</BindProperty>
+        </Connection>
+      </WidgetGroup>
+      <WidgetGroup>
+        <Pos>0,0</Pos>
+        <Size>212f,44f</Size>
+        <Children>
+          <WidgetGroup>
+            <Pos>34,0</Pos>
+            <Size>174f,43f</Size>
+            <Children>
+              <LibraryBreadcrumb>
+                <ObjectName>RxPageName</ObjectName>
+                <Pos>0,0</Pos>
+                <Size>174f,43f</Size>
+                <Alignment>left</Alignment>
+                <Elide>right</Elide>
+                <Connection>
+                  <ConfigKey>[Sidebar],sidebar_visible</ConfigKey>
+                  <Transform><Not/></Transform>
+                  <BindProperty>visible</BindProperty>
+                </Connection>
+              </LibraryBreadcrumb>
+              <Label>
+                <ObjectName>RxPageName</ObjectName>
+                <Pos>0,0</Pos>
+                <Size>174f,43f</Size>
+                <Alignment>left</Alignment>
+                <Text>PLAYLIST</Text>
+                <Connection>
+                  <ConfigKey>[Sidebar],sidebar_visible</ConfigKey>
+                  <BindProperty>visible</BindProperty>
+                </Connection>
+              </Label>
+            </Children>
+            <Connection>
+              <ConfigKey>[Tab],library</ConfigKey>
+              <BindProperty>visible</BindProperty>
+            </Connection>
+          </WidgetGroup>
+          <Label>
+            <ObjectName>RxBackMark</ObjectName>
+            <Pos>12,0</Pos>
+            <Size>20f,42f</Size>
+            <Alignment>left</Alignment>
+            <Text>&#8249;</Text>
+          </Label>
+          <Label>
+            <ObjectName>RxPageName</ObjectName>
+            <Pos>34,0</Pos>
+            <Size>174f,43f</Size>
+            <Alignment>left</Alignment>
+            <Text>SOURCE</Text>
+            <Connection>
+              <ConfigKey>[Tab],source</ConfigKey>
+              <BindProperty>visible</BindProperty>
+            </Connection>
+          </Label>
+          <Label>
+            <ObjectName>RxPageName</ObjectName>
+            <Pos>34,0</Pos>
+            <Size>174f,43f</Size>
+            <Alignment>left</Alignment>
+            <Text>RECORD</Text>
+            <Connection>
+              <ConfigKey>[Tab],record</ConfigKey>
+              <BindProperty>visible</BindProperty>
+            </Connection>
+          </Label>
+          <Label>
+            <ObjectName>RxPageName</ObjectName>
+            <Pos>34,0</Pos>
+            <Size>174f,43f</Size>
+            <Alignment>left</Alignment>
+            <Text>UTILITY</Text>
+            <Connection>
+              <ConfigKey>[Tab],settings</ConfigKey>
+              <BindProperty>visible</BindProperty>
+            </Connection>
+          </Label>
+          <Label>
+            <ObjectName>RxPageName</ObjectName>
+            <Pos>34,0</Pos>
+            <Size>174f,43f</Size>
+            <Alignment>left</Alignment>
+            <Text>SHORTCUT</Text>
+            <Connection>
+              <ConfigKey>[Tab],shortcut</ConfigKey>
+              <BindProperty>visible</BindProperty>
+            </Connection>
+          </Label>
+          <PushButton>
+            <ObjectName>RxBack</ObjectName>
+            <Pos>0,0</Pos>
+            <Size>212f,43f</Size>
+            <NumberStates>1</NumberStates>
+            <LeftClickIsPushButton>true</LeftClickIsPushButton>
+            <Connection>
+              <ConfigKey>[Tab],overview</ConfigKey>
+              <EmitOnDownPress>true</EmitOnDownPress>
+              <ConnectValueToWidget>false</ConnectValueToWidget>
+            </Connection>
+          </PushButton>
+        </Children>
+        <Connection>
+          <ConfigKey>[Tab],overview</ConfigKey>
+          <Transform><Not/></Transform>
+          <BindProperty>visible</BindProperty>
+        </Connection>
+      </WidgetGroup>
+      <Template src="skin:t/nav.xml">
+        <SetVariable name="pos">210,0</SetVariable>
+        <SetVariable name="text">SOURCE</SetVariable>
+        <SetVariable name="page">source</SetVariable>
+      </Template>
+      <PushButton>
+        <ObjectName>RxNavBrowse</ObjectName>
+        <Pos>302,0</Pos>
+        <Size>92f,44f</Size>
+        <NumberStates>1</NumberStates>
+        <State><Number>0</Number><Text>BROWSE</Text></State>
+        <LeftClickIsPushButton>true</LeftClickIsPushButton>
+        <Connection>
+          <ConfigKey>[Tab],library</ConfigKey>
+          <EmitOnDownPress>true</EmitOnDownPress>
+          <ConnectValueToWidget>false</ConnectValueToWidget>
+        </Connection>
+        <Connection>
+          <ConfigKey>[Sidebar],sidebar_visible</ConfigKey>
+          <EmitOnDownPress>true</EmitOnDownPress>
+          <ConnectValueToWidget>false</ConnectValueToWidget>
+          <Transform><Not/></Transform>
+        </Connection>
+        <Connection>
+          <ConfigKey>[Skin],show_keyboard</ConfigKey>
+          <EmitOnDownPress>true</EmitOnDownPress>
+          <ConnectValueToWidget>false</ConnectValueToWidget>
+          <Transform><Not/></Transform>
+        </Connection>
+        <Connection>
+          <ConfigKey>[Tab],library</ConfigKey>
+          <BindProperty>page</BindProperty>
+        </Connection>
+        <Connection>
+          <ConfigKey>[Sidebar],sidebar_visible</ConfigKey>
+          <BindProperty>side</BindProperty>
+        </Connection>
+        <Connection>
+          <ConfigKey>[Skin],show_keyboard</ConfigKey>
+          <BindProperty>keys</BindProperty>
+        </Connection>
+      </PushButton>
+      <PushButton>
+        <ObjectName>RxNavPlaylist</ObjectName>
+        <Pos>394,0</Pos>
+        <Size>92f,44f</Size>
+        <NumberStates>1</NumberStates>
+        <State><Number>0</Number><Text>PLAYLIST</Text></State>
+        <LeftClickIsPushButton>true</LeftClickIsPushButton>
+        <Connection>
+          <ConfigKey>[Tab],library</ConfigKey>
+          <EmitOnDownPress>true</EmitOnDownPress>
+          <ConnectValueToWidget>false</ConnectValueToWidget>
+        </Connection>
+        <Connection>
+          <ConfigKey>[Sidebar],sidebar_visible</ConfigKey>
+          <EmitOnDownPress>true</EmitOnDownPress>
+          <ConnectValueToWidget>false</ConnectValueToWidget>
+          
+        </Connection>
+        <Connection>
+          <ConfigKey>[Skin],show_keyboard</ConfigKey>
+          <EmitOnDownPress>true</EmitOnDownPress>
+          <ConnectValueToWidget>false</ConnectValueToWidget>
+          <Transform><Not/></Transform>
+        </Connection>
+        <Connection>
+          <ConfigKey>[Tab],library</ConfigKey>
+          <BindProperty>page</BindProperty>
+        </Connection>
+        <Connection>
+          <ConfigKey>[Sidebar],sidebar_visible</ConfigKey>
+          <BindProperty>side</BindProperty>
+        </Connection>
+        <Connection>
+          <ConfigKey>[Skin],show_keyboard</ConfigKey>
+          <BindProperty>keys</BindProperty>
+        </Connection>
+      </PushButton>
+      <PushButton>
+        <ObjectName>RxNavSearch</ObjectName>
+        <Pos>486,0</Pos>
+        <Size>92f,44f</Size>
+        <NumberStates>1</NumberStates>
+        <State><Number>0</Number><Text>SEARCH</Text></State>
+        <LeftClickIsPushButton>true</LeftClickIsPushButton>
+        <Connection>
+          <ConfigKey>[Tab],library</ConfigKey>
+          <EmitOnDownPress>true</EmitOnDownPress>
+          <ConnectValueToWidget>false</ConnectValueToWidget>
+        </Connection>
+        <Connection>
+          <ConfigKey>[Sidebar],sidebar_visible</ConfigKey>
+          <EmitOnDownPress>true</EmitOnDownPress>
+          <ConnectValueToWidget>false</ConnectValueToWidget>
+          <Transform><Not/></Transform>
+        </Connection>
+        <Connection>
+          <ConfigKey>[Skin],show_keyboard</ConfigKey>
+          <EmitOnDownPress>true</EmitOnDownPress>
+          <ConnectValueToWidget>false</ConnectValueToWidget>
+          
+        </Connection>
+        <Connection>
+          <ConfigKey>[Tab],library</ConfigKey>
+          <BindProperty>page</BindProperty>
+        </Connection>
+        <Connection>
+          <ConfigKey>[Sidebar],sidebar_visible</ConfigKey>
+          <BindProperty>side</BindProperty>
+        </Connection>
+        <Connection>
+          <ConfigKey>[Skin],show_keyboard</ConfigKey>
+          <BindProperty>keys</BindProperty>
+        </Connection>
+      </PushButton>
+      <Template src="skin:t/nav.xml">
+        <SetVariable name="pos">578,0</SetVariable>
+        <SetVariable name="text">SHORTCUT</SetVariable>
+        <SetVariable name="page">shortcut</SetVariable>
+      </Template>
+      <Template src="skin:t/nav.xml">
+        <SetVariable name="pos">670,0</SetVariable>
+        <SetVariable name="text">MENU</SetVariable>
+        <SetVariable name="page">settings</SetVariable>
+      </Template>
+      <PushButton>
+        <ObjectName>RxRec</ObjectName>
+        <Pos>828,0</Pos>
+        <Size>104f,44f</Size>
+        <NumberStates>1</NumberStates>
+        <State><Number>0</Number><Text>&#9679; REC</Text></State>
+        <LeftClickIsPushButton>true</LeftClickIsPushButton>
+        <Connection>
+          <ConfigKey>[Tab],record</ConfigKey>
+          <EmitOnDownPress>true</EmitOnDownPress>
+          <ConnectValueToWidget>false</ConnectValueToWidget>
+        </Connection>
+        <Connection>
+          <ConfigKey>[Tab],record</ConfigKey>
+          <BindProperty>page</BindProperty>
+        </Connection>
+        <Connection>
+          <ConfigKey>[Recording],status</ConfigKey>
+          <Transform><Not/><Not/></Transform>
+          <BindProperty>recording</BindProperty>
+        </Connection>
+      </PushButton>
+      <PushButton>
+        <ObjectName>RxInfo</ObjectName>
+        <Pos>932,0</Pos>
+        <Size>92f,44f</Size>
+        <NumberStates>2</NumberStates>
+        <State><Number>0</Number><Text>&#9664; INFO</Text></State>
+        <State><Number>1</Number><Text>&#9654; INFO</Text></State>
+        <Connection>
+          <ConfigKey>[Skin],show_info</ConfigKey>
+          <EmitOnDownPress>true</EmitOnDownPress>
+        </Connection>
+        <Connection>
+          <ConfigKey>[Tab],overview</ConfigKey>
+          <BindProperty>visible</BindProperty>
+        </Connection>
+      </PushButton>
+    </Children>
+  </WidgetGroup>
+</Template>

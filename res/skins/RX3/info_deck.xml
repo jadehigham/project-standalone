@@ -1,0 +1,168 @@
+<!-- Track information of one deck. Variables: channel, value (0 deck 1, 1 deck 2). -->
+<Template>
+  <WidgetGroup>
+    <ObjectName>RxInfoList</ObjectName>
+    <Pos>12,0</Pos>
+    <Size>434f,332f</Size>
+    <Children>
+      <Template src="skin:t/label.xml">
+        <SetVariable name="name">RxInfoLabel</SetVariable>
+        <SetVariable name="pos">0,0</SetVariable>
+        <SetVariable name="size">110f,36f</SetVariable>
+        <SetVariable name="text">TITLE</SetVariable>
+        <SetVariable name="align">left</SetVariable>
+      </Template>
+      <TrackProperty>
+        <ObjectName>RxInfoText</ObjectName>
+        <Pos>110,0</Pos>
+        <Size>324f,36f</Size>
+        <Alignment>left</Alignment>
+        <Channel><Variable name="channel"/></Channel>
+        <Property>titleInfo</Property>
+        <Elide>right</Elide>
+        <DisableActions>true</DisableActions>
+      </TrackProperty>
+      <Template src="skin:t/label.xml">
+        <SetVariable name="name">RxInfoLabel</SetVariable>
+        <SetVariable name="pos">0,37</SetVariable>
+        <SetVariable name="size">110f,36f</SetVariable>
+        <SetVariable name="text">ARTIST</SetVariable>
+        <SetVariable name="align">left</SetVariable>
+      </Template>
+      <TrackProperty>
+        <ObjectName>RxInfoText</ObjectName>
+        <Pos>110,37</Pos>
+        <Size>324f,36f</Size>
+        <Alignment>left</Alignment>
+        <Channel><Variable name="channel"/></Channel>
+        <Property>artist</Property>
+        <Elide>right</Elide>
+        <DisableActions>true</DisableActions>
+      </TrackProperty>
+      <Template src="skin:t/label.xml">
+        <SetVariable name="name">RxInfoLabel</SetVariable>
+        <SetVariable name="pos">0,74</SetVariable>
+        <SetVariable name="size">110f,36f</SetVariable>
+        <SetVariable name="text">ALBUM</SetVariable>
+        <SetVariable name="align">left</SetVariable>
+      </Template>
+      <TrackProperty>
+        <ObjectName>RxInfoText</ObjectName>
+        <Pos>110,74</Pos>
+        <Size>324f,36f</Size>
+        <Alignment>left</Alignment>
+        <Channel><Variable name="channel"/></Channel>
+        <Property>album</Property>
+        <Elide>right</Elide>
+        <DisableActions>true</DisableActions>
+      </TrackProperty>
+      <Template src="skin:t/label.xml">
+        <SetVariable name="name">RxInfoLabel</SetVariable>
+        <SetVariable name="pos">0,111</SetVariable>
+        <SetVariable name="size">110f,36f</SetVariable>
+        <SetVariable name="text">LENGTH</SetVariable>
+        <SetVariable name="align">left</SetVariable>
+      </Template>
+      <TrackProperty>
+        <ObjectName>RxInfoText</ObjectName>
+        <Pos>110,111</Pos>
+        <Size>324f,36f</Size>
+        <Alignment>left</Alignment>
+        <Channel><Variable name="channel"/></Channel>
+        <Property>durationTextSeconds</Property>
+        <Elide>right</Elide>
+        <DisableActions>true</DisableActions>
+      </TrackProperty>
+      <Template src="skin:t/label.xml">
+        <SetVariable name="name">RxInfoLabel</SetVariable>
+        <SetVariable name="pos">0,148</SetVariable>
+        <SetVariable name="size">110f,36f</SetVariable>
+        <SetVariable name="text">BPM</SetVariable>
+        <SetVariable name="align">left</SetVariable>
+      </Template>
+      <TrackProperty>
+        <ObjectName>RxInfoText</ObjectName>
+        <Pos>110,148</Pos>
+        <Size>324f,36f</Size>
+        <Alignment>left</Alignment>
+        <Channel><Variable name="channel"/></Channel>
+        <Property>bpmText</Property>
+        <Elide>right</Elide>
+        <DisableActions>true</DisableActions>
+      </TrackProperty>
+      <Template src="skin:t/label.xml">
+        <SetVariable name="name">RxInfoLabel</SetVariable>
+        <SetVariable name="pos">0,185</SetVariable>
+        <SetVariable name="size">110f,36f</SetVariable>
+        <SetVariable name="text">KEY</SetVariable>
+        <SetVariable name="align">left</SetVariable>
+      </Template>
+      <TrackProperty>
+        <ObjectName>RxInfoText</ObjectName>
+        <Pos>110,185</Pos>
+        <Size>324f,36f</Size>
+        <Alignment>left</Alignment>
+        <Channel><Variable name="channel"/></Channel>
+        <Property>keyText</Property>
+        <Elide>right</Elide>
+        <DisableActions>true</DisableActions>
+      </TrackProperty>
+      <Template src="skin:t/label.xml">
+        <SetVariable name="name">RxInfoLabel</SetVariable>
+        <SetVariable name="pos">0,222</SetVariable>
+        <SetVariable name="size">110f,36f</SetVariable>
+        <SetVariable name="text">GENRE</SetVariable>
+        <SetVariable name="align">left</SetVariable>
+      </Template>
+      <TrackProperty>
+        <ObjectName>RxInfoText</ObjectName>
+        <Pos>110,222</Pos>
+        <Size>324f,36f</Size>
+        <Alignment>left</Alignment>
+        <Channel><Variable name="channel"/></Channel>
+        <Property>genre</Property>
+        <Elide>right</Elide>
+        <DisableActions>true</DisableActions>
+      </TrackProperty>
+      <Template src="skin:t/label.xml">
+        <SetVariable name="name">RxInfoLabel</SetVariable>
+        <SetVariable name="pos">0,259</SetVariable>
+        <SetVariable name="size">110f,36f</SetVariable>
+        <SetVariable name="text">YEAR</SetVariable>
+        <SetVariable name="align">left</SetVariable>
+      </Template>
+      <TrackProperty>
+        <ObjectName>RxInfoText</ObjectName>
+        <Pos>110,259</Pos>
+        <Size>324f,36f</Size>
+        <Alignment>left</Alignment>
+        <Channel><Variable name="channel"/></Channel>
+        <Property>year</Property>
+        <Elide>right</Elide>
+        <DisableActions>true</DisableActions>
+      </TrackProperty>
+      <Template src="skin:t/label.xml">
+        <SetVariable name="name">RxInfoLabel</SetVariable>
+        <SetVariable name="pos">0,296</SetVariable>
+        <SetVariable name="size">110f,36f</SetVariable>
+        <SetVariable name="text">COMMENT</SetVariable>
+        <SetVariable name="align">left</SetVariable>
+      </Template>
+      <TrackProperty>
+        <ObjectName>RxInfoText</ObjectName>
+        <Pos>110,296</Pos>
+        <Size>324f,36f</Size>
+        <Alignment>left</Alignment>
+        <Channel><Variable name="channel"/></Channel>
+        <Property>comment</Property>
+        <Elide>right</Elide>
+        <DisableActions>true</DisableActions>
+      </TrackProperty>
+    </Children>
+    <Connection>
+      <ConfigKey>[Skin],info_deck</ConfigKey>
+      <Transform><IsEqual><Variable name="value"/></IsEqual></Transform>
+      <BindProperty>visible</BindProperty>
+    </Connection>
+  </WidgetGroup>
+</Template>

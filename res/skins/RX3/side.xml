@@ -1,0 +1,216 @@
+<!-- Right of the waveforms: Beat FX summary, waveform zoom, strip select. -->
+<Template>
+  <WidgetGroup>
+    <ObjectName>RxSide</ObjectName>
+    <Pos>873,0</Pos>
+    <Size>145f,278f</Size>
+    <Children>
+      <WidgetGroup>
+        <ObjectName>RxSideFx</ObjectName>
+        <Pos>0,1</Pos>
+        <Size>145f,182f</Size>
+        <Children>
+          <Template src="skin:t/label.xml">
+            <SetVariable name="name">RxSideHead</SetVariable>
+            <SetVariable name="pos">0,0</SetVariable>
+            <SetVariable name="size">145f,20f</SetVariable>
+            <SetVariable name="text">BEAT FX</SetVariable>
+            <SetVariable name="align">center</SetVariable>
+          </Template>
+          <EffectName>
+            <ObjectName>RxFxName</ObjectName>
+            <Pos>7,23</Pos>
+            <Size>131f,44f</Size>
+            <Alignment>center</Alignment>
+            <EffectRack>1</EffectRack>
+            <EffectUnit>1</EffectUnit>
+            <Effect>1</Effect>
+          </EffectName>
+          <PushButton>
+            <ObjectName>RxFxFrame</ObjectName>
+            <Pos>7,23</Pos>
+            <Size>131f,44f</Size>
+            <NumberStates>2</NumberStates>
+            <Connection>
+              <ConfigKey>[EffectRack1_EffectUnit1_Effect1],enabled</ConfigKey>
+              <EmitOnDownPress>true</EmitOnDownPress>
+            </Connection>
+          </PushButton>
+          <Template src="skin:t/label.xml">
+            <SetVariable name="name">RxSideSmall</SetVariable>
+            <SetVariable name="pos">0,67</SetVariable>
+            <SetVariable name="size">145f,16f</SetVariable>
+            <SetVariable name="text">CH SELECT</SetVariable>
+            <SetVariable name="align">center</SetVariable>
+          </Template>
+          <Template src="skin:t/toggle.xml">
+            <SetVariable name="name">RxFxCh</SetVariable>
+            <SetVariable name="pos">7,83</SetVariable>
+            <SetVariable name="size">65f,44f</SetVariable>
+            <SetVariable name="text">1</SetVariable>
+            <SetVariable name="key">[EffectRack1_EffectUnit1],group_[Channel1]_enable</SetVariable>
+          </Template>
+          <Template src="skin:t/toggle.xml">
+            <SetVariable name="name">RxFxCh</SetVariable>
+            <SetVariable name="pos">73,83</SetVariable>
+            <SetVariable name="size">65f,44f</SetVariable>
+            <SetVariable name="text">2</SetVariable>
+            <SetVariable name="key">[EffectRack1_EffectUnit1],group_[Channel2]_enable</SetVariable>
+          </Template>
+          <WidgetGroup>
+            <ObjectName>RxSideBpm</ObjectName>
+            <Pos>7,130</Pos>
+            <Size>131f,48f</Size>
+            <Children>
+              <Number>
+                <ObjectName>RxFxBpm</ObjectName>
+                <Pos>4,0</Pos>
+                <Size>85f,26f</Size>
+                <NumberOfDigits>1</NumberOfDigits>
+                <Alignment>right</Alignment>
+                <Connection>
+                  <ConfigKey>[Channel1],visual_bpm</ConfigKey>
+                </Connection>
+                <Connection>
+                  <ConfigKey>[EffectRack1_EffectUnit1],group_[Channel1]_enable</ConfigKey>
+                  <BindProperty>visible</BindProperty>
+                </Connection>
+              </Number>
+              <Number>
+                <ObjectName>RxFxBpm</ObjectName>
+                <Pos>4,0</Pos>
+                <Size>85f,26f</Size>
+                <NumberOfDigits>1</NumberOfDigits>
+                <Alignment>right</Alignment>
+                <Connection>
+                  <ConfigKey>[Channel2],visual_bpm</ConfigKey>
+                </Connection>
+                <Connection>
+                  <ConfigKey>[EffectRack1_EffectUnit1],group_[Channel1]_enable</ConfigKey>
+                  <Transform><Not/></Transform>
+                  <BindProperty>visible</BindProperty>
+                </Connection>
+              </Number>
+              <Template src="skin:t/label.xml">
+                <SetVariable name="name">RxSideSmall</SetVariable>
+                <SetVariable name="pos">93,4</SetVariable>
+                <SetVariable name="size">36f,20f</SetVariable>
+                <SetVariable name="text">BPM</SetVariable>
+                <SetVariable name="align">left</SetVariable>
+              </Template>
+              <WidgetGroup>
+                <Pos>4,24</Pos>
+                <Size>125f,22f</Size>
+                <Children>
+                  <BeatSpinBox>
+                    <ObjectName>RxFxBeat</ObjectName>
+                    <Pos>25,0</Pos>
+                    <Size>60f,22f</Size>
+                    <Value>[EffectRack1_EffectUnit1_Effect1],parameter1_beat_period</Value>
+                    <ReadOnly>true</ReadOnly>
+                  </BeatSpinBox>
+                  <Label>
+                    <ObjectName>RxSideSmall</ObjectName>
+                    <Pos>89,0</Pos>
+                    <Size>36f,22f</Size>
+                    <Text>BEAT</Text>
+                  </Label>
+                </Children>
+                <Connection>
+                  <ConfigKey>[EffectRack1_EffectUnit1_Effect1],parameter1_units</ConfigKey>
+                  <Transform><IsEqual>1</IsEqual></Transform>
+                  <BindProperty>visible</BindProperty>
+                </Connection>
+              </WidgetGroup>
+              <WidgetGroup>
+                <Pos>4,24</Pos>
+                <Size>125f,22f</Size>
+                <Children>
+                  <BeatSpinBox>
+                    <ObjectName>RxFxBeat</ObjectName>
+                    <Pos>25,0</Pos>
+                    <Size>60f,22f</Size>
+                    <Value>[EffectRack1_EffectUnit1_Effect1],parameter2_beat_period</Value>
+                    <ReadOnly>true</ReadOnly>
+                  </BeatSpinBox>
+                  <Label>
+                    <ObjectName>RxSideSmall</ObjectName>
+                    <Pos>89,0</Pos>
+                    <Size>36f,22f</Size>
+                    <Text>BEAT</Text>
+                  </Label>
+                </Children>
+                <Connection>
+                  <ConfigKey>[EffectRack1_EffectUnit1_Effect1],parameter2_units</ConfigKey>
+                  <Transform><IsEqual>1</IsEqual></Transform>
+                  <BindProperty>visible</BindProperty>
+                </Connection>
+              </WidgetGroup>
+              <WidgetGroup>
+                <Pos>4,24</Pos>
+                <Size>125f,22f</Size>
+                <Children>
+                  <BeatSpinBox>
+                    <ObjectName>RxFxBeat</ObjectName>
+                    <Pos>25,0</Pos>
+                    <Size>60f,22f</Size>
+                    <Value>[EffectRack1_EffectUnit1_Effect1],parameter3_beat_period</Value>
+                    <ReadOnly>true</ReadOnly>
+                  </BeatSpinBox>
+                  <Label>
+                    <ObjectName>RxSideSmall</ObjectName>
+                    <Pos>89,0</Pos>
+                    <Size>36f,22f</Size>
+                    <Text>BEAT</Text>
+                  </Label>
+                </Children>
+                <Connection>
+                  <ConfigKey>[EffectRack1_EffectUnit1_Effect1],parameter3_units</ConfigKey>
+                  <Transform><IsEqual>1</IsEqual></Transform>
+                  <BindProperty>visible</BindProperty>
+                </Connection>
+              </WidgetGroup>
+            </Children>
+          </WidgetGroup>
+        </Children>
+      </WidgetGroup>
+      <Template src="skin:t/push.xml">
+        <SetVariable name="name">RxZoom</SetVariable>
+        <SetVariable name="pos">0,186</SetVariable>
+        <SetVariable name="size">72f,46f</SetVariable>
+        <SetVariable name="text">ZOOM +</SetVariable>
+        <SetVariable name="key">[Channel1],waveform_zoom_down</SetVariable>
+      </Template>
+      <Template src="skin:t/push.xml">
+        <SetVariable name="name">RxZoom</SetVariable>
+        <SetVariable name="pos">73,186</SetVariable>
+        <SetVariable name="size">72f,46f</SetVariable>
+        <SetVariable name="text">ZOOM &#8722;</SetVariable>
+        <SetVariable name="key">[Channel1],waveform_zoom_up</SetVariable>
+      </Template>
+      <Template src="skin:t/pick_off.xml">
+        <SetVariable name="name">RxStripTab</SetVariable>
+        <SetVariable name="pos">0,234</SetVariable>
+        <SetVariable name="size">48f,44f</SetVariable>
+        <SetVariable name="text">CUE</SetVariable>
+        <SetVariable name="key">[Skin],rx_strip</SetVariable>
+      </Template>
+      <Template src="skin:t/pick.xml">
+        <SetVariable name="name">RxStripTab</SetVariable>
+        <SetVariable name="pos">48,234</SetVariable>
+        <SetVariable name="size">49f,44f</SetVariable>
+        <SetVariable name="text">LOOP</SetVariable>
+        <SetVariable name="key">[Skin],rx_strip</SetVariable>
+        <SetVariable name="value">1</SetVariable>
+      </Template>
+      <Template src="skin:t/pick.xml">
+        <SetVariable name="name">RxStripTab</SetVariable>
+        <SetVariable name="pos">97,234</SetVariable>
+        <SetVariable name="size">48f,44f</SetVariable>
+        <SetVariable name="text">FX</SetVariable>
+        <SetVariable name="key">[Skin],rx_strip</SetVariable>
+        <SetVariable name="value">2</SetVariable>
+      </Template>
+    </Children>
+  </WidgetGroup>
+</Template>

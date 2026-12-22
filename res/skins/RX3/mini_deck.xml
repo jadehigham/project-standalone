@@ -1,0 +1,97 @@
+<!-- One deck's strip below the list pages. Variables: channel, pos. -->
+<Template>
+  <WidgetGroup>
+    <Pos><Variable name="pos"/></Pos>
+    <Size>496f,65f</Size>
+    <Children>
+      <Label>
+        <ObjectName>RxMiniDeck</ObjectName>
+        <Pos>0,2</Pos>
+        <Size>72f,20f</Size>
+        <Text>DECK <Variable name="channel"/></Text>
+        <Alignment>center</Alignment>
+        <Connection>
+          <ConfigKey>[Channel<Variable name="channel"/>],play</ConfigKey>
+          <BindProperty>highlight</BindProperty>
+        </Connection>
+      </Label>
+      <Label>
+        <ObjectName>RxMiniMode</ObjectName>
+        <Pos>4,23</Pos>
+        <Size>68f,15f</Size>
+        <Text>REMAIN</Text>
+        <Connection>
+          <ConfigKey>[Channel<Variable name="channel"/>],show_duration_remaining</ConfigKey>
+          <BindProperty>visible</BindProperty>
+        </Connection>
+      </Label>
+      <Label>
+        <ObjectName>RxMiniMode</ObjectName>
+        <Pos>4,23</Pos>
+        <Size>68f,15f</Size>
+        <Text>TIME</Text>
+        <Connection>
+          <ConfigKey>[Channel<Variable name="channel"/>],show_duration_remaining</ConfigKey>
+          <Transform><Not/></Transform>
+          <BindProperty>visible</BindProperty>
+        </Connection>
+      </Label>
+      <NumberPos>
+        <ObjectName>RxMiniTime</ObjectName>
+        <Pos>2,37</Pos>
+        <Size>76f,27f</Size>
+        <Alignment>left</Alignment>
+        <Channel><Variable name="channel"/></Channel>
+        <HideRemainingSign>true</HideRemainingSign>
+        <FractionSize>11</FractionSize>
+        <TabularNumbers>true</TabularNumbers>
+      </NumberPos>
+      <Template src="skin:overview_mini.xml">
+        <SetVariable name="pos">84,3</SetVariable>
+      </Template>
+      <WidgetGroup>
+        <ObjectName>RxBpmBox</ObjectName>
+        <Pos>405,5</Pos>
+        <Size>88f,54f</Size>
+        <Children>
+          <Label>
+            <ObjectName>RxSmall</ObjectName>
+            <Pos>4,1</Pos>
+            <Size>30f,16f</Size>
+            <Text>BPM</Text>
+          </Label>
+          <Label>
+            <ObjectName>RxMaster</ObjectName>
+            <Pos>32,0</Pos>
+            <Size>56f,17f</Size>
+            <Text>MASTER</Text>
+            <Alignment>center</Alignment>
+            <Connection>
+              <ConfigKey>[Channel<Variable name="channel"/>],sync_leader</ConfigKey>
+              <BindProperty>visible</BindProperty>
+            </Connection>
+          </Label>
+          <Number>
+            <ObjectName>RxMiniBpm</ObjectName>
+            <Pos>1,17</Pos>
+            <Size>84f,36f</Size>
+            <NumberOfDigits>1</NumberOfDigits>
+            <FractionSize>18</FractionSize>
+            <Alignment>right</Alignment>
+            <Connection>
+              <ConfigKey>[Channel<Variable name="channel"/>],visual_bpm</ConfigKey>
+            </Connection>
+            <Connection>
+              <ConfigKey>[Channel<Variable name="channel"/>],sync_leader</ConfigKey>
+              <BindProperty>highlight</BindProperty>
+            </Connection>
+          </Number>
+        </Children>
+        <Connection>
+          <ConfigKey>[Channel<Variable name="channel"/>],sync_leader</ConfigKey>
+          <BindProperty>on</BindProperty>
+        </Connection>
+      </WidgetGroup>
+    </Children>
+  </WidgetGroup>
+</Template>

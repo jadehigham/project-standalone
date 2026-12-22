@@ -1,0 +1,16 @@
+<!-- A labelled button that toggles a control and lights while it is on.
+     Variables: name, pos, size, text, key. -->
+<Template>
+  <PushButton>
+    <ObjectName><Variable name="name"/></ObjectName>
+    <Pos><Variable name="pos"/></Pos>
+    <Size><Variable name="size"/></Size>
+    <NumberStates>2</NumberStates>
+    <State><Number>0</Number><Text><Variable name="text"/></Text></State>
+    <State><Number>1</Number><Text><Variable name="text"/></Text></State>
+    <Connection>
+      <ConfigKey><Variable name="key"/></ConfigKey>
+      <EmitOnDownPress>true</EmitOnDownPress>
+    </Connection>
+  </PushButton>
+</Template>

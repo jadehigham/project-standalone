@@ -1,0 +1,14 @@
+<!-- An invisible touch area over painted text. It toggles or triggers one
+     control. Variables: pos, size, key. -->
+<Template>
+  <PushButton>
+    <ObjectName>RxTap</ObjectName>
+    <Pos><Variable name="pos"/></Pos>
+    <Size><Variable name="size"/></Size>
+    <NumberStates>2</NumberStates>
+    <Connection>
+      <ConfigKey><Variable name="key"/></ConfigKey>
+      <EmitOnDownPress>true</EmitOnDownPress>
+    </Connection>
+  </PushButton>
+</Template>

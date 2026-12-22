@@ -1,0 +1,18 @@
+<!-- One choice of several: sets the control to `value`, lights while it is
+     there. Variables: name, pos, size, text, key, value. -->
+<Template>
+  <PushButton>
+    <ObjectName><Variable name="name"/></ObjectName>
+    <Pos><Variable name="pos"/></Pos>
+    <Size><Variable name="size"/></Size>
+    <NumberStates>2</NumberStates>
+    <State><Number>0</Number><Text><Variable name="text"/></Text></State>
+    <State><Number>1</Number><Text><Variable name="text"/></Text></State>
+    <LeftClickIsPushButton>true</LeftClickIsPushButton>
+    <Connection>
+      <ConfigKey><Variable name="key"/></ConfigKey>
+      <EmitOnDownPress>true</EmitOnDownPress>
+      <Transform><IsEqual><Variable name="value"/></IsEqual></Transform>
+    </Connection>
+  </PushButton>
+</Template>

@@ -1,0 +1,178 @@
+<!--
+  The play page, 1024x556 below the top bar:
+    0-278    deck boxes, scrolling waveforms, Beat FX summary
+    278-332  strip: hot cues, loops or Beat FX ([Skin],rx_strip 0 / 1 / 2)
+    334-554  deck panels
+  INFO covers everything right of the deck boxes down to the deck panels.
+-->
+<Template>
+  <WidgetGroup>
+    <ObjectName>RxPlay</ObjectName>
+    <Size>1024f,556f</Size>
+    <Children>
+      <Template src="skin:box.xml">
+        <SetVariable name="channel">1</SetVariable>
+        <SetVariable name="pos">3,1</SetVariable>
+      </Template>
+      <Template src="skin:box.xml">
+        <SetVariable name="channel">2</SetVariable>
+        <SetVariable name="pos">3,142</SetVariable>
+      </Template>
+      <WidgetGroup>
+        <Pos>136,0</Pos>
+        <Size>888f,278f</Size>
+        <Children>
+          <WidgetGroup>
+            <Pos>10,0</Pos>
+            <Size>716f,278f</Size>
+            <Children>
+              <Template src="skin:visual.xml">
+                <SetVariable name="channel">1</SetVariable>
+                <SetVariable name="pos">0,0</SetVariable>
+              </Template>
+              <Template src="skin:visual.xml">
+                <SetVariable name="channel">2</SetVariable>
+                <SetVariable name="pos">0,141</SetVariable>
+              </Template>
+            </Children>
+          </WidgetGroup>
+        </Children>
+        <Connection>
+          <ConfigKey>[Skin],show_info</ConfigKey>
+          <Transform><Not/></Transform>
+          <BindProperty>visible</BindProperty>
+        </Connection>
+      </WidgetGroup>
+      <Template src="skin:side.xml"></Template>
+      <WidgetGroup>
+        <Pos>0,278</Pos>
+        <Size>1024f,54f</Size>
+        <Children>
+          <Template src="skin:strip_cue.xml">
+            <SetVariable name="channel">1</SetVariable>
+            <SetVariable name="pos">6,0</SetVariable>
+          </Template>
+          <Template src="skin:strip_cue.xml">
+            <SetVariable name="channel">2</SetVariable>
+            <SetVariable name="pos">519,0</SetVariable>
+          </Template>
+        </Children>
+        <Connection>
+          <ConfigKey>[Skin],rx_strip</ConfigKey>
+          <Transform><Not/></Transform>
+          <BindProperty>visible</BindProperty>
+        </Connection>
+      </WidgetGroup>
+      <WidgetGroup>
+        <Pos>0,278</Pos>
+        <Size>1024f,54f</Size>
+        <Children>
+          <Template src="skin:strip_loop.xml">
+            <SetVariable name="channel">1</SetVariable>
+            <SetVariable name="pos">6,0</SetVariable>
+          </Template>
+          <Template src="skin:strip_loop.xml">
+            <SetVariable name="channel">2</SetVariable>
+            <SetVariable name="pos">519,0</SetVariable>
+          </Template>
+        </Children>
+        <Connection>
+          <ConfigKey>[Skin],rx_strip</ConfigKey>
+          <Transform><IsEqual>1</IsEqual></Transform>
+          <BindProperty>visible</BindProperty>
+        </Connection>
+      </WidgetGroup>
+      <WidgetGroup>
+        <Pos>0,278</Pos>
+        <Size>1024f,54f</Size>
+        <Children>
+          <Template src="skin:strip_fx.xml">
+            <SetVariable name="pos">0,0</SetVariable>
+          </Template>
+        </Children>
+        <Connection>
+          <ConfigKey>[Skin],rx_strip</ConfigKey>
+          <Transform><IsEqual>2</IsEqual></Transform>
+          <BindProperty>visible</BindProperty>
+        </Connection>
+      </WidgetGroup>
+      <WidgetGroup>
+        <ObjectName>RxInfoPanel</ObjectName>
+        <Pos>0,278</Pos>
+        <Size>136f,54f</Size>
+        <Connection>
+          <ConfigKey>[Skin],show_info</ConfigKey>
+          <BindProperty>visible</BindProperty>
+        </Connection>
+      </WidgetGroup>
+      <WidgetGroup>
+        <ObjectName>RxInfoPanel</ObjectName>
+        <Pos>136,0</Pos>
+        <Size>888f,332f</Size>
+        <Children>
+          <Template src="skin:info_deck.xml">
+            <SetVariable name="channel">1</SetVariable>
+            <SetVariable name="value">0</SetVariable>
+          </Template>
+          <Template src="skin:info_deck.xml">
+            <SetVariable name="channel">2</SetVariable>
+            <SetVariable name="value">1</SetVariable>
+          </Template>
+          <CoverArt>
+            <ObjectName>RxCover</ObjectName>
+            <Pos>560,24</Pos>
+            <Size>220f,220f</Size>
+            <Channel>1</Channel>
+            <Group>[Channel1]</Group>
+            <DefaultCover></DefaultCover>
+            <Connection>
+              <ConfigKey>[Skin],info_deck</ConfigKey>
+              <Transform><Not/></Transform>
+              <BindProperty>visible</BindProperty>
+            </Connection>
+          </CoverArt>
+          <CoverArt>
+            <ObjectName>RxCover</ObjectName>
+            <Pos>560,24</Pos>
+            <Size>220f,220f</Size>
+            <Channel>2</Channel>
+            <Group>[Channel2]</Group>
+            <DefaultCover></DefaultCover>
+            <Connection>
+              <ConfigKey>[Skin],info_deck</ConfigKey>
+              <Transform><IsEqual>1</IsEqual></Transform>
+              <BindProperty>visible</BindProperty>
+            </Connection>
+          </CoverArt>
+          <Template src="skin:t/pick_off.xml">
+            <SetVariable name="name">RxSeg</SetVariable>
+            <SetVariable name="pos">572,262</SetVariable>
+            <SetVariable name="size">98f,48f</SetVariable>
+            <SetVariable name="text">DECK 1</SetVariable>
+            <SetVariable name="key">[Skin],info_deck</SetVariable>
+          </Template>
+          <Template src="skin:t/pick.xml">
+            <SetVariable name="name">RxSeg</SetVariable>
+            <SetVariable name="pos">670,262</SetVariable>
+            <SetVariable name="size">98f,48f</SetVariable>
+            <SetVariable name="text">DECK 2</SetVariable>
+            <SetVariable name="key">[Skin],info_deck</SetVariable>
+            <SetVariable name="value">1</SetVariable>
+          </Template>
+        </Children>
+        <Connection>
+          <ConfigKey>[Skin],show_info</ConfigKey>
+          <BindProperty>visible</BindProperty>
+        </Connection>
+      </WidgetGroup>
+      <Template src="skin:deck.xml">
+        <SetVariable name="channel">1</SetVariable>
+        <SetVariable name="pos">6,334</SetVariable>
+      </Template>
+      <Template src="skin:deck.xml">
+        <SetVariable name="channel">2</SetVariable>
+        <SetVariable name="pos">519,334</SetVariable>
+      </Template>
+    </Children>
+  </WidgetGroup>
+</Template>

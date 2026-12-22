@@ -1,0 +1,113 @@
+<!-- The eight hot cues of one deck. Tap an empty one to set it, a set one to
+     play from it, its red x to clear it. Variables: channel, pos. -->
+<Template>
+  <WidgetGroup>
+    <Pos><Variable name="pos"/></Pos>
+    <Size>499f,54f</Size>
+    <Children>
+      <Template src="skin:t/label.xml">
+        <SetVariable name="name">RxStripHead</SetVariable>
+        <SetVariable name="pos">0,0</SetVariable>
+        <SetVariable name="size">499f,10f</SetVariable>
+        <SetVariable name="text">HOT CUE</SetVariable>
+        <SetVariable name="align">center</SetVariable>
+      </Template>
+      <HotcueButton>
+        <ObjectName>RxPad</ObjectName>
+        <Channel><Variable name="channel"/></Channel>
+        <Hotcue>1</Hotcue>
+        <ClearBadge>true</ClearBadge>
+        <Pos>0,10</Pos>
+        <Size>62f,44f</Size>
+        <NumberStates>3</NumberStates>
+        <State><Number>0</Number><Text>A</Text></State>
+        <State><Number>1</Number><Text>A</Text></State>
+        <State><Number>2</Number><Text>A</Text></State>
+      </HotcueButton>
+      <HotcueButton>
+        <ObjectName>RxPad</ObjectName>
+        <Channel><Variable name="channel"/></Channel>
+        <Hotcue>2</Hotcue>
+        <ClearBadge>true</ClearBadge>
+        <Pos>62,10</Pos>
+        <Size>62f,44f</Size>
+        <NumberStates>3</NumberStates>
+        <State><Number>0</Number><Text>B</Text></State>
+        <State><Number>1</Number><Text>B</Text></State>
+        <State><Number>2</Number><Text>B</Text></State>
+      </HotcueButton>
+      <HotcueButton>
+        <ObjectName>RxPad</ObjectName>
+        <Channel><Variable name="channel"/></Channel>
+        <Hotcue>3</Hotcue>
+        <ClearBadge>true</ClearBadge>
+        <Pos>125,10</Pos>
+        <Size>62f,44f</Size>
+        <NumberStates>3</NumberStates>
+        <State><Number>0</Number><Text>C</Text></State>
+        <State><Number>1</Number><Text>C</Text></State>
+        <State><Number>2</Number><Text>C</Text></State>
+      </HotcueButton>
+      <HotcueButton>
+        <ObjectName>RxPad</ObjectName>
+        <Channel><Variable name="channel"/></Channel>
+        <Hotcue>4</Hotcue>
+        <ClearBadge>true</ClearBadge>
+        <Pos>187,10</Pos>
+        <Size>62f,44f</Size>
+        <NumberStates>3</NumberStates>
+        <State><Number>0</Number><Text>D</Text></State>
+        <State><Number>1</Number><Text>D</Text></State>
+        <State><Number>2</Number><Text>D</Text></State>
+      </HotcueButton>
+      <HotcueButton>
+        <ObjectName>RxPad</ObjectName>
+        <Channel><Variable name="channel"/></Channel>
+        <Hotcue>5</Hotcue>
+        <ClearBadge>true</ClearBadge>
+        <Pos>250,10</Pos>
+        <Size>62f,44f</Size>
+        <NumberStates>3</NumberStates>
+        <State><Number>0</Number><Text>E</Text></State>
+        <State><Number>1</Number><Text>E</Text></State>
+        <State><Number>2</Number><Text>E</Text></State>
+      </HotcueButton>
+      <HotcueButton>
+        <ObjectName>RxPad</ObjectName>
+        <Channel><Variable name="channel"/></Channel>
+        <Hotcue>6</Hotcue>
+        <ClearBadge>true</ClearBadge>
+        <Pos>312,10</Pos>
+        <Size>62f,44f</Size>
+        <NumberStates>3</NumberStates>
+        <State><Number>0</Number><Text>F</Text></State>
+        <State><Number>1</Number><Text>F</Text></State>
+        <State><Number>2</Number><Text>F</Text></State>
+      </HotcueButton>
+      <HotcueButton>
+        <ObjectName>RxPad</ObjectName>
+        <Channel><Variable name="channel"/></Channel>
+        <Hotcue>7</Hotcue>
+        <ClearBadge>true</ClearBadge>
+        <Pos>374,10</Pos>
+        <Size>62f,44f</Size>
+        <NumberStates>3</NumberStates>
+        <State><Number>0</Number><Text>G</Text></State>
+        <State><Number>1</Number><Text>G</Text></State>
+        <State><Number>2</Number><Text>G</Text></State>
+      </HotcueButton>
+      <HotcueButton>
+        <ObjectName>RxPad</ObjectName>
+        <Channel><Variable name="channel"/></Channel>
+        <Hotcue>8</Hotcue>
+        <ClearBadge>true</ClearBadge>
+        <Pos>437,10</Pos>
+        <Size>62f,44f</Size>
+        <NumberStates>3</NumberStates>
+        <State><Number>0</Number><Text>H</Text></State>
+        <State><Number>1</Number><Text>H</Text></State>
+        <State><Number>2</Number><Text>H</Text></State>
+      </HotcueButton>
+    </Children>
+  </WidgetGroup>
+</Template>

@@ -1,0 +1,210 @@
+<!-- One deck's panel on the play page. Variables: channel, pos. -->
+<Template>
+  <WidgetGroup>
+    <ObjectName>RxDeck</ObjectName>
+    <Pos><Variable name="pos"/></Pos>
+    <Size>499f,220f</Size>
+    <Children>
+      <PushButton>
+        <ObjectName>RxDeckNo</ObjectName>
+        <Pos>1,2</Pos>
+        <Size>76f,46f</Size>
+        <NumberStates>2</NumberStates>
+        <State><Number>0</Number><Text>DECK <Variable name="channel"/></Text></State>
+        <State><Number>1</Number><Text>(( <Variable name="channel"/> ))</Text></State>
+        <Connection>
+          <ConfigKey>[Channel<Variable name="channel"/>],play</ConfigKey>
+          <EmitOnDownPress>true</EmitOnDownPress>
+        </Connection>
+      </PushButton>
+      <TrackProperty>
+        <ObjectName>RxTitle</ObjectName>
+        <Pos>77,3</Pos>
+        <Size>421f,46f</Size>
+        <Alignment>left</Alignment>
+        <Channel><Variable name="channel"/></Channel>
+        <Property>titleInfo</Property>
+        <Elide>right</Elide>
+        <DisableActions>true</DisableActions>
+      </TrackProperty>
+      <Template src="skin:t/label.xml">
+        <SetVariable name="name">RxSmallC</SetVariable>
+        <SetVariable name="pos">1,54</SetVariable>
+        <SetVariable name="size">76f,16f</SetVariable>
+        <SetVariable name="text">TRACK</SetVariable>
+        <SetVariable name="align">center</SetVariable>
+      </Template>
+      <TrackProperty>
+        <ObjectName>RxTrackNo</ObjectName>
+        <Pos>1,70</Pos>
+        <Size>76f,30f</Size>
+        <Alignment>center</Alignment>
+        <Channel><Variable name="channel"/></Channel>
+        <Property>trackNumber</Property>
+        <DisableActions>true</DisableActions>
+      </TrackProperty>
+      <PushButton>
+        <ObjectName>RxPlain</ObjectName>
+        <Pos>1,102</Pos>
+        <Size>76f,44f</Size>
+        <NumberStates>2</NumberStates>
+        <State><Number>0</Number><Text>SINGLE</Text></State>
+        <State><Number>1</Number><Text>REPEAT</Text></State>
+        <Connection>
+          <ConfigKey>[Channel<Variable name="channel"/>],repeat</ConfigKey>
+          <EmitOnDownPress>true</EmitOnDownPress>
+        </Connection>
+      </PushButton>
+      <Template src="skin:t/toggle.xml">
+        <SetVariable name="name">RxQuantize</SetVariable>
+        <SetVariable name="pos">1,148</SetVariable>
+        <SetVariable name="size">76f,68f</SetVariable>
+        <SetVariable name="text">QUANTIZE</SetVariable>
+        <SetVariable name="key">[Channel<Variable name="channel"/>],quantize</SetVariable>
+      </Template>
+      <Template src="skin:t/toggle.xml">
+        <SetVariable name="name">RxTag</SetVariable>
+        <SetVariable name="pos">78,50</SetVariable>
+        <SetVariable name="size">76f,44f</SetVariable>
+        <SetVariable name="text">KEY LOCK</SetVariable>
+        <SetVariable name="key">[Channel<Variable name="channel"/>],keylock</SetVariable>
+      </Template>
+      <Template src="skin:t/toggle.xml">
+        <SetVariable name="name">RxTag</SetVariable>
+        <SetVariable name="pos">78,94</SetVariable>
+        <SetVariable name="size">76f,44f</SetVariable>
+        <SetVariable name="text">SYNC</SetVariable>
+        <SetVariable name="key">[Channel<Variable name="channel"/>],sync_enabled</SetVariable>
+      </Template>
+      <Label>
+        <ObjectName>RxTimeMode</ObjectName>
+        <Pos>157,56</Pos>
+        <Size>56f,16f</Size>
+        <Text>REMAIN</Text>
+        <Connection>
+          <ConfigKey>[Channel<Variable name="channel"/>],show_duration_remaining</ConfigKey>
+          <Transform><IsEqual>0</IsEqual><Not/></Transform>
+          <BindProperty>highlight</BindProperty>
+        </Connection>
+      </Label>
+      <Label>
+        <ObjectName>RxTimeMode</ObjectName>
+        <Pos>220,56</Pos>
+        <Size>40f,16f</Size>
+        <Text>TIME</Text>
+        <Connection>
+          <ConfigKey>[Channel<Variable name="channel"/>],show_duration_remaining</ConfigKey>
+          <Transform><IsEqual>1</IsEqual><Not/></Transform>
+          <BindProperty>highlight</BindProperty>
+        </Connection>
+      </Label>
+      <Template src="skin:t/label.xml">
+        <SetVariable name="name">RxTimeSlash</SetVariable>
+        <SetVariable name="pos">212,56</SetVariable>
+        <SetVariable name="size">8f,16f</SetVariable>
+        <SetVariable name="text">/</SetVariable>
+        <SetVariable name="align">left</SetVariable>
+      </Template>
+      <NumberPos>
+        <ObjectName>RxTime</ObjectName>
+        <Pos>156,78</Pos>
+        <Size>152f,52f</Size>
+        <Alignment>left</Alignment>
+        <Channel><Variable name="channel"/></Channel>
+        <FractionSize>19</FractionSize>
+        <HideRemainingSign>true</HideRemainingSign>
+        <TabularNumbers>true</TabularNumbers>
+      </NumberPos>
+      <Template src="skin:t/label.xml">
+        <SetVariable name="name">RxSmall</SetVariable>
+        <SetVariable name="pos">309,56</SetVariable>
+        <SetVariable name="size">48f,16f</SetVariable>
+        <SetVariable name="text">TEMPO</SetVariable>
+        <SetVariable name="align">left</SetVariable>
+      </Template>
+      <Number>
+        <ObjectName>RxRange</ObjectName>
+        <Pos>359,53</Pos>
+        <Size>42f,22f</Size>
+        <Text>%1%</Text>
+        <NumberOfDigits>0</NumberOfDigits>
+        <Alignment>center</Alignment>
+        <Connection>
+          <ConfigKey>[Controls],rate_range_percent</ConfigKey>
+        </Connection>
+      </Number>
+      <NumberRate>
+        <ObjectName>RxRate</ObjectName>
+        <Pos>299,88</Pos>
+        <Size>86f,32f</Size>
+        <Alignment>right</Alignment>
+        <Channel><Variable name="channel"/></Channel>
+        <NumberOfDigits>2</NumberOfDigits>
+        <FractionSize>22</FractionSize>
+        <TabularNumbers>true</TabularNumbers>
+      </NumberRate>
+      <Template src="skin:t/label.xml">
+        <SetVariable name="name">RxPercent</SetVariable>
+        <SetVariable name="pos">386,92</SetVariable>
+        <SetVariable name="size">16f,28f</SetVariable>
+        <SetVariable name="text">%</SetVariable>
+        <SetVariable name="align">left</SetVariable>
+      </Template>
+      <WidgetGroup>
+        <ObjectName>RxBpmBox</ObjectName>
+        <Pos>404,53</Pos>
+        <Size>90f,70f</Size>
+        <Children>
+          <Label>
+            <ObjectName>RxSmall</ObjectName>
+            <Pos>4,2</Pos>
+            <Size>30f,16f</Size>
+            <Text>BPM</Text>
+          </Label>
+          <Label>
+            <ObjectName>RxMaster</ObjectName>
+            <Pos>32,0</Pos>
+            <Size>58f,18f</Size>
+            <Text>MASTER</Text>
+            <Alignment>center</Alignment>
+            <Connection>
+              <ConfigKey>[Channel<Variable name="channel"/>],sync_leader</ConfigKey>
+              <BindProperty>visible</BindProperty>
+            </Connection>
+          </Label>
+          <Number>
+            <ObjectName>RxBpm</ObjectName>
+            <Pos>1,22</Pos>
+            <Size>86f,44f</Size>
+            <NumberOfDigits>1</NumberOfDigits>
+            <FractionSize>20</FractionSize>
+            <Alignment>right</Alignment>
+            <Connection>
+              <ConfigKey>[Channel<Variable name="channel"/>],visual_bpm</ConfigKey>
+            </Connection>
+            <Connection>
+              <ConfigKey>[Channel<Variable name="channel"/>],sync_leader</ConfigKey>
+              <BindProperty>highlight</BindProperty>
+            </Connection>
+          </Number>
+        </Children>
+        <Connection>
+          <ConfigKey>[Channel<Variable name="channel"/>],sync_leader</ConfigKey>
+          <BindProperty>on</BindProperty>
+        </Connection>
+      </WidgetGroup>
+      <Template src="skin:t/tap.xml">
+        <SetVariable name="pos">404,50</SetVariable>
+        <SetVariable name="size">94f,76f</SetVariable>
+        <SetVariable name="key">[Channel<Variable name="channel"/>],sync_leader</SetVariable>
+      </Template>
+      <Template src="skin:overview.xml">
+        <SetVariable name="pos">80,144</SetVariable>
+      </Template>
+    </Children>
+    <Connection>
+      <ConfigKey>[Channel<Variable name="channel"/>],sync_leader</ConfigKey>
+      <BindProperty>on</BindProperty>
+    </Connection>
+  </WidgetGroup>
+</Template>

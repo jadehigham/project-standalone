@@ -1,0 +1,10 @@
+<!-- Text at a fixed place. Variables: name, pos, size, text, align. -->
+<Template>
+  <Label>
+    <ObjectName><Variable name="name"/></ObjectName>
+    <Pos><Variable name="pos"/></Pos>
+    <Size><Variable name="size"/></Size>
+    <Text><Variable name="text"/></Text>
+    <Alignment><Variable name="align"/></Alignment>
+  </Label>
+</Template>
