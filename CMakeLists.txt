@@ -1071,6 +1071,7 @@ add_library(mixxx-lib STATIC EXCLUDE_FROM_ALL
   src/widget/wwidget.cpp
   src/widget/decksideorder.cpp
   src/widget/wwidgetgroup.cpp
+  src/widget/pageupdategate.cpp
   src/widget/wwidgetstack.cpp
 )
 set(MIXXX_COMMON_PRECOMPILED_HEADER

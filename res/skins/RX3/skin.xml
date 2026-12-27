@@ -34,8 +34,8 @@
 
   <LaunchImageStyle>
     LaunchImage { background-color: #000 }
-    QLabel { min-height: 40px; }
-    QProgressBar { background-color: #333; max-height: 6px; }
+    QLabel { image: url(skin:icons/logo.svg); min-width: 640px; max-width: 640px; min-height: 300px; max-height: 300px; }
+    QProgressBar { background-color: #333; border: none; margin-top: 34px; min-height: 4px; max-height: 4px; }
     QProgressBar::chunk { background-color: #2b73d5; }
   </LaunchImageStyle>
 
@@ -87,7 +87,8 @@
         </WidgetGroup>
         <!-- Page order matters: ControllerSettings opens settings as page 4
              and the FLX4 mapping treats 0 as the play page, 1 as browse. -->
-        <WidgetStack currentpage="[Tab],current">
+        <WidgetStack currentpage="[Tab],current"
+            pagestate="[Sidebar],sidebar_visible [Skin],show_keyboard [Skin],show_info [Skin],rx_strip">
           <ObjectName>TabStack</ObjectName>
           <Children>
             <WidgetGroup trigger="[Tab],overview">

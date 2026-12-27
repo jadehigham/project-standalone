@@ -1071,13 +1071,17 @@ WBeatSpinBox::up-button {
 #RxBox { background-color: #191919; border: 1px solid #191919; }
 #RxBox[on="1"] { border: 1px solid #e4e4e4; }
 #RxBoxHead { background-color: #333333; border-bottom: 2px solid #2b7fa8; color: #d0d0d0;
-  font-size: 13px; padding-left: 12px; }
-#RxBoxText { color: #f2f2f2; font-size: 18px; }
-#RxBoxSmall { color: #f2f2f2; font-size: 13px; }
+  font-size: 13px; padding-left: 6px; }
+#RxBoxKey { background-color: #333333; border-bottom: 2px solid #2b7fa8; color: #ffffff;
+  font-size: 19px; font-weight: 600; padding-right: 6px; }
+#RxBoxButton { margin: 1px; background-color: #2b2b2b; border: 1px solid #4a4a4a; border-radius: 3px;
+  color: #f2f2f2; font-size: 17px; font-weight: 600; }
+#RxBoxButton[pressed="true"] { background-color: #2b73d5; }
+#RxBoxSmall { color: #a6a6a6; font-size: 12px; }
+#RxBoxSpin { qproperty-alignment: AlignCenter; }
 #RxBoxSpin, #RxLoopSpin, #RxFxBeat { background: transparent; border: none; color: #f2f2f2; font-size: 18px; padding: 0; }
-#RxBoxLoop { border-top: 1px solid #303030; }
-#RxBoxLoopText { color: #8a8a8a; font-size: 13px; }
-#RxBoxLoop #RxBoxSpin { color: #8a8a8a; }
+#RxBoxLoop { background-color: #2b2b2b; border: 1px solid #4a4a4a; border-radius: 3px; }
+#RxBoxLoopText { color: #a6a6a6; font-size: 12px; }
 #RxBoxLoop[on="1"] { background-color: #e8862e; }
 #RxBoxLoop[on="1"] #RxBoxLoopText, #RxBoxLoop[on="1"] #RxBoxSpin { color: #000000; }
 

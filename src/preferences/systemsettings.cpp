@@ -87,6 +87,22 @@ constexpr int kUnmountRetryMs = 100;
 
 // Number of [BiteDJ],eject_drive<N> COs, one per physical USB port
 constexpr int kNumEjectDrives = 4;
+// How long [BiteDJ],hold_eject_drive<N> has to be held
+constexpr int kHoldEjectMillis = 1000;
+// The one of these buttons that belongs to the drive for recordings
+constexpr int kRecordButton = 3;
+
+// The USB socket that belongs to a button. Not usb_drive_path_<N>, which is
+// reserved for the config file.
+ConfigKey usbButtonPortKey(int button) {
+    return ConfigKey(QStringLiteral("[BiteDJ]"),
+            QStringLiteral("usb_button_port_%1").arg(button));
+}
+
+QString usbButtonName(int button) {
+    return button == kRecordButton ? QStringLiteral("REC USB")
+                                   : QStringLiteral("USB %1").arg(button);
+}
 
 // Folder a per-drive recording is written into, at the root of the stick. A
 // plain visible directory rather than the hidden .bitedj store the cue/sampler
@@ -342,6 +358,30 @@ SystemSettings::SystemSettings(UserSettingsPointer pConfig,
                     ejectDrive(drive);
                 });
         m_ejectDriveCos.push_back(std::move(pCo));
+    }
+
+    m_holdEjectTimer.setSingleShot(true);
+    m_holdEjectTimer.setInterval(kHoldEjectMillis);
+    connect(&m_holdEjectTimer, &QTimer::timeout, this, [this] {
+        pairOrEjectDrive(m_holdEjectDrive);
+    });
+    for (int drive = 1; drive <= kNumEjectDrives; ++drive) {
+        auto pCo = std::make_unique<ControlPushButton>(ConfigKey(
+                kBiteDj, QStringLiteral("hold_eject_drive%1").arg(drive)));
+        connect(pCo.get(),
+                &ControlObject::valueChanged,
+                this,
+                [this, drive](double value) {
+                    if (value > 0.0) {
+                        m_holdEjectDrive = drive;
+                        m_holdEjectTimer.start();
+                        notify(tr("Keep holding for %1").arg(usbButtonName(drive)),
+                                Notifications::Severity::Info);
+                    } else if (m_holdEjectDrive == drive) {
+                        m_holdEjectTimer.stop();
+                    }
+                });
+        m_holdEjectDriveCos.push_back(std::move(pCo));
     }
 
     // Per-drive "something off this stick is playing", addressed by the same
@@ -619,6 +659,9 @@ void SystemSettings::refresh(bool force) {
         }
     }
 
+    const QString recordPort = usbButtonPort(kRecordButton);
+    const int previousRecordRow = rowOnUsbPort(recordPort);
+    const UsbMount previousRecordMount = m_usbMounts.value(previousRecordRow);
     m_usbMounts = std::move(mounts);
 
     // Drop a recording whose drive is gone before the rows are rebuilt, so the
@@ -637,6 +680,13 @@ void SystemSettings::refresh(bool force) {
             name = mount.mountPoint;
         }
         m_usbRowLabels.append(name);
+    }
+    // A drive that was just plugged into the socket for recordings is meant for
+    // them. Choosing another one on the screen stays possible.
+    const int recordRow = rowOnUsbPort(recordPort);
+    if (recordRow >= 0 &&
+            (previousRecordRow < 0 || !(m_usbMounts.at(recordRow) == previousRecordMount))) {
+        setRecordTargetRow(recordRow);
     }
     m_pCoUsbCount->forceSet(static_cast<double>(m_usbMounts.size()));
     emit usbRowsChanged(m_usbRowLabels);
@@ -1059,6 +1109,84 @@ void SystemSettings::ejectDrive(int driveNumber) {
                << "(USB path" << usbPath << ") but no mounted drive is on it";
     notify(tr("No drive mounted on USB port %1").arg(driveNumber),
             Notifications::Severity::Warning);
+}
+
+QString SystemSettings::usbButtonPort(int button) const {
+    return m_pConfig->getValue(usbButtonPortKey(button), QString());
+}
+
+QString SystemSettings::usbRowBadge(int index) const {
+    bool anyButton = false;
+    for (int button = 1; button <= kNumEjectDrives; ++button) {
+        const QString path = usbButtonPort(button);
+        if (path.isEmpty()) {
+            continue;
+        }
+        anyButton = true;
+        if (index < m_usbMounts.size() &&
+                deviceOnUsbPath(m_usbMounts.at(index).device, path)) {
+            return button == kRecordButton ? QStringLiteral("REC")
+                                           : QStringLiteral("USB%1").arg(button);
+        }
+    }
+    return anyButton ? QStringLiteral("USB")
+                     : QStringLiteral("USB%1").arg(index + 1);
+}
+
+int SystemSettings::rowOnUsbPort(const QString& usbPath) const {
+    if (usbPath.isEmpty()) {
+        return -1;
+    }
+    for (int i = 0; i < m_usbMounts.size(); ++i) {
+        if (deviceOnUsbPath(m_usbMounts.at(i).device, usbPath)) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+void SystemSettings::pairOrEjectDrive(int button) {
+    refresh();
+    const QString pairedPath = usbButtonPort(button);
+    if (!pairedPath.isEmpty()) {
+        const int row = rowOnUsbPort(pairedPath);
+        if (row < 0) {
+            notify(tr("No USB in the socket of %1").arg(usbButtonName(button)),
+                    Notifications::Severity::Warning);
+            return;
+        }
+        ejectRow(row);
+        return;
+    }
+
+    // Pair with the only drive that is on a socket without a button. The last
+    // part of a device node is the name of its socket, also on a hub, like
+    // "1-1.5" or "1-1.4.2".
+    QStringList freePaths;
+    for (const UsbMount& mount : std::as_const(m_usbMounts)) {
+        const QString path = mixxx::usbDeviceNodeForBlockDevice(mount.device)
+                                     .section(QLatin1Char('/'), -1);
+        bool isFree = !path.isEmpty() && !freePaths.contains(path);
+        for (int other = 1; isFree && other <= kNumEjectDrives; ++other) {
+            isFree = usbButtonPort(other) != path;
+        }
+        if (isFree) {
+            freePaths.append(path);
+        }
+    }
+    if (freePaths.size() != 1) {
+        notify(tr("To set up %1, plug a USB into its socket only and hold again")
+                        .arg(usbButtonName(button)),
+                Notifications::Severity::Warning);
+        return;
+    }
+    m_pConfig->setValue(usbButtonPortKey(button), freePaths.first());
+    m_pConfig->save();
+    if (button == kRecordButton) {
+        setRecordTargetRow(rowOnUsbPort(freePaths.first()));
+    }
+    notify(tr("%1 is now set up for this socket").arg(usbButtonName(button)),
+            Notifications::Severity::Info);
 }
 
 SystemSettings::DriveInfo SystemSettings::driveInfo(int index) const {

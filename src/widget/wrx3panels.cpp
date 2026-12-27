@@ -245,7 +245,7 @@ void WRx3Source::paintPanel(QPainter* pPainter) {
         text(pPainter,
                 QRect(0, row.y() + 34, 78, 18),
                 Qt::AlignHCenter,
-                QStringLiteral("USB%1").arg(i + 1),
+                pSettings ? pSettings->usbRowBadge(i) : QString(),
                 uiFont(14, QFont::Medium),
                 kText);
         QStringList tags;

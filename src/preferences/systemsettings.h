@@ -172,6 +172,19 @@ class SystemSettings : public QObject {
     // unconfigured or nothing is mounted on it.
     void ejectDrive(int driveNumber);
 
+    // For a physical button without a daemon of its own: ejects the drive in
+    // the USB socket that belongs to the button. The first press pairs it with
+    // the socket of the only drive that has no button yet, so that nobody has
+    // to know the names of the sockets.
+    void pairOrEjectDrive(int button);
+    // Socket of a button, like "1-1.5", empty if it has none yet
+    QString usbButtonPort(int button) const;
+    // Name of the button for the drive of this row, like "USB2" or "REC". Counts
+    // the rows as long as no button is set up.
+    QString usbRowBadge(int index) const;
+    // Index of the mounted drive on this socket or -1
+    int rowOnUsbPort(const QString& usbPath) const;
+
     // Index of the drive the main output is currently being recorded onto, or
     // -1 when nothing is recording. Lets a freshly-built WUsbList seed its
     // per-row Record buttons, the same way usbRowLabels() seeds the rows.
@@ -415,6 +428,11 @@ class SystemSettings : public QObject {
     // Emitted from the controller thread; the queued connection hops the eject
     // onto this (main) thread, which ejectRow() requires.
     std::vector<std::unique_ptr<ControlPushButton>> m_ejectDriveCos;
+    // [BiteDJ],hold_eject_drive<N> — pairOrEjectDrive() after the button was
+    // held for a second, so that a knock does not end the music.
+    std::vector<std::unique_ptr<ControlPushButton>> m_holdEjectDriveCos;
+    QTimer m_holdEjectTimer;
+    int m_holdEjectDrive = 0;
 
     // [BiteDJ],drive<N>_playing — 1 while a track that lives on the drive
     // plugged into USB port N is playing somewhere. Read-only: the value is

@@ -208,5 +208,7 @@ void ControlWidgetPropertyConnection::slotControlValueChanged(double v) {
     pWidget->style()->polish(pWidget);
 
     // These calls don't always trigger the repaint, so call it explicitly.
-    pWidget->repaint();
+    // Not repaint(): one tap often changes many widgets, and painting each on its
+    // own shows them one after the other.
+    pWidget->update();
 }

@@ -876,6 +876,11 @@ QWidget* LegacySkinParser::parseWidgetStack(const QDomElement& node) {
     WWidgetStack* pStack = new WWidgetStack(m_pParent, nextConfigKey,
             prevConfigKey, currentPageConfigKey);
     pStack->setObjectName("WidgetStack");
+    const QStringList pageStateKeys =
+            node.attribute("pagestate").split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    for (const QString& key : pageStateKeys) {
+        pStack->addPageStateControl(ConfigKey::parseCommaSeparated(key));
+    }
     pStack->setContentsMargins(0, 0, 0, 0);
     commonWidgetSetup(node, pStack);
 

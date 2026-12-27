@@ -391,7 +391,9 @@ void WPushButton::restyleAndRepaint() {
     style()->polish(this);
 
     // These calls don't always trigger the repaint, so call it explicitly.
-    repaint();
+    // Not repaint(): one tap often changes many widgets, and painting each on its
+    // own shows them one after the other.
+    update();
 }
 
 void WPushButton::onConnectedControlChanged(double dParameter, double dValue) {

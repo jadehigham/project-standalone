@@ -183,7 +183,14 @@ int main(int argc, char * argv[]) {
     // than InheritPriority — every start() of a worker doing real work must
     // therefore pass one, and the global thread pool (QtConcurrent: cover
     // art, Rekordbox/Serato parsing) is capped below.
-    mixxx::promoteCurrentThreadToRealtime(mixxx::kRtPrioMainThread, "Main");
+    //
+    // RX3: only on a computer that runs nothing else. On a normal desktop the
+    // window system is an ordinary program: a busy real-time GUI thread, and
+    // the driver threads that inherit its priority, keep it from delivering
+    // touches for up to a second.
+    if (qEnvironmentVariableIsSet("BITEDJ_REALTIME_GUI")) {
+        mixxx::promoteCurrentThreadToRealtime(mixxx::kRtPrioMainThread, "Main");
+    }
     QThreadPool::globalInstance()->setThreadPriority(QThread::NormalPriority);
 
     // These need to be set early on (not sure how early) in order to trigger

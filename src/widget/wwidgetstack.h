@@ -59,6 +59,10 @@ class WWidgetStack : public QStackedWidget, public WBaseWidget {
     void addWidgetWithControl(QWidget* pWidget, ControlObject* pControl,
                               int on_hide_select);
 
+    /// Paint once when the control changes, like for a page change. For
+    /// controls that show and hide large parts of a page.
+    void addPageStateControl(const ConfigKey& key);
+
   protected:
     bool event(QEvent* pEvent) override;
 
@@ -73,11 +77,14 @@ class WWidgetStack : public QStackedWidget, public WBaseWidget {
     void hideIndex(int index);
     void showEvent(QShowEvent* event) override;
     void slotSetIndex(int index);
+    void slotPreparePages();
 
   private:
     ControlProxy m_nextControl;
     ControlProxy m_prevControl;
     ControlProxy m_currentPageControl;
+
+    bool m_pagesPrepared = false;
 
     // Optional map that defines which page to select if a page gets a hide
     // signal.

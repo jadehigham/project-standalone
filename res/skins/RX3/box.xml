@@ -1,65 +1,80 @@
-<!-- Deck box left of the scrolling waveform: file type, key, beat jump and
-     beat loop. Tapping the lower part toggles the loop. Variables: channel, pos. -->
+<!-- Deck box left of the scrolling waveform: the key of the track, beat jump and
+     beat loop. Tapping the loop size turns the loop on and off.
+     Variables: channel, pos. -->
 <Template>
   <WidgetGroup>
     <ObjectName>RxBox</ObjectName>
     <Pos><Variable name="pos"/></Pos>
-    <Size>131f,135f</Size>
+    <Size>134f,137f</Size>
     <Children>
       <Template src="skin:t/label.xml">
         <SetVariable name="name">RxBoxHead</SetVariable>
         <SetVariable name="pos">1,1</SetVariable>
-        <SetVariable name="size">129f,20f</SetVariable>
+        <SetVariable name="size">66f,27f</SetVariable>
         <SetVariable name="text">DECK <Variable name="channel"/></SetVariable>
         <SetVariable name="align">left</SetVariable>
       </Template>
-      <TrackProperty>
-        <ObjectName>RxBoxText</ObjectName>
-        <Pos>13,22</Pos>
-        <Size>110f,24f</Size>
-        <Property>fileType</Property>
-        <Channel><Variable name="channel"/></Channel>
-        <DisableActions>true</DisableActions>
-      </TrackProperty>
       <Key>
-        <ObjectName>RxBoxText</ObjectName>
-        <Pos>13,46</Pos>
-        <Size>110f,24f</Size>
-        <Alignment>left</Alignment>
+        <ObjectName>RxBoxKey</ObjectName>
+        <Pos>67,1</Pos>
+        <Size>66f,27f</Size>
+        <Alignment>right</Alignment>
         <Channel><Variable name="channel"/></Channel>
         <Connection>
           <ConfigKey>[Channel<Variable name="channel"/>],visual_key</ConfigKey>
         </Connection>
       </Key>
+      <Template src="skin:t/push.xml">
+        <SetVariable name="name">RxBoxButton</SetVariable>
+        <SetVariable name="pos">0,29</SetVariable>
+        <SetVariable name="size">45f,54f</SetVariable>
+        <SetVariable name="text">&#9664;</SetVariable>
+        <SetVariable name="key">[Channel<Variable name="channel"/>],beatjump_backward</SetVariable>
+      </Template>
+      <Template src="skin:t/label.xml">
+        <SetVariable name="name">RxBoxSmall</SetVariable>
+        <SetVariable name="pos">45,33</SetVariable>
+        <SetVariable name="size">44f,18f</SetVariable>
+        <SetVariable name="text">JUMP</SetVariable>
+        <SetVariable name="align">center</SetVariable>
+      </Template>
       <BeatSpinBox>
         <ObjectName>RxBoxSpin</ObjectName>
-        <Pos>9,70</Pos>
-        <Size>34f,22f</Size>
+        <Pos>45,51</Pos>
+        <Size>44f,26f</Size>
         <Value>[Channel<Variable name="channel"/>],beatjump_size</Value>
         <ReadOnly>true</ReadOnly>
       </BeatSpinBox>
-      <Template src="skin:t/label.xml">
-        <SetVariable name="name">RxBoxSmall</SetVariable>
-        <SetVariable name="pos">46,70</SetVariable>
-        <SetVariable name="size">82f,22f</SetVariable>
-        <SetVariable name="text">Beat Jump</SetVariable>
-        <SetVariable name="align">left</SetVariable>
+      <Template src="skin:t/push.xml">
+        <SetVariable name="name">RxBoxButton</SetVariable>
+        <SetVariable name="pos">89,29</SetVariable>
+        <SetVariable name="size">45f,54f</SetVariable>
+        <SetVariable name="text">&#9654;</SetVariable>
+        <SetVariable name="key">[Channel<Variable name="channel"/>],beatjump_forward</SetVariable>
+      </Template>
+      <Template src="skin:t/push.xml">
+        <SetVariable name="name">RxBoxButton</SetVariable>
+        <SetVariable name="pos">0,83</SetVariable>
+        <SetVariable name="size">45f,54f</SetVariable>
+        <SetVariable name="text">1/2</SetVariable>
+        <SetVariable name="key">[Channel<Variable name="channel"/>],loop_halve</SetVariable>
       </Template>
       <WidgetGroup>
         <ObjectName>RxBoxLoop</ObjectName>
-        <Pos>1,92</Pos>
-        <Size>129f,42f</Size>
+        <Pos>45,84</Pos>
+        <Size>44f,52f</Size>
         <Children>
           <Label>
             <ObjectName>RxBoxLoopText</ObjectName>
-            <Pos>12,0</Pos>
-            <Size>50f,42f</Size>
+            <Pos>0,3</Pos>
+            <Size>44f,18f</Size>
             <Text>LOOP</Text>
+            <Alignment>center</Alignment>
           </Label>
           <BeatSpinBox>
             <ObjectName>RxBoxSpin</ObjectName>
-            <Pos>62,10</Pos>
-            <Size>44f,22f</Size>
+            <Pos>0,21</Pos>
+            <Size>44f,26f</Size>
             <Value>[Channel<Variable name="channel"/>],beatloop_size</Value>
             <ReadOnly>true</ReadOnly>
           </BeatSpinBox>
@@ -70,9 +85,16 @@
         </Connection>
       </WidgetGroup>
       <Template src="skin:t/tap.xml">
-        <SetVariable name="pos">0,90</SetVariable>
-        <SetVariable name="size">131f,45f</SetVariable>
+        <SetVariable name="pos">45,83</SetVariable>
+        <SetVariable name="size">44f,54f</SetVariable>
         <SetVariable name="key">[Channel<Variable name="channel"/>],beatloop_activate</SetVariable>
+      </Template>
+      <Template src="skin:t/push.xml">
+        <SetVariable name="name">RxBoxButton</SetVariable>
+        <SetVariable name="pos">89,83</SetVariable>
+        <SetVariable name="size">45f,54f</SetVariable>
+        <SetVariable name="text">2X</SetVariable>
+        <SetVariable name="key">[Channel<Variable name="channel"/>],loop_double</SetVariable>
       </Template>
     </Children>
     <Connection>

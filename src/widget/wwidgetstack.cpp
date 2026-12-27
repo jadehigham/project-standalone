@@ -1,9 +1,13 @@
 #include "widget/wwidgetstack.h"
 
 #include <QApplication>
+#include <QLayout>
+#include <QTimer>
 
 #include "control/controlobject.h"
 #include "moc_wwidgetstack.cpp"
+#include "util/parented_ptr.h"
+#include "widget/pageupdategate.h"
 
 WidgetStackControlListener::WidgetStackControlListener(
         QObject* pParent, ControlObject* pControl, int index)
@@ -104,6 +108,42 @@ void WWidgetStack::showEvent(QShowEvent* /*unused*/) {
     }
 
     slotSetIndex(index);
+
+    if (!m_pagesPrepared) {
+        m_pagesPrepared = true;
+        constexpr int kPrepareDelayMillis = 1000;
+        QTimer::singleShot(kPrepareDelayMillis, this, &WWidgetStack::slotPreparePages);
+    }
+}
+
+void WWidgetStack::slotPreparePages() {
+    // Qt applies the style sheet and calculates the layout of a page when it is
+    // shown for the first time. Do it now, so that the first tap is not slower
+    // than the following ones.
+    for (int i = 0; i < count(); ++i) {
+        QWidget* pPage = widget(i);
+        if (pPage == currentWidget()) {
+            continue;
+        }
+        pPage->resize(size());
+        pPage->ensurePolished();
+        const auto children = pPage->findChildren<QWidget*>();
+        for (QWidget* pChild : children) {
+            pChild->ensurePolished();
+        }
+        if (pPage->layout()) {
+            pPage->layout()->activate();
+        }
+    }
+}
+
+void WWidgetStack::addPageStateControl(const ConfigKey& key) {
+    auto pControl = make_parented<ControlProxy>(key, this, ControlFlag::NoAssertIfMissing);
+    pControl->connectValueChanged(this, [this] {
+        if (isVisible()) {
+            mixxx::holdPageUpdates(this);
+        }
+    });
 }
 
 void WWidgetStack::onNextControlChanged(double v) {
@@ -178,6 +218,9 @@ void WWidgetStack::slotSetIndex(int index) {
     // library widgets in the Library singleton when toggling
     // [Skin],show_maximized_library
     QWidget* prevFocusWidget = QApplication::focusWidget();
+    if (index != currentIndex()) {
+        mixxx::holdPageUpdates(this);
+    }
     setCurrentIndex(index);
     if (currentWidget()->isAncestorOf(prevFocusWidget)) {
         prevFocusWidget->setFocus();

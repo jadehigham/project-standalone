@@ -12,11 +12,11 @@
     <Children>
       <Template src="skin:box.xml">
         <SetVariable name="channel">1</SetVariable>
-        <SetVariable name="pos">3,1</SetVariable>
+        <SetVariable name="pos">1,1</SetVariable>
       </Template>
       <Template src="skin:box.xml">
         <SetVariable name="channel">2</SetVariable>
-        <SetVariable name="pos">3,142</SetVariable>
+        <SetVariable name="pos">1,140</SetVariable>
       </Template>
       <WidgetGroup>
         <Pos>136,0</Pos>

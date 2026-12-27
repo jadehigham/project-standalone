@@ -370,7 +370,7 @@ void WTrackProperty::restyleAndRepaint() {
     style()->unpolish(this);
     style()->polish(this);
     // These calls don't always trigger the repaint, so call it explicitly.
-    repaint();
+    update();
 }
 
 WTrackPropertyEditor::WTrackPropertyEditor(QWidget* pParent)

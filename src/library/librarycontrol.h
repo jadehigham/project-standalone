@@ -122,6 +122,11 @@ class LibraryControl : public QObject {
     // Simulate pressing a key on the keyboard
     void emitKeyEvent(QKeyEvent&& event);
 
+    /// RX3 skin: open a page, or go back to the play page if it is open
+    std::unique_ptr<ControlPushButton> m_pPageSource;
+    std::unique_ptr<ControlPushButton> m_pPageBrowse;
+    std::unique_ptr<ControlPushButton> m_pPageMenu;
+
     // Controls to navigate vertically within currently focused widget (up/down buttons)
     std::unique_ptr<ControlPushButton> m_pMoveUp;
     std::unique_ptr<ControlPushButton> m_pMoveDown;

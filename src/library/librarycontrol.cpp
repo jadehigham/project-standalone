@@ -49,6 +49,34 @@ void bitedj_showPlayPage() {
     ControlObject::set(
             ConfigKey(QStringLiteral("[Tab]"), QStringLiteral("overview")), 1.0);
 }
+
+// The page buttons of the RX3 skin as controls, for keys and controllers. As
+// there may be no button for the play page, a second press returns to it.
+void rx3_togglePage(const QString& page) {
+    const ConfigKey pageKey(QStringLiteral("[Tab]"), page);
+    if (!ControlObject::getControl(pageKey, ControlFlag::NoWarnIfMissing)) {
+        return;
+    }
+    bool isOpen = ControlObject::get(pageKey) > 0.0;
+    if (page == QStringLiteral("library")) {
+        // Playlists and the search are other states of the same page.
+        const ConfigKey sidebarKey(
+                QStringLiteral("[Sidebar]"), QStringLiteral("sidebar_visible"));
+        const ConfigKey keyboardKey(
+                QStringLiteral("[Skin]"), QStringLiteral("show_keyboard"));
+        isOpen = isOpen && ControlObject::get(sidebarKey) <= 0.0 &&
+                ControlObject::get(keyboardKey) <= 0.0;
+        if (!isOpen) {
+            ControlObject::set(sidebarKey, 0.0);
+            ControlObject::set(keyboardKey, 0.0);
+        }
+    }
+    if (isOpen) {
+        bitedj_showPlayPage();
+    } else {
+        ControlObject::set(pageKey, 1.0);
+    }
+}
 } // namespace
 
 LoadToGroupController::LoadToGroupController(LibraryControl* pParent, const QString& group)
@@ -98,6 +126,23 @@ LibraryControl::LibraryControl(Library* pLibrary)
           m_numSamplers(kAppGroup, QStringLiteral("num_samplers"), this),
           m_numPreviewDecks(kAppGroup, QStringLiteral("num_preview_decks"), this) {
     qRegisterMetaType<FocusWidget>("FocusWidget");
+
+    const auto createPageControl = [this](const QString& item, const QString& page) {
+        auto pControl = std::make_unique<ControlPushButton>(
+                ConfigKey(QStringLiteral("[Skin]"), item));
+        connect(pControl.get(), &ControlObject::valueChanged, this, [page](double value) {
+            if (value > 0.0) {
+                rx3_togglePage(page);
+            }
+        });
+        return pControl;
+    };
+    m_pPageSource = createPageControl(
+            QStringLiteral("page_source"), QStringLiteral("source"));
+    m_pPageBrowse = createPageControl(
+            QStringLiteral("page_browse"), QStringLiteral("library"));
+    m_pPageMenu = createPageControl(
+            QStringLiteral("page_menu"), QStringLiteral("settings"));
 
     slotNumDecksChanged(m_numDecks.get());
     slotNumSamplersChanged(m_numSamplers.get());
