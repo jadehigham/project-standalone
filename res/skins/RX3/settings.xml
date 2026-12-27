@@ -1023,7 +1023,7 @@
                         <Children>
                           <Label>
                             <ObjectName>SettingsRowLabel</ObjectName>
-                            <Text>Shut Down?</Text>
+                            <Text>Power</Text>
                             <Size>0me,0me</Size>
                           </Label>
                           <PushButton>
@@ -1032,10 +1032,27 @@
                             <NumberStates>1</NumberStates>
                             <State>
                               <Number>0</Number>
-                              <Text>Confirm</Text>
+                              <Text>Shut Down</Text>
                             </State>
                             <Connection>
                               <ConfigKey>[System],shutdown</ConfigKey>
+                              <EmitOnDownPress>true</EmitOnDownPress>
+                              <Transform><IsEqual>1</IsEqual></Transform>
+                            </Connection>
+                          </PushButton>
+                          <WidgetGroup>
+                            <Size>12f,0me</Size>
+                          </WidgetGroup>
+                          <PushButton>
+                            <ObjectName>SettingsActionButton</ObjectName>
+                            <Size>120f,44f</Size>
+                            <NumberStates>1</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>Desktop</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[System],quit</ConfigKey>
                               <EmitOnDownPress>true</EmitOnDownPress>
                               <Transform><IsEqual>1</IsEqual></Transform>
                             </Connection>

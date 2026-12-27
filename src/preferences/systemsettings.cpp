@@ -1,5 +1,7 @@
 #include "preferences/systemsettings.h"
 
+#include <QApplication>
+#include <QMainWindow>
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
@@ -249,6 +251,12 @@ SystemSettings::SystemSettings(UserSettingsPointer pConfig,
             &ControlObject::valueChanged,
             this,
             &SystemSettings::onShutdownRequested);
+    // Back to the desktop, for computers that are not only a DJ player
+    m_pCoQuit = std::make_unique<ControlObject>(ConfigKey(kGroup, "quit"));
+    connect(m_pCoQuit.get(),
+            &ControlObject::valueChanged,
+            this,
+            &SystemSettings::onQuitRequested);
 
     // Factory reset: 0/1 arm page, the confirm trigger, and the gate. The gate
     // starts closed and is opened by the first updateFactoryResetEnabled()
@@ -1402,6 +1410,24 @@ void SystemSettings::onScreenRotationChanged(double value) {
         notify(tr("Failed to apply screen rotation"),
                 Notifications::Severity::Error);
     }
+}
+
+void SystemSettings::onQuitRequested(double value) {
+    if (value == 0.0) {
+        return;
+    }
+    // After the button has been released, since closing deletes the skin
+    QTimer::singleShot(300, this, [] {
+        const auto widgets = QApplication::topLevelWidgets();
+        for (QWidget* pWidget : widgets) {
+            if (qobject_cast<QMainWindow*>(pWidget)) {
+                pWidget->close();
+                return;
+            }
+        }
+    });
+    m_pCoShutdownArm->set(0.0);
+    m_pCoQuit->set(0.0);
 }
 
 void SystemSettings::onShutdownRequested(double value) {

@@ -227,6 +227,7 @@ class SystemSettings : public QObject {
   private slots:
     void onRefreshRequested(double value);
     void onShutdownRequested(double value);
+    void onQuitRequested(double value);
     void onFactoryResetRequested(double value);
     void onVinylModeChanged(double value);
     void onVinylBrakeChanged(double value);
@@ -383,6 +384,7 @@ class SystemSettings : public QObject {
     std::unique_ptr<ControlObject> m_pCoUsbRefresh;
     std::unique_ptr<ControlObject> m_pCoShutdownArm;
     std::unique_ptr<ControlObject> m_pCoShutdown;
+    std::unique_ptr<ControlObject> m_pCoQuit;
     // Settings -> System -> Reset. Same arm/confirm pair as shutdown above,
     // plus a read-only gate the skin binds both buttons' `enabled` to. See
     // onFactoryResetRequested for what a confirm does.
