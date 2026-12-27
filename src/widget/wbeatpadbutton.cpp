@@ -181,7 +181,7 @@ void WBeatPadButton::paintEvent(QPaintEvent* e) {
 
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing);
-    const QColor foreground = palette().color(foregroundRole());
+    const QColor foreground = palette().color(QPalette::WindowText);
 
     const QRect label = labelRect();
     const QString text = sizeText();
@@ -230,12 +230,12 @@ void WBeatPadButton::paintDirection(QPainter* pPainter, const QRect& label) cons
     }
     path.closeSubpath();
     pPainter->setPen(Qt::NoPen);
-    pPainter->setBrush(palette().color(foregroundRole()));
+    pPainter->setBrush(palette().color(QPalette::WindowText));
     pPainter->drawPath(path);
 }
 
 void WBeatPadButton::paintArrow(QPainter* pPainter, const QRect& cell, Arrow arrow) const {
-    QColor color = palette().color(foregroundRole());
+    QColor color = palette().color(QPalette::WindowText);
     if (m_pressedArrow == arrow) {
         QColor fill = color;
         fill.setAlpha(60);

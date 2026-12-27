@@ -27,22 +27,18 @@
         <Elide>right</Elide>
         <DisableActions>true</DisableActions>
       </TrackProperty>
-      <Template src="skin:t/label.xml">
-        <SetVariable name="name">RxSmallC</SetVariable>
-        <SetVariable name="pos">1,54</SetVariable>
-        <SetVariable name="size">76f,16f</SetVariable>
-        <SetVariable name="text">TRACK</SetVariable>
-        <SetVariable name="align">center</SetVariable>
-      </Template>
-      <TrackProperty>
-        <ObjectName>RxTrackNo</ObjectName>
-        <Pos>1,70</Pos>
-        <Size>76f,30f</Size>
-        <Alignment>center</Alignment>
-        <Channel><Variable name="channel"/></Channel>
-        <Property>trackNumber</Property>
-        <DisableActions>true</DisableActions>
-      </TrackProperty>
+      <PushButton>
+        <ObjectName>RxPlayBtn</ObjectName>
+        <Pos>3,52</Pos>
+        <Size>72f,50f</Size>
+        <NumberStates>2</NumberStates>
+        <State><Number>0</Number><Text>PLAY</Text></State>
+        <State><Number>1</Number><Text>PAUSE</Text></State>
+        <Connection>
+          <ConfigKey>[Channel<Variable name="channel"/>],play</ConfigKey>
+          <EmitOnDownPress>true</EmitOnDownPress>
+        </Connection>
+      </PushButton>
       <PushButton>
         <ObjectName>RxPlain</ObjectName>
         <Pos>1,102</Pos>

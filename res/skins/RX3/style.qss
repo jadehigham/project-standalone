@@ -1121,7 +1121,6 @@ WBeatSpinBox::up-button {
 #RxDeckNo[displayValue="1"] { color: #e8502e; font-size: 22px; }
 #RxTitle { background-color: #212121; color: #f2f2f2; font-family: 'Noto Sans'; font-size: 20px; padding-left: 12px; }
 #RxSmall, #RxSmallC { color: #f2f2f2; font-size: 13px; background: transparent; }
-#RxTrackNo { color: #f2f2f2; font-size: 25px; font-weight: 300; }
 #RxPlain { background: transparent; border: none; color: #f2f2f2; font-size: 13px; }
 #RxQuantize { background: transparent; border: none; color: #858585; font-size: 13px; }
 #RxQuantize[displayValue="1"] { color: #e8502e; }
@@ -1194,3 +1193,7 @@ WBeatSpinBox::up-button {
 #RxFxSelector { combobox-popup: 0; text-transform: none; }
 #RxFxSelector QAbstractItemView::item { min-height: 44px; color: #f2f2f2; padding-left: 10px; }
 #RxFxSelector QAbstractItemView::item:selected { background-color: #2b73d5; color: #ffffff; }
+
+/* Play button of a deck, for use without a controller */
+#RxPlayBtn { background-color: #14301c; border: 2px solid #35c25a; border-radius: 3px; color: #7df09b; font-size: 17px; font-weight: 600; }
+#RxPlayBtn[displayValue="1"] { background-color: #35c25a; color: #000000; }

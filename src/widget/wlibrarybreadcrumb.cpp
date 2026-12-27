@@ -53,5 +53,5 @@ void WLibraryBreadcrumb::paintEvent(QPaintEvent* pEvent) {
     const QRectF rect(left, contents.center().y() - side / 2.0, side, side);
     QPainter painter(this);
     mixxx::loadingspinner::paint(
-            &painter, rect, m_frame, palette().color(foregroundRole()));
+            &painter, rect, m_frame, palette().color(QPalette::WindowText));
 }

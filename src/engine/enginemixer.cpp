@@ -883,11 +883,9 @@ void EngineMixer::addChannel(EngineChannel* pChannel) {
     pChannelInfo->m_handle = m_pChannelHandleFactory->getOrCreateHandle(group);
     pChannelInfo->m_pVolumeControl = std::make_unique<ControlAudioTaperPot>(
             ConfigKey(group, "volume"), -20, 0, 1);
-    // Decks start with their level fader fully down so nothing plays out of the
-    // main mix until the DJ has beatmatched the track and deliberately brings
-    // the fader up. Samplers, preview decks, microphones and aux inputs keep
-    // their conventional full-volume default.
-    const double defaultVolume = PlayerManager::isDeckGroup(group) ? 0.0 : 1.0;
+    // All faders start open, as in stock Mixxx, so that a deck can be heard
+    // without a controller. A connected controller sets its own positions.
+    constexpr double defaultVolume = 1.0;
     pChannelInfo->m_pVolumeControl->setDefaultValue(defaultVolume);
     pChannelInfo->m_pVolumeControl->set(defaultVolume);
     pChannelInfo->m_pMuteControl = std::make_unique<ControlPushButton>(

@@ -36,7 +36,10 @@ void WLabel::setup(const QDomNode& node, const SkinContext& context) {
     }
 
     m_qFgColor = QColor(context.selectString(node, "FgColor"));
-    pal.setColor(this->foregroundRole(), WSkinColor::getCorrectColor(m_qFgColor));
+    // An invalid color would win over the one from the style sheet since Qt 6.8
+    if (m_qFgColor.isValid()) {
+        pal.setColor(this->foregroundRole(), WSkinColor::getCorrectColor(m_qFgColor));
+    }
     setPalette(pal);
 
     // Font size
@@ -178,7 +181,7 @@ void WLabel::paintEvent(QPaintEvent* pEvent) {
         x = area.left() + (area.width() - wholeWidth - fractionWidth) / 2;
     }
     const int baseline = area.top() + (area.height() - metrics.height()) / 2 + metrics.ascent();
-    painter.setPen(palette().color(foregroundRole()));
+    painter.setPen(palette().color(QPalette::WindowText));
     painter.setFont(font());
     painter.drawText(x, baseline, whole);
     painter.setFont(smallFont);
