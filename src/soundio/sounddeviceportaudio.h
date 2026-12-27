@@ -102,6 +102,8 @@ class SoundDevicePortAudio : public SoundDevice {
     int m_invalidTimeInfoCount;
     PerformanceTimer m_clkRefTimer;
     PaTime m_lastCallbackEntrytoDacSecs;
+    /// Same, but without jitter. Only for drawing the waveforms.
+    double m_smoothEntryToDacSecs;
     std::atomic<int> m_callbackResult;
     // Bumped on entry to every process callback (see callbackTick()). Written
     // from the audio thread, read from the GUI thread by the watchdog; relaxed

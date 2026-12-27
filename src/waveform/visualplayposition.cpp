@@ -1,8 +1,14 @@
 #include "waveform/visualplayposition.h"
 
+#include <algorithm>
+
 #include "moc_visualplayposition.cpp"
 #include "util/math.h"
 #include "waveform/vsyncthread.h"
+
+namespace {
+constexpr double kMinBufferMicros = 60000.0;
+} // namespace
 
 //static
 QMap<QString, QWeakPointer<VisualPlayPosition>> VisualPlayPosition::m_listVisualPlayPosition;
@@ -62,9 +68,11 @@ double VisualPlayPosition::calcOffsetAtNextVSync(
         int syncIntervalTimeMicros = pVSyncThread->getSyncIntervalTimeMicros();
         // The positive offset is limited to the audio buffer + 2 x waveform sync interval
         // This should be sufficient to compensate jitter, but does not continue
-        // in case of underflows.
+        // in case of underflows. The pause between two groups of callbacks of a
+        // sound server is longer than one small buffer, hence the lower bound.
         const int maxOffset = static_cast<int>(
-                data.m_audioBufferMicroS + 2 * syncIntervalTimeMicros);
+                std::max(data.m_audioBufferMicroS, kMinBufferMicros) +
+                2 * syncIntervalTimeMicros);
 
         // The minimum offset is limited to -data.m_callbackEntrytoDac to avoid a more
         // negative value indicating an outdated request that is no longer valid anyway.

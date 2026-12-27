@@ -260,8 +260,11 @@ void WaveformRenderBeat::paintGL() {
             // Short ticks at both edges, clear of the signal between them.
             const float tick = std::min(static_cast<float>(m_tickLength), y2 / 2);
             const QColor& color = isDownbeat ? m_downbeatColor : m_color;
-            addVerticalBar(x1, 0.f, x2, tick, color, opacity);
-            addVerticalBar(x1, y2 - tick, x2, y2, color, opacity);
+            // Two pixels wide, so that at least one pixel is always fully
+            // covered. A single one would flicker between one bright and two
+            // dim pixels while the deck scrolls.
+            addVerticalBar(x1 - 0.5f, 0.f, x2 + 0.5f, tick, color, opacity);
+            addVerticalBar(x1 - 0.5f, y2 - tick, x2 + 0.5f, y2, color, opacity);
         } else if (isDownbeat) {
             // Widen the line evenly on both sides of the beat.
             const float grow = (kDownbeatLineWidth - (x2 - x1)) / 2;

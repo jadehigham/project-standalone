@@ -15,6 +15,7 @@
 #include "preferences/systemsettings.h"
 #include "recording/recordingmanager.h"
 #include "skin/legacy/skincontext.h"
+#include "util/math.h"
 #include "widget/wsearchlineedit.h"
 
 namespace {
@@ -643,7 +644,8 @@ void WRx3Keyboard::tapped(int id) {
 // ---------------------------------------------------------------- LOAD 1 / 2
 
 namespace {
-constexpr int kLoadButtonsWidth = 212;
+constexpr int kLoadButtonsWidth = 272;
+constexpr int kLoadButtonsHeight = 60;
 } // namespace
 
 WRx3LoadButtons::WRx3LoadButtons(QTableView* pTable)
@@ -692,7 +694,11 @@ void WRx3LoadButtons::follow() {
         hide();
         return;
     }
-    setGeometry(pViewport->width() - kLoadButtonsWidth, y, kLoadButtonsWidth, h);
+    // Taller than the row, so that a finger finds them.
+    const int height = math_max(h, kLoadButtonsHeight);
+    const int top = math_clamp(
+            y + (h - height) / 2, 0, math_max(0, pViewport->height() - height));
+    setGeometry(pViewport->width() - kLoadButtonsWidth, top, kLoadButtonsWidth, height);
     show();
     raise();
 }
@@ -709,13 +715,13 @@ void WRx3LoadButtons::paintPanel(QPainter* pPainter) {
     pPainter->fillRect(rect(), kBlue);
     for (int deck = 1; deck <= 2; ++deck) {
         const QRect half((deck - 1) * kLoadButtonsWidth / 2, 0, kLoadButtonsWidth / 2, height());
-        const QRect face = half.adjusted(4, 5, -4, -5);
+        const QRect face = half.adjusted(4, 4, -4, -4);
         pPainter->fillRect(face, isPressed(deck) ? QColor(Qt::white) : QColor(0xe4, 0xe4, 0xe4));
         text(pPainter,
                 face,
                 Qt::AlignHCenter,
                 tr("LOAD %1").arg(deck),
-                uiFont(15, QFont::Medium),
+                uiFont(19, QFont::DemiBold),
                 QColor(0x1c, 0x1c, 0x1c));
         addTarget(deck, half);
     }

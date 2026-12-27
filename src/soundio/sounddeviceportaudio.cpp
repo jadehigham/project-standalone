@@ -48,6 +48,10 @@ constexpr int kCpuUsageUpdateRate = 30; // in 1/s, fits to display frame rate
 // callbacks can be always wrong due to a setup/open jitter
 constexpr int m_invalidTimeInfoWarningCount = 3;
 
+// See updateCallbackEntryToDacTime()
+constexpr double kVisualClockGain = 0.01;
+constexpr double kMaxVisualClockErrorSecs = 0.15;
+
 int paV19Callback(const void *inputBuffer, void *outputBuffer,
                   unsigned long framesPerBuffer,
                   const PaStreamCallbackTimeInfo *timeInfo,
@@ -107,6 +111,7 @@ SoundDevicePortAudio::SoundDevicePortAudio(UserSettingsPointer config,
           m_syncBuffers(2),
           m_invalidTimeInfoCount(0),
           m_lastCallbackEntrytoDacSecs(0),
+          m_smoothEntryToDacSecs(0),
           m_callbackResult(paAbort),
           m_callbackTick(0),
           m_bFinished(false),
@@ -264,6 +269,7 @@ SoundDeviceStatus SoundDevicePortAudio::open(bool isClkRefDevice, int syncBuffer
     qDebug() << "Opening stream with id" << m_deviceId.portAudioIndex;
 
     m_lastCallbackEntrytoDacSecs = bufferMSec / 1000.0;
+    m_smoothEntryToDacSecs = m_lastCallbackEntrytoDacSecs;
 
     m_syncBuffers = syncBuffers;
 
@@ -1213,8 +1219,22 @@ void SoundDevicePortAudio::updateCallbackEntryToDacTime(
         callbackEntrytoDacSecs = math_clamp(callbackEntrytoDacSecs, 0.0, bufferSizeSec * 2);
     }
 
-    VisualPlayPosition::setCallbackEntryToDacSecs(callbackEntrytoDacSecs, m_clkRefTimer);
     m_lastCallbackEntrytoDacSecs = callbackEntrytoDacSecs;
+
+    // A sound server such as PipeWire takes the sound in blocks of its own size,
+    // so the callback runs several times in a row and then pauses. Neither time
+    // from above is steady then, and the waveforms jump back and forth. The
+    // buffers are played one after the other without gaps though, so predict the
+    // time from the previous buffer and let the measured time only correct the
+    // drift. A big difference is a real interruption.
+    const double predictedSecs = m_smoothEntryToDacSecs + bufferSizeSec - timeSinceLastCbSecs;
+    const double errorSecs = callbackEntrytoDacSecs - predictedSecs;
+    if (fabs(errorSecs) > kMaxVisualClockErrorSecs) {
+        m_smoothEntryToDacSecs = callbackEntrytoDacSecs;
+    } else {
+        m_smoothEntryToDacSecs = predictedSecs + errorSecs * kVisualClockGain;
+    }
+    VisualPlayPosition::setCallbackEntryToDacSecs(m_smoothEntryToDacSecs, m_clkRefTimer);
 
     //qDebug() << callbackEntrytoDacSecs << timeSinceLastCbSecs;
 }

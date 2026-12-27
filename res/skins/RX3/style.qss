@@ -1051,8 +1051,8 @@ WBeatSpinBox::up-button {
   text-align: left; padding-left: 12px; }
 
 #RxNav, #RxNavBrowse, #RxNavPlaylist, #RxNavSearch {
-  margin: 4px 2px; border: 1px solid #3f3f3f; border-radius: 2px;
-  background-color: #171717; color: #8fb9f5; font-size: 14px; font-weight: 600; }
+  margin: 1px; border: 1px solid #3f3f3f; border-radius: 2px;
+  background-color: #171717; color: #8fb9f5; font-size: 15px; font-weight: 600; }
 #RxNav[displayValue="1"],
 #RxNavBrowse[page="1"][side="0"][keys="0"],
 #RxNavPlaylist[page="1"][side="1"],
@@ -1162,7 +1162,7 @@ WBeatSpinBox::up-button {
 
 /* library */
 #RxRail { background-color: #000000; qproperty-layoutSpacing: 2; }
-#RxRail WPushButton { background-color: #1c1c1c; border: none; color: #f2f2f2; font-size: 13px; font-weight: 500; }
+#RxRail WPushButton { background-color: #1c1c1c; border: none; color: #f2f2f2; font-size: 17px; font-weight: 600; }
 #RxRail WPushButton[displayValue="1"] { background-color: #4b514a; }
 #RxRailTrack { color: #8fb9f5; }
 #RxListHead { background-color: #000000; }
@@ -1193,7 +1193,3 @@ WBeatSpinBox::up-button {
 #RxFxSelector { combobox-popup: 0; text-transform: none; }
 #RxFxSelector QAbstractItemView::item { min-height: 44px; color: #f2f2f2; padding-left: 10px; }
 #RxFxSelector QAbstractItemView::item:selected { background-color: #2b73d5; color: #ffffff; }
-
-/* Play button of a deck, for use without a controller */
-#RxPlayBtn { background-color: #14301c; border: 2px solid #35c25a; border-radius: 3px; color: #7df09b; font-size: 17px; font-weight: 600; }
-#RxPlayBtn[displayValue="1"] { background-color: #35c25a; color: #000000; }

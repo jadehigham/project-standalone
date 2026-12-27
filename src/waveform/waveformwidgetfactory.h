@@ -275,6 +275,7 @@ class WaveformWidgetFactory : public QObject, public Singleton<WaveformWidgetFac
     bool m_pacingStarted;
     int m_pacingFrames;
     int m_pacingLateFrames;
+    int m_pacingBadWindows = 0;
     qint64 m_pacingMaxIntervalMicros;
     double m_actualFrameRate;
     int m_vSyncType;

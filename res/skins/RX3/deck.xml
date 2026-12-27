@@ -27,30 +27,20 @@
         <Elide>right</Elide>
         <DisableActions>true</DisableActions>
       </TrackProperty>
-      <PushButton>
-        <ObjectName>RxPlayBtn</ObjectName>
-        <Pos>3,52</Pos>
-        <Size>72f,50f</Size>
-        <NumberStates>2</NumberStates>
-        <State><Number>0</Number><Text>PLAY</Text></State>
-        <State><Number>1</Number><Text>PAUSE</Text></State>
-        <Connection>
-          <ConfigKey>[Channel<Variable name="channel"/>],play</ConfigKey>
-          <EmitOnDownPress>true</EmitOnDownPress>
-        </Connection>
-      </PushButton>
-      <PushButton>
-        <ObjectName>RxPlain</ObjectName>
-        <Pos>1,102</Pos>
-        <Size>76f,44f</Size>
-        <NumberStates>2</NumberStates>
-        <State><Number>0</Number><Text>SINGLE</Text></State>
-        <State><Number>1</Number><Text>REPEAT</Text></State>
-        <Connection>
-          <ConfigKey>[Channel<Variable name="channel"/>],repeat</ConfigKey>
-          <EmitOnDownPress>true</EmitOnDownPress>
-        </Connection>
-      </PushButton>
+      <CoverArt>
+        <ObjectName>RxDeckCover</ObjectName>
+        <Pos>2,52</Pos>
+        <Size>74f,92f</Size>
+        <Channel><Variable name="channel"/></Channel>
+        <Group>[Channel<Variable name="channel"/>]</Group>
+        <BgColor>#000000</BgColor>
+        <DefaultCover>skin:icons/no_cover.svg</DefaultCover>
+      </CoverArt>
+      <!-- Keeps a tap on the cover from opening a window over the decks. -->
+      <WidgetGroup>
+        <Pos>2,52</Pos>
+        <Size>74f,92f</Size>
+      </WidgetGroup>
       <Template src="skin:t/toggle.xml">
         <SetVariable name="name">RxQuantize</SetVariable>
         <SetVariable name="pos">1,148</SetVariable>

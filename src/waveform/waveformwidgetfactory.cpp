@@ -938,6 +938,7 @@ void WaveformWidgetFactory::logFramePacing() {
     // when that happened, so a device log says whether a stagger seen on the
     // panel is a missed frame (timing) or not (drawing).
     constexpr qint64 kWindowMicros = 10 * 1000 * 1000;
+    constexpr int kSteadyIntervalMicros = 33333;
     if (!m_pacingStarted) {
         m_pacingStarted = true;
         m_frameIntervalTimer.start();
@@ -959,6 +960,18 @@ void WaveformWidgetFactory::logFramePacing() {
                 << m_pacingFrames << "frames late, worst gap"
                 << m_pacingMaxIntervalMicros / 1000.0 << "ms (interval"
                 << expected / 1000.0 << "ms)";
+    }
+    // A steady 30 fps looks calmer than 60 fps with gaps. If this computer can
+    // not keep up, halve the rate until the next start.
+    if (m_pacingLateFrames * 10 > m_pacingFrames) {
+        ++m_pacingBadWindows;
+    } else {
+        m_pacingBadWindows = 0;
+    }
+    if (m_pacingBadWindows >= 2 && expected < kSteadyIntervalMicros) {
+        m_pacingBadWindows = 0;
+        qInfo() << "Waveform frame pacing: too many late frames, continuing with 30 fps";
+        m_vsyncThread->setSyncIntervalTimeMicros(kSteadyIntervalMicros);
     }
     m_pacingWindowTimer.restart();
     m_pacingFrames = 0;

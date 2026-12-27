@@ -16,11 +16,11 @@
           <WidgetGroup>
             <ObjectName>RxRail</ObjectName>
             <Layout>vertical</Layout>
-            <Size>72f,0me</Size>
+            <Size>104f,0me</Size>
             <Children>
               <PushButton>
                 <ObjectName>RxRailTrack</ObjectName>
-                <Size>72f,0me</Size>
+                <Size>104f,0me</Size>
                 <NumberStates>1</NumberStates>
                 <State><Number>0</Number><Text>ALL</Text></State>
                 <LeftClickIsPushButton>true</LeftClickIsPushButton>
@@ -31,7 +31,7 @@
               </PushButton>
               <PushButton>
                 <ObjectName>RxRailTitle</ObjectName>
-                <Size>72f,0me</Size>
+                <Size>104f,0me</Size>
                 <NumberStates>2</NumberStates>
                 <State><Number>0</Number><Text>TITLE</Text></State>
                 <State><Number>1</Number><Text>TITLE</Text></State>
@@ -50,7 +50,7 @@
               </PushButton>
               <PushButton>
                 <ObjectName>RxRailArtist</ObjectName>
-                <Size>72f,0me</Size>
+                <Size>104f,0me</Size>
                 <NumberStates>2</NumberStates>
                 <State><Number>0</Number><Text>ARTIST</Text></State>
                 <State><Number>1</Number><Text>ARTIST</Text></State>
@@ -69,7 +69,7 @@
               </PushButton>
               <PushButton>
                 <ObjectName>RxRailAlbum</ObjectName>
-                <Size>72f,0me</Size>
+                <Size>104f,0me</Size>
                 <NumberStates>2</NumberStates>
                 <State><Number>0</Number><Text>ALBUM</Text></State>
                 <State><Number>1</Number><Text>ALBUM</Text></State>
@@ -88,7 +88,7 @@
               </PushButton>
               <PushButton>
                 <ObjectName>RxRailKey</ObjectName>
-                <Size>72f,0me</Size>
+                <Size>104f,0me</Size>
                 <NumberStates>2</NumberStates>
                 <State><Number>0</Number><Text>KEY</Text></State>
                 <State><Number>1</Number><Text>KEY</Text></State>
@@ -107,7 +107,7 @@
               </PushButton>
               <PushButton>
                 <ObjectName>RxRailBpm</ObjectName>
-                <Size>72f,0me</Size>
+                <Size>104f,0me</Size>
                 <NumberStates>2</NumberStates>
                 <State><Number>0</Number><Text>BPM</Text></State>
                 <State><Number>1</Number><Text>BPM</Text></State>
@@ -126,7 +126,7 @@
               </PushButton>
               <PushButton>
                 <ObjectName>RxRailGenre</ObjectName>
-                <Size>72f,0me</Size>
+                <Size>104f,0me</Size>
                 <NumberStates>2</NumberStates>
                 <State><Number>0</Number><Text>GENRE</Text></State>
                 <State><Number>1</Number><Text>GENRE</Text></State>
@@ -151,7 +151,7 @@
             </Connection>
           </WidgetGroup>
           <WidgetGroup>
-            <Size>14f,0me</Size>
+            <Size>8f,0me</Size>
           </WidgetGroup>
           <WidgetGroup>
             <ObjectName>LibraryWrapper</ObjectName>
