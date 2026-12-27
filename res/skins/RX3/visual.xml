@@ -6,7 +6,6 @@
     <Pos><Variable name="pos"/></Pos>
     <Size>716f,137f</Size>
     <Channel><Variable name="channel"/></Channel>
-    <DisableSeek>true</DisableSeek>
     <Orientation>horizontal</Orientation>
     <BgColor>#000000</BgColor>
     <BeatColor>#f2f2f2</BeatColor>
