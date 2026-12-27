@@ -764,6 +764,65 @@ SoundManagerConfig SoundManager::getConfig() const {
     return m_config;
 }
 
+SoundDeviceStatus SoundManager::setupDevicesWithFallback(QString* pFallbackDevice) {
+    pFallbackDevice->clear();
+    const SoundDeviceStatus firstStatus = setupDevices();
+    // ErrorDeviceCount means that a device is missing. The others are open then,
+    // the engine runs and AudioDeviceSettings waits for the device to return.
+    if (firstStatus == SoundDeviceStatus::Ok ||
+            firstStatus == SoundDeviceStatus::ErrorDeviceCount) {
+        return firstStatus;
+    }
+
+    // On a Raspberry Pi the first card is HDMI, which refuses to open when the
+    // screen has no sound. Prefer outputs that are likely to be connected.
+    const auto rank = [](const SoundDevicePointer& pDevice) {
+        const QStringList preferred = {QStringLiteral("DDJ"),
+                QStringLiteral("Headphones"),
+                QStringLiteral("pipewire"),
+                QStringLiteral("pulse"),
+                QStringLiteral("default")};
+        const QString name = pDevice->getDisplayName();
+        for (int i = 0; i < preferred.size(); ++i) {
+            if (name.contains(preferred.at(i), Qt::CaseInsensitive)) {
+                return i;
+            }
+        }
+        return static_cast<int>(preferred.size());
+    };
+    const QSet<SoundDeviceId> failedDevices = m_config.getDevices();
+    QList<SoundDevicePointer> candidates = getDeviceList(m_config.getAPI(), true, false);
+    std::stable_sort(candidates.begin(),
+            candidates.end(),
+            [&rank](const SoundDevicePointer& pA, const SoundDevicePointer& pB) {
+                return rank(pA) < rank(pB);
+            });
+    for (const auto& pDevice : std::as_const(candidates)) {
+        if (failedDevices.contains(pDevice->getDeviceId()) ||
+                pDevice->getNumOutputChannels() < 2) {
+            continue;
+        }
+        m_config.clearOutputs();
+        m_config.clearInputs();
+        m_config.addOutput(pDevice->getDeviceId(),
+                AudioOutput(AudioPathType::Main,
+                        0,
+                        mixxx::audio::ChannelCount::stereo(),
+                        0));
+        if (setupDevices() == SoundDeviceStatus::Ok) {
+            *pFallbackDevice = pDevice->getDisplayName();
+            qWarning() << "Using sound output" << *pFallbackDevice << "instead";
+            return firstStatus;
+        }
+    }
+
+    qWarning() << "No sound output could be opened, running without sound";
+    m_config.clearOutputs();
+    m_config.clearInputs();
+    setupDevices();
+    return firstStatus;
+}
+
 SoundDeviceStatus SoundManager::setConfig(const SoundManagerConfig& config) {
     SoundDeviceStatus status = SoundDeviceStatus::Ok;
     m_config = config;

@@ -452,7 +452,18 @@ void MixxxMainWindow::initialize() {
     SoundDeviceStatus setupResult = SoundDeviceStatus::Ok;
     do {
         retryClicked = false;
-        setupResult = m_pCoreServices->getSoundManager()->setupDevices();
+        QString fallbackDevice;
+        setupResult = m_pCoreServices->getSoundManager()->setupDevicesWithFallback(
+                &fallbackDevice);
+        if (!fallbackDevice.isEmpty()) {
+            if (Notifications* pNotifications = Notifications::tryInstance()) {
+                pNotifications->publishSticky(
+                        tr("Sound now plays through %1. Change it in MENU > AUDIO.")
+                                .arg(fallbackDevice),
+                        Notifications::Severity::Warning);
+            }
+            break;
+        }
         if (setupResult == SoundDeviceStatus::ErrorDeviceCount ||
                 setupResult == SoundDeviceStatus::ErrorExcessiveOutputChannel) {
             if (soundDeviceBusyDlg(&retryClicked) != QDialog::Accepted) {
@@ -737,8 +748,8 @@ QDialog::DialogCode MixxxMainWindow::noOutputDlg(bool* continueClicked) {
     // warning that points the user at the Audio settings sub-page.
     *continueClicked = true;
     if (Notifications* pNotifications = Notifications::tryInstance()) {
-        pNotifications->publish(
-                tr("No audio output. Open Settings → Audio to pick a device."),
+        pNotifications->publishSticky(
+                tr("No sound output is working. Pick one in MENU > AUDIO."),
                 Notifications::Severity::Warning);
     } else {
         qWarning() << "noOutputDlg: no Notifications instance yet";

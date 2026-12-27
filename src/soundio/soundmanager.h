@@ -59,6 +59,14 @@ class SoundManager : public QObject {
     // establishes the proper connections between them and the mixing engine.
     SoundDeviceStatus setupDevices();
 
+    // Like setupDevices(), but if a device can not be opened, tries the other
+    // output devices and finally runs without a sound card, so that the engine
+    // always has a clock. Without one, decks neither play nor show their
+    // waveform. The replacement is not written to disk. Returns the status of
+    // the first attempt and sets pFallbackDevice to the display name of the
+    // replacement, or leaves it empty if there is none.
+    SoundDeviceStatus setupDevicesWithFallback(QString* pFallbackDevice);
+
     // Playermanager will notify us when the number of decks changes.
     void setConfiguredDeckCount(int count);
     int getConfiguredDeckCount() const;
