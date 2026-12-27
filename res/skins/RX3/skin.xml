@@ -34,7 +34,7 @@
 
   <LaunchImageStyle>
     LaunchImage { background-color: #000 }
-    QLabel { image: url(skin:icons/logo.svg); min-width: 640px; max-width: 640px; min-height: 300px; max-height: 300px; }
+    QLabel { image: url(skin:icons/logo.svg); min-width: 560px; max-width: 560px; min-height: 393px; max-height: 393px; }
     QProgressBar { background-color: #333; border: none; margin-top: 34px; min-height: 4px; max-height: 4px; }
     QProgressBar::chunk { background-color: #2b73d5; }
   </LaunchImageStyle>
