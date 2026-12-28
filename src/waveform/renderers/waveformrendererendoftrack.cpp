@@ -4,6 +4,7 @@
 
 #include "control/controlproxy.h"
 #include "util/painterscope.h"
+#include "waveform/renderers/endoftrackintensity.h"
 #include "waveform/waveformwidgetfactory.h"
 #include "waveformwidgetrenderer.h"
 #include "widget/wskincolor.h"
@@ -66,8 +67,8 @@ void WaveformRendererEndOfTrack::draw(QPainter* painter,
 
     const double remainingTime = m_pTimeRemainingControl->get();
     const double remainingTimeTriggerSeconds = WaveformWidgetFactory::instance()->getEndOfTrackWarningTime();
-    const double criticalIntensity = (remainingTimeTriggerSeconds - remainingTime) /
-            remainingTimeTriggerSeconds;
+    const double criticalIntensity =
+            endOfTrackIntensity(remainingTime, remainingTimeTriggerSeconds);
 
     PainterScope PainterScope(painter);
 

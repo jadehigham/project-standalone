@@ -2,6 +2,7 @@
 
 #include "control/controlobject.h"
 #include "test/mixxxtest.h"
+#include "waveform/renderers/endoftrackintensity.h"
 #include "waveform/waveformwidgetfactory.h"
 
 namespace {
@@ -65,6 +66,16 @@ TEST_F(EndOfTrackWarningTest, TappingTheChosenTimeAgainKeepsIt) {
 TEST_F(EndOfTrackWarningTest, ControlFollowsThePreferences) {
     WaveformWidgetFactory::instance()->setEndOfTrackWarningTime(45);
     EXPECT_EQ(45.0, ControlObject::get(kWarningTimeControl));
+}
+
+TEST(EndOfTrackIntensityTest, IsFullAfterFifteenPercentOfTheTime) {
+    for (const double seconds : {15.0, 30.0, 45.0, 60.0}) {
+        EXPECT_NEAR(0.0, endOfTrackIntensity(seconds, seconds), 1e-9);
+        EXPECT_NEAR(0.5, endOfTrackIntensity(seconds * 0.925, seconds), 1e-9);
+        EXPECT_NEAR(1.0, endOfTrackIntensity(seconds * 0.85, seconds), 1e-9);
+        EXPECT_EQ(1.0, endOfTrackIntensity(seconds * 0.5, seconds));
+        EXPECT_EQ(1.0, endOfTrackIntensity(0.0, seconds));
+    }
 }
 
 } // namespace
