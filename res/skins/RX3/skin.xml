@@ -50,7 +50,7 @@
         <WidgetGroup>
           <ObjectName>TopbarStack</ObjectName>
           <Layout>stacked</Layout>
-          <Size>0me,44f</Size>
+          <Size>0me,64f</Size>
           <Children>
             <NotificationStrip>
               <ObjectName>NotificationStrip</ObjectName>
@@ -93,40 +93,40 @@
           <ObjectName>TabStack</ObjectName>
           <Children>
             <WidgetGroup trigger="[Tab],overview">
-              <Size>1024f,556f</Size>
+              <Size>1024f,536f</Size>
               <Children><Template src="skin:play.xml"></Template></Children>
             </WidgetGroup>
             <WidgetGroup trigger="[Tab],library" on_hide_select="0">
               <Layout>vertical</Layout>
-              <Size>1024f,556f</Size>
+              <Size>1024f,536f</Size>
               <Children><Template src="skin:library.xml"></Template></Children>
             </WidgetGroup>
             <WidgetGroup trigger="[Tab],source" on_hide_select="0">
-              <Size>1024f,556f</Size>
+              <Size>1024f,536f</Size>
               <Children><Template src="skin:source.xml"></Template></Children>
             </WidgetGroup>
             <WidgetGroup trigger="[Tab],record" on_hide_select="0">
-              <Size>1024f,556f</Size>
+              <Size>1024f,536f</Size>
               <Children><Template src="skin:record.xml"></Template></Children>
             </WidgetGroup>
             <WidgetGroup trigger="[Tab],settings" on_hide_select="0">
-              <Size>1024f,556f</Size>
+              <Size>1024f,536f</Size>
               <Children>
                 <WidgetGroup>
                   <Layout>vertical</Layout>
                   <Pos>0,0</Pos>
-                  <Size>1024f,490f</Size>
+                  <Size>1024f,470f</Size>
                   <Children><Template src="skin:settings.xml"></Template></Children>
                 </WidgetGroup>
                 <WidgetGroup>
-                  <Pos>0,490</Pos>
+                  <Pos>0,470</Pos>
                   <Size>1024f,66f</Size>
                   <Children><Template src="skin:mini.xml"></Template></Children>
                 </WidgetGroup>
               </Children>
             </WidgetGroup>
             <WidgetGroup trigger="[Tab],shortcut" on_hide_select="0">
-              <Size>1024f,556f</Size>
+              <Size>1024f,536f</Size>
               <Children><Template src="skin:shortcut.xml"></Template></Children>
             </WidgetGroup>
           </Children>

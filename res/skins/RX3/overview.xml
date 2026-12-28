@@ -3,7 +3,7 @@
   <Overview>
     <ObjectName>RxOverview</ObjectName>
     <Pos><Variable name="pos"/></Pos>
-    <Size>412f,68f</Size>
+    <Size>412f,56f</Size>
     <Channel><Variable name="channel"/></Channel>
     <BgColor>#000000</BgColor>
     <SignalColor>#1f56e0</SignalColor>
