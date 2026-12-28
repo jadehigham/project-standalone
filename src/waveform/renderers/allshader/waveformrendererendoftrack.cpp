@@ -4,6 +4,7 @@
 #include <memory>
 
 #include "control/controlproxy.h"
+#include "waveform/renderers/endoftrackintensity.h"
 #include "waveform/renderers/waveformwidgetrenderer.h"
 #include "waveform/waveformwidgetfactory.h"
 #include "widget/wskincolor.h"
@@ -91,8 +92,8 @@ void WaveformRendererEndOfTrack::paintGL() {
     const double remainingTime = m_pTimeRemainingControl->get();
     const double remainingTimeTriggerSeconds =
             WaveformWidgetFactory::instance()->getEndOfTrackWarningTime();
-    const double criticalIntensity = (remainingTimeTriggerSeconds - remainingTime) /
-            remainingTimeTriggerSeconds;
+    const double criticalIntensity =
+            endOfTrackIntensity(remainingTime, remainingTimeTriggerSeconds);
 
     const double alpha = criticalIntensity * blinkIntensity;
 
