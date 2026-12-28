@@ -312,7 +312,9 @@ TEST_F(LibraryColumnControlTest, SizeCoSnapsBackWhenHidingTheLastColumn) {
                  "ColumnVisible_artist",
                  "ColumnVisible_bpm",
                  "ColumnVisible_key",
-                 "ColumnVisible_duration"}) {
+                 "ColumnVisible_duration",
+                 "ColumnVisible_analyze_path",
+                 "ColumnVisible_coverart"}) {
         setLibraryConfig(key, 0);
     }
     setLibraryConfig("ColumnVisible_genre", 1);
