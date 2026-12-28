@@ -1,4 +1,4 @@
-version=0.12
-size=7773696
-sha256=6ab6240fe0e0439513beb2b7617e3c41080ae05db8ff78208e16a0632b811d57
-notes=The playhead is in the centre of the waveforms
+version=0.12.1
+size=7768040
+sha256=3767cd691e81fbcb723523669edce47006d53ed1a3ddc37d7c3fa68dc4bee469
+notes=Choose where the playhead sits: MENU > GENERAL > PLAYHEAD
