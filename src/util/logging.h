@@ -32,7 +32,9 @@ constexpr char kLogDirPathDefault[] = "/var/log";
 
 /// Total number of log files to retain, including the one currently being
 /// written. 1 keeps only mixxx.log, 3 also keeps mixxx.log.1 and mixxx.log.2.
-constexpr int kLogFileKeepCountDefault = 1;
+/// More than one, because after a crash the program is started again before
+/// anybody looks at the log.
+constexpr int kLogFileKeepCountDefault = 5;
 
 /// Both settings are read from mixxx.cfg at startup (before the log file is
 /// opened) and are hand-edited only — there is no preferences UI for them,

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "sources/soundsourceprovider.h"
+#include "util/mappedfileguard.h"
 
 #ifdef _MSC_VER
 // So mad.h doesn't try to use inline assembly which MSVC doesn't support.
@@ -11,7 +12,7 @@
 #include <mad.h>
 
 #include <QFile>
-
+#include <memory>
 #include <vector>
 
 namespace mixxx {
@@ -35,6 +36,11 @@ class SoundSourceMp3 final : public SoundSource {
     QFile m_file;
     quint64 m_fileSize;
     unsigned char* m_pFileData;
+    /// Bite DJ: notices when the drive with the file goes away
+    std::unique_ptr<MappedFileGuard> m_pFileDataGuard;
+
+    ReadableSampleFrames readMappedSampleFrames(
+            const WritableSampleFrames& sampleFrames);
 
     /** Struct used to store mad frames for seeking */
     struct SeekFrameType {

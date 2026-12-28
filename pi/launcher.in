@@ -126,6 +126,9 @@ BEGAN=$(date +%s)
 /opt/rx3-@V@/bin/mixxx --settings-path "$CFG" "$@"
 CODE=$?
 [ -z "$WATCH" ] || kill $WATCH 2>/dev/null
+# The program can not log its own crash. 135 is a file that could not be read, 137
+# out of memory or stopped by force, 139 a bug. The last five logs are kept.
+[ $CODE = 0 ] || echo "$(date +%T) The program ended with code $CODE" >> "$CFG/mixxx.log"
 kill $SPLASH $UDISKIE 2>/dev/null
 unset RX3_UPDATE_RESULT
 STEP=$(cat "$ACTION" 2>/dev/null)

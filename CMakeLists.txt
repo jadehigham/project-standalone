@@ -908,6 +908,7 @@ add_library(mixxx-lib STATIC EXCLUDE_FROM_ALL
   src/util/loadingspinner.cpp
   src/util/logging.cpp
   src/util/mac.cpp
+  src/util/mappedfileguard.cpp
   src/util/moc_included_test.cpp
   src/util/movinginterquartilemean.cpp
   src/util/rangelist.cpp
@@ -1184,6 +1185,7 @@ target_precompile_headers(mixxx-lib PUBLIC
   src/util/logging.h
   src/util/mac.h
   src/util/macros.h
+  src/util/mappedfileguard.h
   src/util/math.h
   src/util/messagepipe.h
   src/util/movinginterquartilemean.h
@@ -1641,6 +1643,7 @@ if(BUILD_TESTING)
     src/test/looping_control_test.cpp
     src/test/beatpadcontrol_test.cpp
     src/test/main.cpp
+    src/test/mappedfileguard_test.cpp
     src/test/mathutiltest.cpp
     src/test/metadatatest.cpp
     #TODO: make this build again

@@ -9,6 +9,7 @@
 #include <atomic>
 #include <thread>
 
+#include "util/logging.h"
 #include "util/rtscheduling.h"
 
 #ifdef __LINUX__
@@ -52,6 +53,10 @@ constexpr double kLongRunPeriods = 0.5;
 constexpr int64_t kQuietSummaryEveryNs = 60LL * 1000000000;
 
 constexpr int kRingSize = 128; // records between two drains (5 s)
+// Of those, how many get a line of their own; the summary counts all of them.
+// On a Pi that is short of time every callback can be at risk, and the log then
+// grew by more than 20 MB an hour. In debug mode all are logged.
+constexpr int kLoggedPerDrain = 2;
 
 // Watcher (debug mode only): poll interval, and how long a callback has to
 // have been running before the engine thread is sampled. A callback is
@@ -596,7 +601,11 @@ void drainAndLog() {
 
     const uint32_t head = s_head.load(std::memory_order_acquire);
     uint32_t tail = s_tail.load(std::memory_order_relaxed);
-    for (; tail != head; ++tail) {
+    const int maxLogged = Logging::enabled(LogLevel::Debug) ? kRingSize : kLoggedPerDrain;
+    for (int logged = 0; tail != head; ++tail, ++logged) {
+        if (logged >= maxLogged) {
+            continue;
+        }
         const Record& r = s_ring[tail % kRingSize];
         QString queued = r.queuedUs >= 0
                 ? ms(r.queuedUs) + QStringLiteral(" ms queued")
