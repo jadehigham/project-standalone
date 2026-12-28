@@ -1,4 +1,4 @@
-version=0.12.1
-size=7768040
-sha256=3767cd691e81fbcb723523669edce47006d53ed1a3ddc37d7c3fa68dc4bee469
-notes=Choose where the playhead sits: MENU > GENERAL > PLAYHEAD
+version=0.12.2
+size=7779928
+sha256=f9308aebe548abaa06cc7bd14a2f50d45e13a8e0c71ad2cc16d6157fc99ef00d
+notes=XDJ-RX3 effects, end warning length, key lock, quantize and power-on settings
