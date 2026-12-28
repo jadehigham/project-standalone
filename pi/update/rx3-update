@@ -1,0 +1,142 @@
+#!/bin/sh
+# Updates Project Standalone from its GitHub page.
+#
+#   rx3-update check      print what is available (needs no rights)
+#   rx3-update download   fetch and check the newest version
+#   rx3-update install    install what was downloaded
+#   rx3-update back       install the version from before the last update
+#
+# The last three run as root, started by rx3-bitedj-update@.service. Nothing a
+# user can write is read by them: the address is in update.conf next to this
+# program, and what they install has to match the checksum from that address.
+set -u
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export LC_ALL=C PATH
+umask 022
+HERE=$(dirname "$(readlink -f "$0")")
+PACKAGE=rx3-bitedj
+STORE=/var/lib/rx3-bitedj
+RUN=/run/rx3-bitedj-update
+MAX_SIZE=200000000
+LATEST= FILES=
+. "$HERE/update.conf"
+
+# The reason is one word, which the program turns into a sentence.
+fail() { echo "error=$1"; [ ! -d "$RUN" ] || [ ! -w "$RUN" ] || echo "$1" > "$RUN/error"; exit 1; }
+installed() { dpkg-query -W -f='${Version}' $PACKAGE 2>/dev/null; }
+field() { sed -n "s/^$1=//p" "$2" | head -n 1 | tr -d '\r'; }
+fetch() { curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --connect-timeout 15 "$@"; }
+
+# Sets VERSION, SIZE, SHA256 and NOTES from the page
+read_latest() {
+    LIST=$(mktemp) || fail disk
+    trap 'rm -f "$LIST"' EXIT
+    fetch --max-time 40 --max-filesize 20000 --output "$LIST" "$LATEST"
+    case $? in
+    0) ;;
+    5 | 6 | 7 | 28) fail offline ;;
+    35 | 51 | 58 | 60 | 77) fail secure ;;
+    22) fail missing ;;
+    *) fail server ;;
+    esac
+    VERSION=$(field version "$LIST")
+    SIZE=$(field size "$LIST")
+    SHA256=$(field sha256 "$LIST")
+    NOTES=$(field notes "$LIST" | tr -cd '[:print:]' | cut -c 1-90)
+    echo "$VERSION" | grep -Eqx '[0-9]{1,4}(\.[0-9]{1,4}){1,3}' || fail server
+    echo "$SIZE" | grep -Eqx '[1-9][0-9]{3,8}' && [ "$SIZE" -le $MAX_SIZE ] || fail server
+    echo "$SHA256" | grep -Eqx '[0-9a-f]{64}' || fail server
+}
+
+is_ours() { # file version
+    [ "$(dpkg-deb -f "$1" Package 2>/dev/null)" = $PACKAGE ] &&
+        [ "$(dpkg-deb -f "$1" Version 2>/dev/null)" = "$2" ] &&
+        [ "$(dpkg-deb -f "$1" Architecture 2>/dev/null)" = "$(dpkg --print-architecture)" ]
+}
+
+put_in() { # file
+    # Finishes an installation that was cut off, such as by a power cut
+    dpkg --configure -a --force-confdef --force-confold || true
+    apt_in "$1" || { apt-get -o DPkg::Lock::Timeout=120 update; apt_in "$1"; }
+}
+apt_in() {
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --allow-downgrades --reinstall \
+        -o DPkg::Lock::Timeout=120 -o Dpkg::Options::=--force-confdef \
+        -o Dpkg::Options::=--force-confold "$1"
+}
+
+need_root() {
+    [ "$(id -u)" = 0 ] || fail rights
+    mkdir -p "$STORE" "$RUN" || fail disk
+    rm -f "$RUN/error"
+    exec 9> "$RUN/lock"
+    flock -n 9 || fail busy
+}
+
+case "${1:-}" in
+check)
+    read_latest
+    echo "version=$VERSION"
+    echo "notes=$NOTES"
+    if dpkg --compare-versions "$VERSION" gt "$(installed)"; then echo newer=1; else echo newer=0; fi
+    ;;
+previous)
+    # The version that "back" would install, if there is one
+    [ -f "$STORE/previous.deb" ] && dpkg-deb -f "$STORE/previous.deb" Version
+    ;;
+download)
+    need_root
+    read_latest
+    dpkg --compare-versions "$VERSION" gt "$(installed)" || fail current
+    # The file, what it unpacks to and room to spare
+    for dir in "$STORE" /opt; do
+        [ "$(df --output=avail -B1 "$dir" | tail -n 1)" -gt $((SIZE * 12)) ] || fail disk
+    done
+    NEW="$STORE/new.part"
+    rm -f "$NEW" "$STORE/new.deb"
+    echo "$SIZE $NEW" > "$RUN/progress"
+    fetch --speed-limit 1000 --speed-time 60 --max-filesize "$SIZE" --output "$NEW" \
+        "$(echo "$FILES" | sed "s/@VERSION@/$VERSION/")/${PACKAGE}_${VERSION}_$(dpkg --print-architecture).deb"
+    CODE=$?
+    rm -f "$RUN/progress"
+    [ $CODE = 0 ] || { rm -f "$NEW"; [ $CODE = 22 ] && fail missing; fail interrupted; }
+    if [ "$(stat -c %s "$NEW")" != "$SIZE" ] ||
+            [ "$(sha256sum "$NEW" | cut -d ' ' -f 1)" != "$SHA256" ] ||
+            ! is_ours "$NEW" "$VERSION"; then
+        rm -f "$NEW"
+        fail damaged
+    fi
+    sync "$NEW"
+    mv "$NEW" "$STORE/new.deb"
+    ;;
+install)
+    need_root
+    [ -f "$STORE/new.deb" ] || fail missing
+    VERSION=$(dpkg-deb -f "$STORE/new.deb" Version)
+    BEFORE=$(installed)
+    # Keep the version that is being replaced
+    if [ -f "$STORE/current.deb" ] && is_ours "$STORE/current.deb" "$BEFORE"; then
+        ln -f "$STORE/current.deb" "$STORE/previous.deb"
+    fi
+    if put_in "$STORE/new.deb" && [ "$(installed)" = "$VERSION" ]; then
+        mv "$STORE/new.deb" "$STORE/current.deb"
+        sync
+        exit 0
+    fi
+    rm -f "$STORE/new.deb"
+    [ ! -f "$STORE/current.deb" ] || put_in "$STORE/current.deb"
+    fail install
+    ;;
+back)
+    need_root
+    [ -f "$STORE/previous.deb" ] || fail missing
+    VERSION=$(dpkg-deb -f "$STORE/previous.deb" Version)
+    put_in "$STORE/previous.deb" && [ "$(installed)" = "$VERSION" ] || fail install
+    mv "$STORE/previous.deb" "$STORE/current.deb"
+    sync
+    ;;
+*)
+    echo "rx3-update check|previous|download|install|back"
+    exit 1
+    ;;
+esac

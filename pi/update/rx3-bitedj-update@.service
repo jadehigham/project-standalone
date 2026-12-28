@@ -1,0 +1,9 @@
+[Unit]
+Description=Project Standalone update: %i
+
+[Service]
+Type=oneshot
+ExecStart=/opt/rx3-v1/lib/rx3-update/rx3-update %i
+RuntimeDirectory=rx3-bitedj-update
+RuntimeDirectoryPreserve=yes
+TimeoutStartSec=30min

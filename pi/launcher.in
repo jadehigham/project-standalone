@@ -1,0 +1,160 @@
+#!/bin/sh
+# Starts the RX3 test build "@NAME@" with its own settings folder.
+#   rx3-@NAME@                  start it
+#   rx3-@NAME@ autostart off    do not open it when the Pi turns on
+#   rx3-@NAME@ autostart on     open it when the Pi turns on
+#   rx3-@NAME@ go-back          return to the version from before the last update
+#   rx3-@NAME@ version          say which version is installed
+CFG="${RX3_SETTINGS:-$HOME/.rx3-@NAME@}"
+export RX3_VERSION="@VERSION@"
+AUTOSTART=
+UPDATER=/opt/rx3-@V@/lib/rx3-update/rx3-update
+# Runs one step of an update as root. The person at the screen may do this
+# without a password, from another computer it needs sudo.
+update_step() {
+    systemctl start "rx3-@NAME@-update@$1.service" 2>/dev/null ||
+        { [ -t 0 ] && sudo systemctl start "rx3-@NAME@-update@$1.service"; }
+}
+case "$1" in
+go-back)
+    OLD=$($UPDATER previous) || { echo "There is no earlier version to go back to."; exit 1; }
+    echo "Closing it and going back to $OLD. Keep the power on."
+    pkill -u "$(id -u)" -f "^/opt/rx3-@V@/bin/mixxx" 2>/dev/null && sleep 5
+    if update_step back; then
+        echo "Done. This is Project Standalone $OLD again."
+        exit
+    fi
+    echo "That did not work: $(cat /run/rx3-@NAME@-update/error 2>/dev/null || echo "no permission")"
+    exit 1 ;;
+version)
+    echo "Project Standalone $RX3_VERSION (rx3-@NAME@)"
+    exit ;;
+autostart)
+    mkdir -p "$CFG"
+    case "$2" in
+    on) rm -f "$CFG/no-autostart"; echo "It will open when the Pi turns on." ;;
+    off) touch "$CFG/no-autostart"; echo "It will no longer open when the Pi turns on." ;;
+    *) echo "Say: rx3-@NAME@ autostart on   or   rx3-@NAME@ autostart off"; exit 1 ;;
+    esac
+    exit ;;
+--autostart)
+    [ ! -e "$CFG/no-autostart" ] || exit 0
+    AUTOSTART=1
+    shift ;;
+esac
+# Two at once would fight over the settings and the sound.
+if pgrep -u "$(id -u)" -f "^/opt/rx3-@V@/bin/mixxx" >/dev/null 2>&1; then
+    echo "It is already open, or still loading."
+    exit 0
+fi
+echo "Starting Project Standalone $RX3_VERSION. The first start after an update is slower."
+SPLASH=
+UDISKIE=
+trap 'kill $SPLASH $UDISKIE 2>/dev/null' EXIT
+if [ -x /opt/rx3-@V@/bin/rx3-splash ]; then
+    /opt/rx3-@V@/bin/rx3-splash /opt/rx3-@V@/share/splash.ppm 2>/dev/null &
+    SPLASH=$!
+    export RX3_SPLASH_PID=$SPLASH
+fi
+if [ ! -e "$CFG/mixxx.cfg" ]; then
+    mkdir -p "$CFG" && cp -r /opt/rx3-@V@/defaults/. "$CFG/"
+fi
+# Versions before 0.4 started with blue and white waveforms. Switch to RGB once.
+if [ ! -e "$CFG/.rgb-waveform" ]; then
+    sed -i 's/^WaveformType .*/WaveformType 17/; s/^WaveformOverviewType .*/WaveformOverviewType 2/' "$CFG/mixxx.cfg"
+    touch "$CFG/.rgb-waveform"
+fi
+# BiteDJ before 0.6 drew 30 pictures a second. Use 60 once; it goes back to 30 by
+# itself when this computer can not keep up.
+if [ "@NAME@" = bitedj ] && [ ! -e "$CFG/.60fps" ]; then
+    sed -i 's/^FrameRate 30$/FrameRate 60/' "$CFG/mixxx.cfg"
+    touch "$CFG/.60fps"
+fi
+# New keys in BiteDJ 0.8: Insert, Pause and Scroll Lock open the SOURCE, BROWSE
+# and MENU pages; holding F9, F10 or F12 ejects a USB (F9 and F10 only set
+# the volume, F12 showed the key wheel, which this skin does not have).
+if [ "@NAME@" = bitedj ] && ! grep -q '^page_source' "$CFG/Custom.kbd.cfg"; then
+    printf '\n[Skin]\npage_source Ins\npage_browse Pause\npage_menu ScrollLock\n\n[BiteDJ]\nhold_eject_drive1 F9\nhold_eject_drive2 F10\nhold_eject_drive3 F12\n' >> "$CFG/Custom.kbd.cfg"
+    sed -i 's/^\[KeyboardShortcuts\]$/&\nViewMenu_ShowKeywheel Ctrl+F12/' "$CFG/Custom.kbd.cfg"
+    sed -i '/^volume_set_one F\(9\|10\)$/d' "$CFG/Custom.kbd.cfg"
+fi
+export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-xcb}"
+if [ -n "$AUTOSTART" ] && command -v pactl >/dev/null 2>&1; then
+    # Right after power-on the sound system may still be looking for outputs.
+    n=0
+    while [ $n -lt 16 ] && [ -z "$(timeout 2 pactl list short sinks 2>/dev/null)" ]; do
+        sleep 0.5
+        n=$((n + 1))
+    done
+fi
+# The Raspberry Pi desktop mounts USB sticks itself. Without it, use udiskie.
+if command -v udiskie >/dev/null 2>&1; then
+    (
+        # At power-on the desktop starts at the same moment as this.
+        [ -z "$AUTOSTART" ] || sleep 10
+        pgrep -u "$(id -u)" -x "pcmanfm|pcmanfm-pi|udiskie" >/dev/null 2>&1 ||
+            exec udiskie --automount --no-notify --no-tray >/dev/null 2>&1
+    ) &
+    UDISKIE=$!
+fi
+# After an update, make sure that the new version works: it has to show its
+# screen within four minutes, and may not break down in the first minute. If it
+# does not, the version from before comes back.
+ACTION="$CFG/.update-action"
+TRYING="$CFG/.update-trying"
+export RX3_READY_FILE="$CFG/.ready"
+rm -f "$ACTION" "$RX3_READY_FILE"
+WATCH=
+if [ -e "$TRYING" ]; then
+    (
+        n=0
+        while [ $n -lt ${RX3_READY_SECONDS:-240} ]; do
+            sleep 2
+            [ ! -e "$RX3_READY_FILE" ] || exit 0
+            n=$((n + 2))
+        done
+        pkill -9 -u "$(id -u)" -f "^/opt/rx3-@V@/bin/mixxx"
+    ) >/dev/null 2>&1 &
+    WATCH=$!
+fi
+BEGAN=$(date +%s)
+/opt/rx3-@V@/bin/mixxx --settings-path "$CFG" "$@"
+CODE=$?
+[ -z "$WATCH" ] || kill $WATCH 2>/dev/null
+kill $SPLASH $UDISKIE 2>/dev/null
+unset RX3_UPDATE_RESULT
+STEP=$(cat "$ACTION" 2>/dev/null)
+rm -f "$ACTION"
+if [ -e "$TRYING" ]; then
+    rm -f "$TRYING"
+    # The clock can jump right after power-on, so the screen counts more
+    if [ ! -e "$RX3_READY_FILE" ] || { [ $CODE != 0 ] && [ $(($(date +%s) - BEGAN)) -lt 60 ]; }; then
+        [ -n "$STEP" ] || { ! $UPDATER previous >/dev/null || STEP=broken; }
+    fi
+fi
+case "$STEP" in
+install | back | broken) ;;
+*) exit $CODE ;;
+esac
+
+/opt/rx3-@V@/bin/rx3-splash /opt/rx3-@V@/share/updating.ppm 1800 2>/dev/null &
+SPLASH=$!
+case "$STEP" in
+install)
+    if update_step install; then
+        touch "$TRYING"
+        export RX3_UPDATE_RESULT=installed
+    else
+        export RX3_UPDATE_RESULT=failed
+    fi ;;
+*)
+    if update_step back; then
+        export RX3_UPDATE_RESULT=$STEP
+    else
+        export RX3_UPDATE_RESULT=failed
+    fi ;;
+esac
+kill $SPLASH 2>/dev/null
+trap - EXIT
+# The new version of this script
+exec /usr/bin/rx3-@NAME@

@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+# Makes the update service known without a restart
+if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
+    systemctl daemon-reload || true
+fi

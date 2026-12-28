@@ -1,0 +1,14 @@
+// Lets the person at the screen start the updates of Project Standalone without
+// a password. They can only start them: what gets installed is decided by
+// /opt/rx3-v1/lib/rx3-update, which only root can change.
+polkit.addRule(function(action, subject) {
+    var units = ["download", "install", "back"].map(function(step) {
+        return "rx3-bitedj-update@" + step + ".service";
+    });
+    if (action.id == "org.freedesktop.systemd1.manage-units" &&
+            subject.local && subject.active &&
+            action.lookup("verb") == "start" &&
+            units.indexOf(action.lookup("unit")) >= 0) {
+        return polkit.Result.YES;
+    }
+});

@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Project Standalone
+Description=The Project Standalone logo on black
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/project-standalone
+ScriptFile=/usr/share/plymouth/themes/project-standalone/project-standalone.script
