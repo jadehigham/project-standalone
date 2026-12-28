@@ -1,4 +1,4 @@
-version=0.12.3
-size=7781136
-sha256=62524335828188748bc9b5040cca6cd4d89930042f67643ca59799448cc39311
-notes=Opens on the player screen; the end warning flashes on the beat
+version=0.12.4
+size=7783872
+sha256=77960e9242f301ade54f9453dd5b3b942cd377eb6076d778a9c62f9d1ec38eb1
+notes=Safer start, stays open when a USB drops out, bigger top buttons
