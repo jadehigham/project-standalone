@@ -18,7 +18,15 @@ It reads USB drives exported from rekordbox, and is made for a 7 inch 1024x600 t
 
 ## Install
 
-You need 64-bit Raspberry Pi OS with desktop, based on Debian 13 (trixie). Download the zip of the [newest version](https://github.com/jadehigham/project-standalone/releases/latest) to your home folder on the Pi, and follow the README inside it. After that it updates itself from **MENU > SYSTEM > UPDATES**.
+You need 64-bit Raspberry Pi OS with desktop, based on Debian 13 (trixie). Download the zip of the newest version from the [`updates` branch](https://github.com/jadehigham/project-standalone/tree/updates) to your home folder on the Pi. Then, for version 0.11:
+
+```
+cd ~
+unzip -o rx3-bitedj-0.11.zip
+sh rx3-bitedj-0.11/install.sh
+```
+
+ After that it updates itself from **MENU > SYSTEM > UPDATES**.
 
 This is a hobby project. It has been used on one Raspberry Pi 3B so far, so try it at home before you play out with it.
 

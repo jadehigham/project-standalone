@@ -16,9 +16,9 @@ The result is `/w/rx3-bitedj_0.11_arm64.deb`.
 
 ## Releasing an update
 
-A release is tagged `v` and the version, and needs these files:
+Updates are on the branch `updates`, which has nothing else on it. A new version needs these files there, in one commit:
 
-- `rx3-bitedj_VERSION_arm64.deb`
+- `VERSION/rx3-bitedj_VERSION_arm64.deb`. Never change it afterwards.
 - `latest.txt`, which tells the Pi about it:
 
   ```
@@ -28,6 +28,6 @@ A release is tagged `v` and the version, and needs these files:
   notes=(what is new, in at most 90 characters)
   ```
 
-- `rx3-bitedj-VERSION.zip` for the first installation: the deb, `install.sh`, `README.md`, `rx3-speedtest.py` and `SHA256SUMS`, with `@VERSION@` filled in
+- `VERSION/rx3-bitedj-VERSION.zip` for the first installation: the deb, `install.sh`, `README.md`, `rx3-speedtest.py` and `SHA256SUMS`, with `@VERSION@` filled in
 
-The Pi only looks at the release that is marked as the latest one.
+Tag the source of the version on `main` as `v` and the version. GitHub can show the old `latest.txt` for about five minutes.
