@@ -51,3 +51,5 @@ Commits are made with a noreply address, never a private one. Each commit for `m
 ```
 Co-authored-by: jadehigham <355032730+jadehigham@users.noreply.github.com>
 ```
+
+Do not add a `Claude-Session:` line or any other link to a claude.ai session, and take it out of the messages of branches that are merged.
