@@ -9,23 +9,23 @@
 <Template>
   <WidgetGroup>
     <ObjectName>RxTopbar</ObjectName>
-    <Size>1024f,44f</Size>
+    <Size>1024f,64f</Size>
     <Children>
       <WidgetGroup>
         <Pos>0,0</Pos>
-        <Size>212f,44f</Size>
+        <Size>148f,64f</Size>
         <Children>
           <Template src="skin:t/label.xml">
             <SetVariable name="name">RxClockLabel</SetVariable>
             <SetVariable name="pos">12,0</SetVariable>
-            <SetVariable name="size">56f,43f</SetVariable>
+            <SetVariable name="size">56f,63f</SetVariable>
             <SetVariable name="text">CLOCK</SetVariable>
             <SetVariable name="align">left</SetVariable>
           </Template>
           <Time>
             <ObjectName>RxClock</ObjectName>
             <Pos>66,0</Pos>
-            <Size>80f,43f</Size>
+            <Size>80f,63f</Size>
             <CustomFormat>HH:mm</CustomFormat>
             <Alignment>left</Alignment>
           </Time>
@@ -37,16 +37,16 @@
       </WidgetGroup>
       <WidgetGroup>
         <Pos>0,0</Pos>
-        <Size>212f,44f</Size>
+        <Size>148f,64f</Size>
         <Children>
           <WidgetGroup>
             <Pos>34,0</Pos>
-            <Size>174f,43f</Size>
+            <Size>114f,63f</Size>
             <Children>
               <LibraryBreadcrumb>
                 <ObjectName>RxPageName</ObjectName>
                 <Pos>0,0</Pos>
-                <Size>174f,43f</Size>
+                <Size>114f,63f</Size>
                 <Alignment>left</Alignment>
                 <Elide>right</Elide>
                 <Connection>
@@ -58,7 +58,7 @@
               <Label>
                 <ObjectName>RxPageName</ObjectName>
                 <Pos>0,0</Pos>
-                <Size>174f,43f</Size>
+                <Size>114f,63f</Size>
                 <Alignment>left</Alignment>
                 <Text>PLAYLIST</Text>
                 <Connection>
@@ -75,14 +75,14 @@
           <Label>
             <ObjectName>RxBackMark</ObjectName>
             <Pos>12,0</Pos>
-            <Size>20f,42f</Size>
+            <Size>20f,62f</Size>
             <Alignment>left</Alignment>
             <Text>&#8249;</Text>
           </Label>
           <Label>
             <ObjectName>RxPageName</ObjectName>
             <Pos>34,0</Pos>
-            <Size>174f,43f</Size>
+            <Size>114f,63f</Size>
             <Alignment>left</Alignment>
             <Text>SOURCE</Text>
             <Connection>
@@ -93,7 +93,7 @@
           <Label>
             <ObjectName>RxPageName</ObjectName>
             <Pos>34,0</Pos>
-            <Size>174f,43f</Size>
+            <Size>114f,63f</Size>
             <Alignment>left</Alignment>
             <Text>RECORD</Text>
             <Connection>
@@ -104,7 +104,7 @@
           <Label>
             <ObjectName>RxPageName</ObjectName>
             <Pos>34,0</Pos>
-            <Size>174f,43f</Size>
+            <Size>114f,63f</Size>
             <Alignment>left</Alignment>
             <Text>UTILITY</Text>
             <Connection>
@@ -115,7 +115,7 @@
           <Label>
             <ObjectName>RxPageName</ObjectName>
             <Pos>34,0</Pos>
-            <Size>174f,43f</Size>
+            <Size>114f,63f</Size>
             <Alignment>left</Alignment>
             <Text>SHORTCUT</Text>
             <Connection>
@@ -126,7 +126,7 @@
           <PushButton>
             <ObjectName>RxBack</ObjectName>
             <Pos>0,0</Pos>
-            <Size>212f,43f</Size>
+            <Size>148f,63f</Size>
             <NumberStates>1</NumberStates>
             <LeftClickIsPushButton>true</LeftClickIsPushButton>
             <Connection>
@@ -143,14 +143,14 @@
         </Connection>
       </WidgetGroup>
       <Template src="skin:t/nav.xml">
-        <SetVariable name="pos">210,0</SetVariable>
+        <SetVariable name="pos">150,0</SetVariable>
         <SetVariable name="text">SOURCE</SetVariable>
         <SetVariable name="page">source</SetVariable>
       </Template>
       <PushButton>
         <ObjectName>RxNavBrowse</ObjectName>
-        <Pos>302,0</Pos>
-        <Size>92f,44f</Size>
+        <Pos>262,0</Pos>
+        <Size>112f,64f</Size>
         <NumberStates>1</NumberStates>
         <State><Number>0</Number><Text>BROWSE</Text></State>
         <LeftClickIsPushButton>true</LeftClickIsPushButton>
@@ -186,8 +186,8 @@
       </PushButton>
       <PushButton>
         <ObjectName>RxNavPlaylist</ObjectName>
-        <Pos>394,0</Pos>
-        <Size>92f,44f</Size>
+        <Pos>374,0</Pos>
+        <Size>112f,64f</Size>
         <NumberStates>1</NumberStates>
         <State><Number>0</Number><Text>PLAYLIST</Text></State>
         <LeftClickIsPushButton>true</LeftClickIsPushButton>
@@ -224,7 +224,7 @@
       <PushButton>
         <ObjectName>RxNavSearch</ObjectName>
         <Pos>486,0</Pos>
-        <Size>92f,44f</Size>
+        <Size>112f,64f</Size>
         <NumberStates>1</NumberStates>
         <State><Number>0</Number><Text>SEARCH</Text></State>
         <LeftClickIsPushButton>true</LeftClickIsPushButton>
@@ -259,19 +259,19 @@
         </Connection>
       </PushButton>
       <Template src="skin:t/nav.xml">
-        <SetVariable name="pos">578,0</SetVariable>
+        <SetVariable name="pos">598,0</SetVariable>
         <SetVariable name="text">SHORTCUT</SetVariable>
         <SetVariable name="page">shortcut</SetVariable>
       </Template>
       <Template src="skin:t/nav.xml">
-        <SetVariable name="pos">670,0</SetVariable>
+        <SetVariable name="pos">710,0</SetVariable>
         <SetVariable name="text">MENU</SetVariable>
         <SetVariable name="page">settings</SetVariable>
       </Template>
       <PushButton>
         <ObjectName>RxRec</ObjectName>
-        <Pos>828,0</Pos>
-        <Size>104f,44f</Size>
+        <Pos>822,0</Pos>
+        <Size>100f,64f</Size>
         <NumberStates>1</NumberStates>
         <State><Number>0</Number><Text>&#9679; REC</Text></State>
         <LeftClickIsPushButton>true</LeftClickIsPushButton>
@@ -292,8 +292,8 @@
       </PushButton>
       <PushButton>
         <ObjectName>RxInfo</ObjectName>
-        <Pos>932,0</Pos>
-        <Size>92f,44f</Size>
+        <Pos>922,0</Pos>
+        <Size>102f,64f</Size>
         <NumberStates>2</NumberStates>
         <State><Number>0</Number><Text>&#9664; INFO</Text></State>
         <State><Number>1</Number><Text>&#9654; INFO</Text></State>
