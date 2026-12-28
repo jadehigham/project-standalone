@@ -521,6 +521,53 @@
                     </Children>
                   </WidgetGroup>
 
+                  <!-- How long before the end of a playing track its
+                       waveforms start to flash. Kept by
+                       WaveformWidgetFactory as [Waveform],EndOfTrackWarningTime. -->
+                  <WidgetGroup>
+                    <ObjectName>SettingsRow</ObjectName>
+                    <Layout>horizontal</Layout>
+                    <Size>0me,52f</Size>
+                    <Children>
+                      <Label>
+                        <ObjectName>SettingsRowLabel</ObjectName>
+                        <Text>End Warning</Text>
+                        <Size>0me,0me</Size>
+                      </Label>
+                      <WidgetGroup>
+                        <ObjectName>SettingsSegmented</ObjectName>
+                        <Layout>horizontal</Layout>
+                        <Size>268f,40f</Size>
+                        <Children>
+                          <Template src="skin:templates/setting_segment_button.xml">
+                            <SetVariable name="ObjectName">SettingsSegmentLeft</SetVariable>
+                            <SetVariable name="Text">15 sec</SetVariable>
+                            <SetVariable name="ConfigKey">[Waveform],end_of_track_warning_time</SetVariable>
+                            <SetVariable name="Value">15</SetVariable>
+                          </Template>
+                          <Template src="skin:templates/setting_segment_button.xml">
+                            <SetVariable name="ObjectName">SettingsSegmentMid</SetVariable>
+                            <SetVariable name="Text">30 sec</SetVariable>
+                            <SetVariable name="ConfigKey">[Waveform],end_of_track_warning_time</SetVariable>
+                            <SetVariable name="Value">30</SetVariable>
+                          </Template>
+                          <Template src="skin:templates/setting_segment_button.xml">
+                            <SetVariable name="ObjectName">SettingsSegmentMid</SetVariable>
+                            <SetVariable name="Text">45 sec</SetVariable>
+                            <SetVariable name="ConfigKey">[Waveform],end_of_track_warning_time</SetVariable>
+                            <SetVariable name="Value">45</SetVariable>
+                          </Template>
+                          <Template src="skin:templates/setting_segment_button.xml">
+                            <SetVariable name="ObjectName">SettingsSegmentRight</SetVariable>
+                            <SetVariable name="Text">60 sec</SetVariable>
+                            <SetVariable name="ConfigKey">[Waveform],end_of_track_warning_time</SetVariable>
+                            <SetVariable name="Value">60</SetVariable>
+                          </Template>
+                        </Children>
+                      </WidgetGroup>
+                    </Children>
+                  </WidgetGroup>
+
                   <!-- All three destructive actions share one row: the column
                        is at its five-row height budget at the 420px floor, and
                        they read as one group anyway — each throws away

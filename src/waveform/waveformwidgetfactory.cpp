@@ -397,6 +397,26 @@ bool WaveformWidgetFactory::setConfig(UserSettingsPointer config) {
                 ConfigValue(m_endOfTrackWarningTime));
     }
 
+    // Seconds before the end of a playing track at which its waveforms start
+    // to flash. A control so that the skin can offer a choice of lengths.
+    // A tap on the length that is already chosen makes the skin's button ask
+    // for 0. Such requests are not confirmed, so the choice stays as it is.
+    if (!m_pCOEndOfTrackWarningTime) {
+        m_pCOEndOfTrackWarningTime.reset(new ControlObject(
+                ConfigKey(QStringLiteral("[Waveform]"),
+                        QStringLiteral("end_of_track_warning_time"))));
+        m_pCOEndOfTrackWarningTime->set(m_endOfTrackWarningTime);
+        m_pCOEndOfTrackWarningTime->connectValueChangeRequest(
+                this,
+                [this](double value) {
+                    if (value >= 1.0) {
+                        setEndOfTrackWarningTime(static_cast<int>(value));
+                    }
+                });
+    } else {
+        m_pCOEndOfTrackWarningTime->setAndConfirm(m_endOfTrackWarningTime);
+    }
+
     double defaultZoom = m_config->getValueString(ConfigKey("[Waveform]","DefaultZoom")).toDouble(&ok);
     if (ok) {
         setDefaultZoom(defaultZoom);
@@ -640,6 +660,9 @@ void WaveformWidgetFactory::setEndOfTrackWarningTime(int endTime) {
     m_endOfTrackWarningTime = endTime;
     if (m_config) {
         m_config->set(ConfigKey("[Waveform]","EndOfTrackWarningTime"), ConfigValue(m_endOfTrackWarningTime));
+    }
+    if (m_pCOEndOfTrackWarningTime) {
+        m_pCOEndOfTrackWarningTime->setAndConfirm(m_endOfTrackWarningTime);
     }
 }
 

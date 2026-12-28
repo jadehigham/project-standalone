@@ -1652,6 +1652,7 @@ if(BUILD_TESTING)
     src/test/harmonicmatch_test.cpp
     src/test/crossfaderassignlock_test.cpp
     src/test/decklayer_test.cpp
+    src/test/endoftrackwarning_test.cpp
     src/test/decksideorder_test.cpp
     src/test/deckstartsettings_test.cpp
     src/test/levelspersistence_test.cpp

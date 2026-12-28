@@ -237,6 +237,7 @@ class WaveformWidgetFactory : public QObject, public Singleton<WaveformWidgetFac
     UserSettingsPointer m_config;
 
     QScopedPointer<ControlObject> m_pCOWaveformType;
+    QScopedPointer<ControlObject> m_pCOEndOfTrackWarningTime;
     QScopedPointer<ControlPushButton> m_pCOApplyEqToWaveform;
     QScopedPointer<ControlPushButton> m_pCOApplyTrimToWaveform;
     QScopedPointer<ControlObject> m_pCOPlayheadPosition;
