@@ -1,250 +1,34 @@
-<!-- Beat FX: which effect, on or off, and its length in beats. -->
+<!-- FX, two pages ([Skin],rx_fx_page).
+  0: Beat FX. Which effect, on or off, LEVEL/DEPTH, and its length in beats. The
+     effects of rx3fx.cpp have one parameter, and its largest or smallest value
+     says which buttons it needs.
+  1: Sound Color FX, for the COLOR (CFX) knobs of both decks. -->
 <Template>
   <WidgetGroup>
     <ObjectName>RxFxStrip</ObjectName>
     <Pos><Variable name="pos"/></Pos>
     <Size>1024f,54f</Size>
     <Children>
-      <Template src="skin:t/label.xml">
-        <SetVariable name="name">RxStripHead</SetVariable>
-        <SetVariable name="pos">17,0</SetVariable>
-        <SetVariable name="size">443f,10f</SetVariable>
-        <SetVariable name="text">BEAT FX SELECT</SetVariable>
-        <SetVariable name="align">center</SetVariable>
-      </Template>
-      <Template src="skin:t/label.xml">
-        <SetVariable name="name">RxStripHead</SetVariable>
-        <SetVariable name="pos">566,0</SetVariable>
-        <SetVariable name="size">450f,10f</SetVariable>
-        <SetVariable name="text">BEAT</SetVariable>
-        <SetVariable name="align">center</SetVariable>
-      </Template>
-      <Template src="skin:t/push.xml">
-        <SetVariable name="name">RxStripButton</SetVariable>
-        <SetVariable name="pos">8,10</SetVariable>
-        <SetVariable name="size">60f,44f</SetVariable>
-        <SetVariable name="text">&#9664;</SetVariable>
-        <SetVariable name="key">[EffectRack1_EffectUnit1_Effect1],prev_effect</SetVariable>
-      </Template>
-      <EffectSelector>
-        <ObjectName>RxFxSelector</ObjectName>
-        <Pos>70,12</Pos>
-        <Size>200f,40f</Size>
-        <EffectRack>1</EffectRack>
-        <EffectUnit>1</EffectUnit>
-        <Effect>1</Effect>
-        <Elide>right</Elide>
-        <TouchList>true</TouchList>
-      </EffectSelector>
-      <Template src="skin:t/push.xml">
-        <SetVariable name="name">RxStripButton</SetVariable>
-        <SetVariable name="pos">272,10</SetVariable>
-        <SetVariable name="size">60f,44f</SetVariable>
-        <SetVariable name="text">&#9654;</SetVariable>
-        <SetVariable name="key">[EffectRack1_EffectUnit1_Effect1],next_effect</SetVariable>
-      </Template>
-      <Template src="skin:t/toggle.xml">
-        <SetVariable name="name">RxFxOn</SetVariable>
-        <SetVariable name="pos">340,10</SetVariable>
-        <SetVariable name="size">120f,44f</SetVariable>
-        <SetVariable name="text">ON / OFF</SetVariable>
-        <SetVariable name="key">[EffectRack1_EffectUnit1_Effect1],enabled</SetVariable>
-      </Template>
-      <Template src="skin:t/label.xml">
-        <SetVariable name="name">RxStripHead</SetVariable>
-        <SetVariable name="pos">462,0</SetVariable>
-        <SetVariable name="size">90f,10f</SetVariable>
-        <SetVariable name="text">MIX</SetVariable>
-        <SetVariable name="align">center</SetVariable>
-      </Template>
-      <Template src="skin:t/push.xml">
-        <SetVariable name="name">RxStripButton</SetVariable>
-        <SetVariable name="pos">462,10</SetVariable>
-        <SetVariable name="size">44f,44f</SetVariable>
-        <SetVariable name="text">&#8722;</SetVariable>
-        <SetVariable name="key">[EffectRack1_EffectUnit1],mix_down_small</SetVariable>
-      </Template>
-      <Template src="skin:t/push.xml">
-        <SetVariable name="name">RxStripButton</SetVariable>
-        <SetVariable name="pos">508,10</SetVariable>
-        <SetVariable name="size">44f,44f</SetVariable>
-        <SetVariable name="text">+</SetVariable>
-        <SetVariable name="key">[EffectRack1_EffectUnit1],mix_up_small</SetVariable>
-      </Template>
       <WidgetGroup>
-        <Pos>566,10</Pos>
-        <Size>450f,44f</Size>
+        <Pos>0,0</Pos>
+        <Size>1024f,54f</Size>
         <Children>
-          <Template src="skin:t/pick.xml">
-            <SetVariable name="name">RxStripPick</SetVariable>
-            <SetVariable name="pos">0,0</SetVariable>
-            <SetVariable name="size">74f,44f</SetVariable>
-            <SetVariable name="text">1/8</SetVariable>
-            <SetVariable name="key">[EffectRack1_EffectUnit1_Effect1],parameter1_beat_period</SetVariable>
-            <SetVariable name="value">0.125</SetVariable>
-          </Template>
-          <Template src="skin:t/pick.xml">
-            <SetVariable name="name">RxStripPick</SetVariable>
-            <SetVariable name="pos">75,0</SetVariable>
-            <SetVariable name="size">74f,44f</SetVariable>
-            <SetVariable name="text">1/4</SetVariable>
-            <SetVariable name="key">[EffectRack1_EffectUnit1_Effect1],parameter1_beat_period</SetVariable>
-            <SetVariable name="value">0.25</SetVariable>
-          </Template>
-          <Template src="skin:t/pick.xml">
-            <SetVariable name="name">RxStripPick</SetVariable>
-            <SetVariable name="pos">150,0</SetVariable>
-            <SetVariable name="size">74f,44f</SetVariable>
-            <SetVariable name="text">1/2</SetVariable>
-            <SetVariable name="key">[EffectRack1_EffectUnit1_Effect1],parameter1_beat_period</SetVariable>
-            <SetVariable name="value">0.5</SetVariable>
-          </Template>
-          <Template src="skin:t/pick.xml">
-            <SetVariable name="name">RxStripPick</SetVariable>
-            <SetVariable name="pos">225,0</SetVariable>
-            <SetVariable name="size">74f,44f</SetVariable>
-            <SetVariable name="text">1</SetVariable>
-            <SetVariable name="key">[EffectRack1_EffectUnit1_Effect1],parameter1_beat_period</SetVariable>
-            <SetVariable name="value">1</SetVariable>
-          </Template>
-          <Template src="skin:t/pick.xml">
-            <SetVariable name="name">RxStripPick</SetVariable>
-            <SetVariable name="pos">300,0</SetVariable>
-            <SetVariable name="size">74f,44f</SetVariable>
-            <SetVariable name="text">2</SetVariable>
-            <SetVariable name="key">[EffectRack1_EffectUnit1_Effect1],parameter1_beat_period</SetVariable>
-            <SetVariable name="value">2</SetVariable>
-          </Template>
-          <Template src="skin:t/pick.xml">
-            <SetVariable name="name">RxStripPick</SetVariable>
-            <SetVariable name="pos">375,0</SetVariable>
-            <SetVariable name="size">74f,44f</SetVariable>
-            <SetVariable name="text">4</SetVariable>
-            <SetVariable name="key">[EffectRack1_EffectUnit1_Effect1],parameter1_beat_period</SetVariable>
-            <SetVariable name="value">4</SetVariable>
-          </Template>
+          <Template src="skin:strip_beatfx.xml"></Template>
         </Children>
         <Connection>
-          <ConfigKey>[EffectRack1_EffectUnit1_Effect1],parameter1_units</ConfigKey>
-          <Transform><IsEqual>1</IsEqual></Transform>
+          <ConfigKey>[Skin],rx_fx_page</ConfigKey>
+          <Transform><Not/></Transform>
           <BindProperty>visible</BindProperty>
         </Connection>
       </WidgetGroup>
       <WidgetGroup>
-        <Pos>566,10</Pos>
-        <Size>450f,44f</Size>
+        <Pos>0,0</Pos>
+        <Size>1024f,54f</Size>
         <Children>
-          <Template src="skin:t/pick.xml">
-            <SetVariable name="name">RxStripPick</SetVariable>
-            <SetVariable name="pos">0,0</SetVariable>
-            <SetVariable name="size">74f,44f</SetVariable>
-            <SetVariable name="text">1/8</SetVariable>
-            <SetVariable name="key">[EffectRack1_EffectUnit1_Effect1],parameter2_beat_period</SetVariable>
-            <SetVariable name="value">0.125</SetVariable>
-          </Template>
-          <Template src="skin:t/pick.xml">
-            <SetVariable name="name">RxStripPick</SetVariable>
-            <SetVariable name="pos">75,0</SetVariable>
-            <SetVariable name="size">74f,44f</SetVariable>
-            <SetVariable name="text">1/4</SetVariable>
-            <SetVariable name="key">[EffectRack1_EffectUnit1_Effect1],parameter2_beat_period</SetVariable>
-            <SetVariable name="value">0.25</SetVariable>
-          </Template>
-          <Template src="skin:t/pick.xml">
-            <SetVariable name="name">RxStripPick</SetVariable>
-            <SetVariable name="pos">150,0</SetVariable>
-            <SetVariable name="size">74f,44f</SetVariable>
-            <SetVariable name="text">1/2</SetVariable>
-            <SetVariable name="key">[EffectRack1_EffectUnit1_Effect1],parameter2_beat_period</SetVariable>
-            <SetVariable name="value">0.5</SetVariable>
-          </Template>
-          <Template src="skin:t/pick.xml">
-            <SetVariable name="name">RxStripPick</SetVariable>
-            <SetVariable name="pos">225,0</SetVariable>
-            <SetVariable name="size">74f,44f</SetVariable>
-            <SetVariable name="text">1</SetVariable>
-            <SetVariable name="key">[EffectRack1_EffectUnit1_Effect1],parameter2_beat_period</SetVariable>
-            <SetVariable name="value">1</SetVariable>
-          </Template>
-          <Template src="skin:t/pick.xml">
-            <SetVariable name="name">RxStripPick</SetVariable>
-            <SetVariable name="pos">300,0</SetVariable>
-            <SetVariable name="size">74f,44f</SetVariable>
-            <SetVariable name="text">2</SetVariable>
-            <SetVariable name="key">[EffectRack1_EffectUnit1_Effect1],parameter2_beat_period</SetVariable>
-            <SetVariable name="value">2</SetVariable>
-          </Template>
-          <Template src="skin:t/pick.xml">
-            <SetVariable name="name">RxStripPick</SetVariable>
-            <SetVariable name="pos">375,0</SetVariable>
-            <SetVariable name="size">74f,44f</SetVariable>
-            <SetVariable name="text">4</SetVariable>
-            <SetVariable name="key">[EffectRack1_EffectUnit1_Effect1],parameter2_beat_period</SetVariable>
-            <SetVariable name="value">4</SetVariable>
-          </Template>
+          <Template src="skin:strip_colorfx.xml"></Template>
         </Children>
         <Connection>
-          <ConfigKey>[EffectRack1_EffectUnit1_Effect1],parameter2_units</ConfigKey>
-          <Transform><IsEqual>1</IsEqual></Transform>
-          <BindProperty>visible</BindProperty>
-        </Connection>
-      </WidgetGroup>
-      <WidgetGroup>
-        <Pos>566,10</Pos>
-        <Size>450f,44f</Size>
-        <Children>
-          <Template src="skin:t/pick.xml">
-            <SetVariable name="name">RxStripPick</SetVariable>
-            <SetVariable name="pos">0,0</SetVariable>
-            <SetVariable name="size">74f,44f</SetVariable>
-            <SetVariable name="text">1/8</SetVariable>
-            <SetVariable name="key">[EffectRack1_EffectUnit1_Effect1],parameter3_beat_period</SetVariable>
-            <SetVariable name="value">0.125</SetVariable>
-          </Template>
-          <Template src="skin:t/pick.xml">
-            <SetVariable name="name">RxStripPick</SetVariable>
-            <SetVariable name="pos">75,0</SetVariable>
-            <SetVariable name="size">74f,44f</SetVariable>
-            <SetVariable name="text">1/4</SetVariable>
-            <SetVariable name="key">[EffectRack1_EffectUnit1_Effect1],parameter3_beat_period</SetVariable>
-            <SetVariable name="value">0.25</SetVariable>
-          </Template>
-          <Template src="skin:t/pick.xml">
-            <SetVariable name="name">RxStripPick</SetVariable>
-            <SetVariable name="pos">150,0</SetVariable>
-            <SetVariable name="size">74f,44f</SetVariable>
-            <SetVariable name="text">1/2</SetVariable>
-            <SetVariable name="key">[EffectRack1_EffectUnit1_Effect1],parameter3_beat_period</SetVariable>
-            <SetVariable name="value">0.5</SetVariable>
-          </Template>
-          <Template src="skin:t/pick.xml">
-            <SetVariable name="name">RxStripPick</SetVariable>
-            <SetVariable name="pos">225,0</SetVariable>
-            <SetVariable name="size">74f,44f</SetVariable>
-            <SetVariable name="text">1</SetVariable>
-            <SetVariable name="key">[EffectRack1_EffectUnit1_Effect1],parameter3_beat_period</SetVariable>
-            <SetVariable name="value">1</SetVariable>
-          </Template>
-          <Template src="skin:t/pick.xml">
-            <SetVariable name="name">RxStripPick</SetVariable>
-            <SetVariable name="pos">300,0</SetVariable>
-            <SetVariable name="size">74f,44f</SetVariable>
-            <SetVariable name="text">2</SetVariable>
-            <SetVariable name="key">[EffectRack1_EffectUnit1_Effect1],parameter3_beat_period</SetVariable>
-            <SetVariable name="value">2</SetVariable>
-          </Template>
-          <Template src="skin:t/pick.xml">
-            <SetVariable name="name">RxStripPick</SetVariable>
-            <SetVariable name="pos">375,0</SetVariable>
-            <SetVariable name="size">74f,44f</SetVariable>
-            <SetVariable name="text">4</SetVariable>
-            <SetVariable name="key">[EffectRack1_EffectUnit1_Effect1],parameter3_beat_period</SetVariable>
-            <SetVariable name="value">4</SetVariable>
-          </Template>
-        </Children>
-        <Connection>
-          <ConfigKey>[EffectRack1_EffectUnit1_Effect1],parameter3_units</ConfigKey>
-          <Transform><IsEqual>1</IsEqual></Transform>
+          <ConfigKey>[Skin],rx_fx_page</ConfigKey>
           <BindProperty>visible</BindProperty>
         </Connection>
       </WidgetGroup>

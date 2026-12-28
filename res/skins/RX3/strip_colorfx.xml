@@ -1,0 +1,99 @@
+<!-- Sound Color FX page of the FX strip, see strip_fx.xml -->
+<Template>
+  <WidgetGroup>
+    <Pos>0,0</Pos>
+    <Size>1024f,54f</Size>
+    <Children>
+      <Template src="skin:t/pick_off.xml">
+        <SetVariable name="name">RxFxPage</SetVariable>
+        <SetVariable name="pos">4,10</SetVariable>
+        <SetVariable name="size">82f,44f</SetVariable>
+        <SetVariable name="text">BEAT FX</SetVariable>
+        <SetVariable name="key">[Skin],rx_fx_page</SetVariable>
+      </Template>
+      <Template src="skin:t/label.xml">
+        <SetVariable name="name">RxStripHead</SetVariable>
+        <SetVariable name="pos">88,0</SetVariable>
+        <SetVariable name="size">724f,10f</SetVariable>
+        <SetVariable name="text">SOUND COLOR FX</SetVariable>
+        <SetVariable name="align">center</SetVariable>
+      </Template>
+      <Template src="skin:t/pick_off.xml">
+        <SetVariable name="name">RxStripPick</SetVariable>
+        <SetVariable name="pos">88,10</SetVariable>
+        <SetVariable name="size">103f,44f</SetVariable>
+        <SetVariable name="text">OFF</SetVariable>
+        <SetVariable name="key">[BiteDJ],color_fx</SetVariable>
+      </Template>
+      <Template src="skin:t/pick.xml">
+        <SetVariable name="name">RxStripPick</SetVariable>
+        <SetVariable name="pos">191,10</SetVariable>
+        <SetVariable name="size">103f,44f</SetVariable>
+        <SetVariable name="text">SPACE</SetVariable>
+        <SetVariable name="key">[BiteDJ],color_fx</SetVariable>
+        <SetVariable name="value">1</SetVariable>
+      </Template>
+      <Template src="skin:t/pick.xml">
+        <SetVariable name="name">RxStripPick</SetVariable>
+        <SetVariable name="pos">294,10</SetVariable>
+        <SetVariable name="size">103f,44f</SetVariable>
+        <SetVariable name="text">DUB ECHO</SetVariable>
+        <SetVariable name="key">[BiteDJ],color_fx</SetVariable>
+        <SetVariable name="value">2</SetVariable>
+      </Template>
+      <Template src="skin:t/pick.xml">
+        <SetVariable name="name">RxStripPick</SetVariable>
+        <SetVariable name="pos">397,10</SetVariable>
+        <SetVariable name="size">103f,44f</SetVariable>
+        <SetVariable name="text">SWEEP</SetVariable>
+        <SetVariable name="key">[BiteDJ],color_fx</SetVariable>
+        <SetVariable name="value">3</SetVariable>
+      </Template>
+      <Template src="skin:t/pick.xml">
+        <SetVariable name="name">RxStripPick</SetVariable>
+        <SetVariable name="pos">500,10</SetVariable>
+        <SetVariable name="size">103f,44f</SetVariable>
+        <SetVariable name="text">NOISE</SetVariable>
+        <SetVariable name="key">[BiteDJ],color_fx</SetVariable>
+        <SetVariable name="value">4</SetVariable>
+      </Template>
+      <Template src="skin:t/pick.xml">
+        <SetVariable name="name">RxStripPick</SetVariable>
+        <SetVariable name="pos">603,10</SetVariable>
+        <SetVariable name="size">103f,44f</SetVariable>
+        <SetVariable name="text">CRUSH</SetVariable>
+        <SetVariable name="key">[BiteDJ],color_fx</SetVariable>
+        <SetVariable name="value">5</SetVariable>
+      </Template>
+      <Template src="skin:t/pick.xml">
+        <SetVariable name="name">RxStripPick</SetVariable>
+        <SetVariable name="pos">706,10</SetVariable>
+        <SetVariable name="size">103f,44f</SetVariable>
+        <SetVariable name="text">FILTER</SetVariable>
+        <SetVariable name="key">[BiteDJ],color_fx</SetVariable>
+        <SetVariable name="value">6</SetVariable>
+      </Template>
+      <Template src="skin:t/label.xml">
+        <SetVariable name="name">RxStripHead</SetVariable>
+        <SetVariable name="pos">822,0</SetVariable>
+        <SetVariable name="size">196f,10f</SetVariable>
+        <SetVariable name="text">PARAMETER</SetVariable>
+        <SetVariable name="align">center</SetVariable>
+      </Template>
+      <Template src="skin:t/push.xml">
+        <SetVariable name="name">RxStripButton</SetVariable>
+        <SetVariable name="pos">822,10</SetVariable>
+        <SetVariable name="size">98f,44f</SetVariable>
+        <SetVariable name="text">&#8722;</SetVariable>
+        <SetVariable name="key">[BiteDJ],color_fx_parameter_down</SetVariable>
+      </Template>
+      <Template src="skin:t/push.xml">
+        <SetVariable name="name">RxStripButton</SetVariable>
+        <SetVariable name="pos">920,10</SetVariable>
+        <SetVariable name="size">98f,44f</SetVariable>
+        <SetVariable name="text">+</SetVariable>
+        <SetVariable name="key">[BiteDJ],color_fx_parameter_up</SetVariable>
+      </Template>
+    </Children>
+  </WidgetGroup>
+</Template>

@@ -242,6 +242,7 @@ PioneerDDJFLX4.init = function() {
     engine.softTakeover("[EffectRack1_EffectUnit1_Effect2]", "meta", true);
     engine.softTakeover("[EffectRack1_EffectUnit1_Effect3]", "meta", true);
     engine.softTakeover("[EffectRack1_EffectUnit1]", "mix", true);
+    engine.softTakeover("[BiteDJ]", "color_fx_parameter", true);
 
     const samplerCount = 16;
     if (engine.getValue("[App]", "num_samplers") < samplerCount) {
@@ -484,9 +485,10 @@ PioneerDDJFLX4.toggleFxLight = function(_value, _group, _control) {
 PioneerDDJFLX4.beatFxLevelDepthRotate = function(_channel, _control, value) {
     if (PioneerDDJFLX4.shiftButtonDown[0] || PioneerDDJFLX4.shiftButtonDown[1]) {
         engine.softTakeoverIgnoreNextValue("[EffectRack1_EffectUnit1]", "mix");
-        engine.setParameter(PioneerDDJFLX4.focusedFxGroup(), "meta", value / 0x7F);
+        // The PARAMETER knob of the Sound Color FX, which the FLX4 lacks
+        engine.setParameter("[BiteDJ]", "color_fx_parameter", value / 0x7F);
     } else {
-        engine.softTakeoverIgnoreNextValue(PioneerDDJFLX4.focusedFxGroup(), "meta");
+        engine.softTakeoverIgnoreNextValue("[BiteDJ]", "color_fx_parameter");
         engine.setParameter("[EffectRack1_EffectUnit1]", "mix", value / 0x7F);
     }
 };
@@ -503,55 +505,52 @@ PioneerDDJFLX4.beatFxSelectShiftPressed = function(_channel, _control, value) {
     engine.setValue(PioneerDDJFLX4.focusedFxGroup(), "prev_effect", value);
 };
 
-// Bite DJ skin only renders one effect slot (Effect1), so the BEAT
-// LEFT/RIGHT buttons step through the on-screen bucket grid of the
-// loaded Beats-typed parameter instead of switching focused slot.
-// Order matches the row template's reading order
-// (⅛ → ¼ → ½ → 1 → 2 → 4), values are periods in beats. parameterN_beat_period
-// converts them to each effect's native encoding (e.g. Tremolo's rate is in
-// cycles per beat) and reports the value the effect actually clamped to.
-PioneerDDJFLX4.beatFxBuckets = [0.125, 0.25, 0.5, 1, 2, 4];
+// The skins only show one effect slot (Effect1), so the BEAT LEFT/RIGHT
+// buttons step through the values of the loaded effect that are on the screen
+// (strip_beatfx.xml of the RX3 skin) instead of switching the focused slot.
+// Values are periods in beats up to the longest that the effect has, or
+// percentages for REVERB and PITCH.
+PioneerDDJFLX4.beatFxBuckets = [0.0625, 0.125, 0.25, 0.5, 0.75, 1, 2, 4, 8, 16, 32, 64];
+PioneerDDJFLX4.reverbBuckets = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+PioneerDDJFLX4.pitchBuckets = [-50, -33, -25, 25, 33, 50, 100];
 
-PioneerDDJFLX4.findBeatsParameter = function(group) {
-    for (let i = 1; i <= 16; i++) {
-        if (engine.getValue(group, "parameter" + i + "_loaded") !== 1) {
-            continue;
-        }
-        if (engine.getValue(group, "parameter" + i + "_units") === 1) {
-            return i;
-        }
+PioneerDDJFLX4.beatFxSteps = function(group) {
+    if (engine.getValue(group, "parameter1_loaded") !== 1) { return null; }
+
+    if (engine.getValue(group, "parameter1_units") === 1) {
+        const longest = engine.getValue(group, "parameter1_beat_period_max");
+        return {
+            key: "parameter1_beat_period",
+            values: PioneerDDJFLX4.beatFxBuckets.filter(value => value <= longest),
+        };
     }
-    return -1;
+    switch (engine.getValue(group, "parameter1_min")) {
+    case 1:
+        return {key: "parameter1_value", values: PioneerDDJFLX4.reverbBuckets};
+    case -50:
+        return {key: "parameter1_value", values: PioneerDDJFLX4.pitchBuckets};
+    }
+    return null;
 };
 
 PioneerDDJFLX4.stepBeatFxBucket = function(direction) {
     const group = "[EffectRack1_EffectUnit1_Effect1]";
-    const paramIndex = PioneerDDJFLX4.findBeatsParameter(group);
-    if (paramIndex === -1) { return; }
+    const steps = PioneerDDJFLX4.beatFxSteps(group);
+    if (steps === null) { return; }
 
-    const buckets = PioneerDDJFLX4.beatFxBuckets;
-    const valueKey = "parameter" + paramIndex + "_beat_period";
-    const current = engine.getValue(group, valueKey);
-
-    // Snap to nearest bucket, then step. Off-bucket values (rare —
-    // bucket presses are the only writes — but possible via a MIDI
-    // mapping that pokes a raw value) round to the closest match.
+    // Start from the nearest one, in case something else set the value.
+    const current = engine.getValue(group, steps.key);
     let closest = 0;
-    let bestDist = Math.abs(buckets[0] - current);
-    for (let i = 1; i < buckets.length; i++) {
-        const dist = Math.abs(buckets[i] - current);
-        if (dist < bestDist) {
-            bestDist = dist;
+    steps.values.forEach((value, i) => {
+        if (Math.abs(value - current) < Math.abs(steps.values[closest] - current)) {
             closest = i;
         }
-    }
+    });
 
-    let next = closest + direction;
-    if (next < 0) { next = 0; }
-    if (next >= buckets.length) { next = buckets.length - 1; }
-    if (next === closest) { return; }
+    const next = closest + direction;
+    if (next < 0 || next >= steps.values.length) { return; }
 
-    engine.setValue(group, valueKey, buckets[next]);
+    engine.setValue(group, steps.key, steps.values[next]);
 };
 
 PioneerDDJFLX4.beatFxLeftPressed = function(_channel, _control, value) {

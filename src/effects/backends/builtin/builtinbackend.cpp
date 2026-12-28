@@ -28,6 +28,7 @@
 #ifdef __RUBBERBAND__
 #include "effects/backends/builtin/pitchshifteffect.h"
 #endif
+#include "effects/backends/builtin/rx3fx.h"
 #include "effects/backends/builtin/tremoloeffect.h"
 #include "effects/backends/builtin/whitenoiseeffect.h"
 
@@ -66,6 +67,26 @@ BuiltInBackend::BuiltInBackend() {
     registerEffect<DistortionEffect>();
     registerEffect<GlitchEffect>();
     registerEffect<CompressorEffect>();
+    // Beat FX and Sound Color FX of the RX3 skin
+    registerEffect<Rx3FxEffect<Rx3Fx::Delay>>();
+    registerEffect<Rx3FxEffect<Rx3Fx::Echo>>();
+    registerEffect<Rx3FxEffect<Rx3Fx::PingPong>>();
+    registerEffect<Rx3FxEffect<Rx3Fx::Spiral>>();
+    registerEffect<Rx3FxEffect<Rx3Fx::Reverb>>();
+    registerEffect<Rx3FxEffect<Rx3Fx::Trans>>();
+    registerEffect<Rx3FxEffect<Rx3Fx::Filter>>();
+    registerEffect<Rx3FxEffect<Rx3Fx::Flanger>>();
+    registerEffect<Rx3FxEffect<Rx3Fx::Phaser>>();
+    registerEffect<Rx3FxEffect<Rx3Fx::Pitch>>();
+    registerEffect<Rx3FxEffect<Rx3Fx::SlipRoll>>();
+    registerEffect<Rx3FxEffect<Rx3Fx::Roll>>();
+    registerEffect<Rx3FxEffect<Rx3Fx::VinylBrake>>();
+    registerEffect<Rx3FxEffect<Rx3Fx::Helix>>();
+    registerEffect<Rx3FxEffect<Rx3Fx::ColorSpace>>();
+    registerEffect<Rx3FxEffect<Rx3Fx::ColorDubEcho>>();
+    registerEffect<Rx3FxEffect<Rx3Fx::ColorSweep>>();
+    registerEffect<Rx3FxEffect<Rx3Fx::ColorNoise>>();
+    registerEffect<Rx3FxEffect<Rx3Fx::ColorCrush>>();
 }
 
 std::unique_ptr<EffectProcessor> BuiltInBackend::createProcessor(

@@ -232,6 +232,9 @@ bool EngineEffectChain::process(const ChannelHandle& inputHandle,
         CSAMPLE* pIntermediateOutput;
         SINT effectChainGroupDelayFrames = 0;
         bool firstAddDryToWetEffectProcessed = false;
+        bool levelHandled = false;
+        GroupFeatureState features = groupFeatures;
+        features.level = currentMixKnob;
 
         for (EngineEffect* pEffect : std::as_const(m_effects)) {
             if (pEffect != nullptr) {
@@ -249,7 +252,8 @@ bool EngineEffectChain::process(const ChannelHandle& inputHandle,
                             numSamples,
                             sampleRate,
                             effectiveChainEnableState,
-                            groupFeatures)) {
+                            features)) {
+                    levelHandled |= pEffect->getManifest()->handlesLevel();
                     if (pEffect->getManifest()->addDryToWet()) {
                         // Skip adding the dry signal to the effect's wet output
                         // when it is the first addDryToWet type effect in
@@ -288,7 +292,9 @@ bool EngineEffectChain::process(const ChannelHandle& inputHandle,
         if (processingOccured) {
             // pIntermediateInput is the output of the last processed effect. It would be the
             // intermediate input of the next effect if there was one.
-            if (m_mixMode == EffectChainMixMode::DrySlashWet) {
+            if (levelHandled) {
+                SampleUtil::copy(pOut, pIntermediateInput, numSamples);
+            } else if (m_mixMode == EffectChainMixMode::DrySlashWet) {
                 // Dry/Wet mode: output = (input * (1-mix knob)) + (wet * mix knob)
                 SampleUtil::copy2WithRampingGain(
                         pOut,

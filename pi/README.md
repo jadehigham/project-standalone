@@ -55,6 +55,20 @@ They come from what rekordbox exported to the USB. Change or hide them in **MENU
 
 **MENU > GENERAL > PLAYHEAD** puts it on the left, in the middle or on the right of both waveforms. Left shows the most of what comes next.
 
+## Effects
+
+Tap **FX** next to the waveforms. **COLOR FX** and **BEAT FX** on the left switch between the two pages.
+
+**Beat FX**, in the order of the XDJ-RX3: DELAY, ECHO, PING PONG, SPIRAL, REVERB, TRANS, FILTER, FLANGER, PHASER, PITCH, SLIP ROLL, ROLL, VINYL BRAKE, HELIX.
+
+- The length goes from 1/16 to 16 beats, or to 64 for FILTER, FLANGER and PHASER. REVERB and PITCH have percentages instead.
+- When a length is longer than the effect can hold at this tempo (4 seconds for the echoes and rolls), it uses half of it.
+- On the FLX4: FX SELECT, the BEAT buttons, LEVEL/DEPTH and ON/OFF.
+
+**Sound Color FX**: SPACE, DUB ECHO, SWEEP, NOISE, CRUSH, FILTER. One at a time for both decks, on the FLX4's CFX knobs. PARAMETER is on the screen, and on LEVEL/DEPTH while SHIFT is held.
+
+The names, order and ranges are those of the XDJ-RX3. The sound is made here, so it is close but not the same.
+
 ## Keys
 
 | Key | What it does |

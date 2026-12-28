@@ -23,6 +23,7 @@
       <attribute config_key="[Skin],show_info">0</attribute>
       <attribute config_key="[Skin],info_deck">0</attribute>
       <attribute persist="true" config_key="[Skin],rx_strip">0</attribute>
+      <attribute persist="true" config_key="[Skin],rx_fx_page">0</attribute>
     </attributes>
   </manifest>
 
@@ -88,7 +89,7 @@
         <!-- Page order matters: ControllerSettings opens settings as page 4
              and the FLX4 mapping treats 0 as the play page, 1 as browse. -->
         <WidgetStack currentpage="[Tab],current"
-            pagestate="[Sidebar],sidebar_visible [Skin],show_keyboard [Skin],show_info [Skin],rx_strip">
+            pagestate="[Sidebar],sidebar_visible [Skin],show_keyboard [Skin],show_info [Skin],rx_strip [Skin],rx_fx_page">
           <ObjectName>TabStack</ObjectName>
           <Children>
             <WidgetGroup trigger="[Tab],overview">

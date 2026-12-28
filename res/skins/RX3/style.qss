@@ -1093,14 +1093,15 @@ WBeatSpinBox::up-button {
 #RxSideFx { background-color: #1f1f1f; }
 #RxSideHead { background-color: #333333; color: #d0d0d0; font-size: 13px; }
 #RxSideSmall { color: #a6a6a6; font-size: 13px; }
-#RxFxName { background-color: #000000; color: #ffffff; font-size: 19px; }
+#RxFxName { background-color: #000000; color: #ffffff; font-size: 17px; }
 #RxFxFrame { background: transparent; border: 1px solid #000000; }
 #RxFxFrame[displayValue="1"] { border: 3px solid #2b73d5; }
 #RxFxCh { background-color: #000000; border: none; color: #a6a6a6; font-size: 18px; }
 #RxFxCh[displayValue="1"] { background-color: #7d827a; color: #000000; }
 #RxSideBpm { background-color: #000000; }
 #RxFxBpm { color: #ffffff; font-size: 23px; }
-#RxFxBeat { font-size: 16px; }
+#RxFxBeat, #RxFxPercent { font-size: 16px; }
+#RxFxPercent { color: #f2f2f2; }
 #RxZoom { margin: 2px; background-color: #000000; border: 1px solid #2f78d8; color: #58a0ff; font-size: 13px; font-weight: 500; }
 #RxStripTab { background-color: #161616; border: 1px solid #8b8f88; color: #b4b4b4; font-size: 14px; }
 #RxStripTab[displayValue="1"] { background-color: #8b8f88; color: #000000; }
@@ -1112,6 +1113,7 @@ WBeatSpinBox::up-button {
 #RxPad[light="true"] { color: #000000; }
 #RxPad[dark="true"] { color: #ffffff; }
 #RxStripButton, #RxStripPick, #RxFxOn { margin: 1px; background-color: #1c1c1c; border: 1px solid #555555; color: #e0e0e0; font-size: 15px; }
+#RxFxPage { margin: 1px; background-color: #000000; border: 1px solid #2f78d8; color: #58a0ff; font-size: 13px; font-weight: 500; }
 #RxStripPick[displayValue="1"] { background-color: #8b8f88; color: #000000; }
 #RxFxOn[displayValue="1"] { background-color: #2b73d5; color: #ffffff; }
 #RxLoopSize { background-color: #000000; border: 1px solid #555555; }

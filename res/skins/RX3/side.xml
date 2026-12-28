@@ -126,22 +126,25 @@
                 <Pos>4,24</Pos>
                 <Size>125f,22f</Size>
                 <Children>
-                  <BeatSpinBox>
-                    <ObjectName>RxFxBeat</ObjectName>
+                  <Number>
+                    <ObjectName>RxFxPercent</ObjectName>
                     <Pos>25,0</Pos>
                     <Size>60f,22f</Size>
-                    <Value>[EffectRack1_EffectUnit1_Effect1],parameter2_beat_period</Value>
-                    <ReadOnly>true</ReadOnly>
-                  </BeatSpinBox>
+                    <NumberOfDigits>0</NumberOfDigits>
+                    <Alignment>right</Alignment>
+                    <Connection>
+                      <ConfigKey>[EffectRack1_EffectUnit1_Effect1],parameter1_value</ConfigKey>
+                    </Connection>
+                  </Number>
                   <Label>
                     <ObjectName>RxSideSmall</ObjectName>
                     <Pos>89,0</Pos>
                     <Size>36f,22f</Size>
-                    <Text>BEAT</Text>
+                    <Text>%</Text>
                   </Label>
                 </Children>
                 <Connection>
-                  <ConfigKey>[EffectRack1_EffectUnit1_Effect1],parameter2_units</ConfigKey>
+                  <ConfigKey>[EffectRack1_EffectUnit1_Effect1],parameter1_min</ConfigKey>
                   <Transform><IsEqual>1</IsEqual></Transform>
                   <BindProperty>visible</BindProperty>
                 </Connection>
@@ -150,23 +153,26 @@
                 <Pos>4,24</Pos>
                 <Size>125f,22f</Size>
                 <Children>
-                  <BeatSpinBox>
-                    <ObjectName>RxFxBeat</ObjectName>
+                  <Number>
+                    <ObjectName>RxFxPercent</ObjectName>
                     <Pos>25,0</Pos>
                     <Size>60f,22f</Size>
-                    <Value>[EffectRack1_EffectUnit1_Effect1],parameter3_beat_period</Value>
-                    <ReadOnly>true</ReadOnly>
-                  </BeatSpinBox>
+                    <NumberOfDigits>0</NumberOfDigits>
+                    <Alignment>right</Alignment>
+                    <Connection>
+                      <ConfigKey>[EffectRack1_EffectUnit1_Effect1],parameter1_value</ConfigKey>
+                    </Connection>
+                  </Number>
                   <Label>
                     <ObjectName>RxSideSmall</ObjectName>
                     <Pos>89,0</Pos>
                     <Size>36f,22f</Size>
-                    <Text>BEAT</Text>
+                    <Text>%</Text>
                   </Label>
                 </Children>
                 <Connection>
-                  <ConfigKey>[EffectRack1_EffectUnit1_Effect1],parameter3_units</ConfigKey>
-                  <Transform><IsEqual>1</IsEqual></Transform>
+                  <ConfigKey>[EffectRack1_EffectUnit1_Effect1],parameter1_min</ConfigKey>
+                  <Transform><IsEqual>-50</IsEqual></Transform>
                   <BindProperty>visible</BindProperty>
                 </Connection>
               </WidgetGroup>
