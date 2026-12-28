@@ -78,4 +78,47 @@ TEST(EndOfTrackIntensityTest, IsFullAfterFifteenPercentOfTheTime) {
     }
 }
 
+class EndOfTrackBeatFlashTest : public testing::Test {
+  protected:
+    static constexpr double kFirstBeat = 1000.0;
+
+    // Brightness this many beats after the first beat.
+    static std::optional<double> flash(double bpm, double beats, double rateRatio = 1.0) {
+        const auto sampleRate = mixxx::audio::SampleRate(44100);
+        const auto pBeats = mixxx::Beats::fromConstTempo(sampleRate,
+                mixxx::audio::FramePos(kFirstBeat),
+                mixxx::Bpm(bpm));
+        return endOfTrackBeatFlash(pBeats,
+                mixxx::audio::FramePos(kFirstBeat + beats * 44100.0 * 60.0 / bpm),
+                sampleRate,
+                rateRatio);
+    }
+};
+
+TEST_F(EndOfTrackBeatFlashTest, LightsUpOnEveryBeatAndFadesUntilTheNext) {
+    for (const double bpm : {80.0, 128.0, 174.0, 180.0}) {
+        for (const int beat : {0, 1, 2, 3, 200}) {
+            EXPECT_NEAR(1.0, flash(bpm, beat + 0.001).value(), 0.01) << bpm;
+            EXPECT_NEAR(0.5, flash(bpm, beat + 0.5).value(), 0.01) << bpm;
+            EXPECT_NEAR(0.0, flash(bpm, beat + 0.999).value(), 0.01) << bpm;
+        }
+    }
+}
+
+TEST_F(EndOfTrackBeatFlashTest, LightsUpOnEveryOtherBeatWhenFast) {
+    EXPECT_NEAR(1.0, flash(200.0, 4.001).value(), 0.01);
+    EXPECT_NEAR(0.5, flash(200.0, 5.001).value(), 0.01);
+    EXPECT_NEAR(1.0, flash(200.0, 6.001).value(), 0.01);
+    // The tempo that is heard counts, not the one of the file.
+    EXPECT_NEAR(0.5, flash(174.0, 5.001, 1.1).value(), 0.01);
+    EXPECT_NEAR(1.0, flash(200.0, 5.001, 0.8).value(), 0.01);
+}
+
+TEST_F(EndOfTrackBeatFlashTest, HasNothingToFollowWithoutBeats) {
+    EXPECT_FALSE(endOfTrackBeatFlash(nullptr,
+            mixxx::audio::FramePos(1000.0),
+            mixxx::audio::SampleRate(44100),
+            1.0));
+}
+
 } // namespace

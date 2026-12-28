@@ -4,6 +4,7 @@
 #include <memory>
 
 #include "control/controlproxy.h"
+#include "track/track.h"
 #include "waveform/renderers/endoftrackintensity.h"
 #include "waveform/renderers/waveformwidgetrenderer.h"
 #include "waveform/waveformwidgetfactory.h"
@@ -24,7 +25,8 @@ WaveformRendererEndOfTrack::WaveformRendererEndOfTrack(
         WaveformWidgetRenderer* waveformWidget)
         : WaveformRenderer(waveformWidget),
           m_pEndOfTrackControl(nullptr),
-          m_pTimeRemainingControl(nullptr) {
+          m_pTimeRemainingControl(nullptr),
+          m_pRateRatioControl(nullptr) {
 }
 
 bool WaveformRendererEndOfTrack::init() {
@@ -34,6 +36,8 @@ bool WaveformRendererEndOfTrack::init() {
             m_waveformRenderer->getGroup(), "end_of_track"));
     m_pTimeRemainingControl.reset(new ControlProxy(
             m_waveformRenderer->getGroup(), "time_remaining"));
+    m_pRateRatioControl.reset(new ControlProxy(
+            m_waveformRenderer->getGroup(), "rate_ratio"));
 
     return true;
 }
@@ -84,10 +88,20 @@ void WaveformRendererEndOfTrack::paintGL() {
         return;
     }
 
+    // On the beat if the track has a beat grid, else once per second.
+    const TrackPointer pTrack = m_waveformRenderer->getTrackInfo();
+    std::optional<double> beatFlash;
+    if (pTrack) {
+        beatFlash = endOfTrackBeatFlash(pTrack->getBeats(),
+                mixxx::audio::FramePos::fromEngineSamplePos(
+                        m_waveformRenderer->getTruePosSample()),
+                pTrack->getSampleRate(),
+                m_pRateRatioControl->get());
+    }
     const int elapsed = m_timer.elapsed().toIntegerMillis() % kBlinkingPeriodMillis;
-
-    const double blinkIntensity = (double)(2 * abs(elapsed - kBlinkingPeriodMillis / 2)) /
-            kBlinkingPeriodMillis;
+    const double blinkIntensity = beatFlash.value_or(
+            (double)(2 * abs(elapsed - kBlinkingPeriodMillis / 2)) /
+            kBlinkingPeriodMillis);
 
     const double remainingTime = m_pTimeRemainingControl->get();
     const double remainingTimeTriggerSeconds =

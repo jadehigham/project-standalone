@@ -3,6 +3,7 @@
 #include <QPainter>
 
 #include "control/controlproxy.h"
+#include "track/track.h"
 #include "util/painterscope.h"
 #include "waveform/renderers/endoftrackintensity.h"
 #include "waveform/waveformwidgetfactory.h"
@@ -19,12 +20,14 @@ WaveformRendererEndOfTrack::WaveformRendererEndOfTrack(
         WaveformWidgetRenderer* waveformWidgetRenderer)
     : WaveformRendererAbstract(waveformWidgetRenderer),
       m_pEndOfTrackControl(nullptr),
-      m_pTimeRemainingControl(nullptr) {
+      m_pTimeRemainingControl(nullptr),
+      m_pRateRatioControl(nullptr) {
 }
 
 WaveformRendererEndOfTrack::~WaveformRendererEndOfTrack() {
     delete m_pEndOfTrackControl;
     delete m_pTimeRemainingControl;
+    delete m_pRateRatioControl;
 }
 
 bool WaveformRendererEndOfTrack::init() {
@@ -34,6 +37,8 @@ bool WaveformRendererEndOfTrack::init() {
             m_waveformRenderer->getGroup(), "end_of_track");
     m_pTimeRemainingControl = new ControlProxy(
             m_waveformRenderer->getGroup(), "time_remaining");
+    m_pRateRatioControl = new ControlProxy(
+            m_waveformRenderer->getGroup(), "rate_ratio");
     return true;
 }
 
@@ -60,10 +65,20 @@ void WaveformRendererEndOfTrack::draw(QPainter* painter,
 
     // ScopedTimer t(u"WaveformRendererEndOfTrack::draw");
 
+    // On the beat if the track has a beat grid, else once per second.
+    const TrackPointer pTrack = m_waveformRenderer->getTrackInfo();
+    std::optional<double> beatFlash;
+    if (pTrack) {
+        beatFlash = endOfTrackBeatFlash(pTrack->getBeats(),
+                mixxx::audio::FramePos::fromEngineSamplePos(
+                        m_waveformRenderer->getTruePosSample()),
+                pTrack->getSampleRate(),
+                m_pRateRatioControl->get());
+    }
     const int elapsed = m_timer.elapsed().toIntegerMillis() % kBlinkingPeriodMillis;
-
-    const double blinkIntensity = (double)(2 * abs(elapsed - kBlinkingPeriodMillis / 2)) /
-            kBlinkingPeriodMillis;
+    const double blinkIntensity = beatFlash.value_or(
+            (double)(2 * abs(elapsed - kBlinkingPeriodMillis / 2)) /
+            kBlinkingPeriodMillis);
 
     const double remainingTime = m_pTimeRemainingControl->get();
     const double remainingTimeTriggerSeconds = WaveformWidgetFactory::instance()->getEndOfTrackWarningTime();
