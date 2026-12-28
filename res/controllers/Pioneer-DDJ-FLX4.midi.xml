@@ -1075,8 +1075,8 @@
             </control>
 
             <control>
-                <description>BEAT FX LEVEL/DEPTH - rotate (MSB) - Adjust FX Level (mix) and BEAT FX Depth (meta) in the
-                    selected slot
+                <description>BEAT FX LEVEL/DEPTH - rotate (MSB) - Adjust FX Level (mix), with SHIFT the
+                    PARAMETER of the Sound Color FX
                 </description>
                 <group>[EffectRack1_EffectUnit1]</group>
                 <key>PioneerDDJFLX4.beatFxLevelDepthRotate</key>

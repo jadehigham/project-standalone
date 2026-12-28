@@ -22,4 +22,8 @@ struct GroupFeatureState {
     std::optional<double> beat_fraction_buffer_end;
 
     std::optional<double> gain;
+
+    // Mix knob of the effect unit, for effects that handle it themselves
+    // (EffectManifest::handlesLevel). Set by EngineEffectChain.
+    double level = 1.0;
 };

@@ -8,6 +8,7 @@
 #include <unistd.h>
 
 #include "effects/backends/builtin/graphiceqeffect.h"
+#include "effects/backends/builtin/rx3fx.h"
 #include "effects/chains/equalizereffectchain.h"
 #include "effects/chains/outputeffectchain.h"
 #include "effects/chains/quickeffectchain.h"
@@ -18,6 +19,7 @@
 #include "effects/presets/effectchainpreset.h"
 #include "effects/presets/effectpresetmanager.h"
 #include "effects/presets/effectxmlelements.h"
+#include "effects/soundcolorfx.h"
 #include "effects/visibleeffectslist.h"
 #include "engine/effects/engineeffectsmanager.h"
 #include "util/assert.h"
@@ -82,6 +84,8 @@ EffectsManager::EffectsManager(
             [this, eqModeKey](double value) {
                 m_pConfig->setValue(eqModeKey, value != 0.0 ? 1 : 0);
             });
+
+    m_pSoundColorFx = std::make_unique<SoundColorFx>(this, m_pConfig);
 }
 
 EffectsManager::~EffectsManager() {
@@ -89,6 +93,7 @@ EffectsManager::~EffectsManager() {
 
     m_effectsXmlAutoSaveTimer.stop();
     saveEffectsXml();
+    m_pSoundColorFx.reset();
 
     // The EffectChains must be deleted before the EffectsBackends in case
     // there is an LV2 effect currently loaded.
@@ -336,10 +341,23 @@ void EffectsManager::readEffectsXml() {
         auto pChainSlot = m_quickEffectChains.value(qeDataIt.key());
         if (pChainSlot) {
             pChainSlot->loadChainPreset(qeDataIt.value());
+            m_pSoundColorFx->restore(pChainSlot);
         }
     }
 
-    m_pVisibleEffectsList->readEffectsXml(doc, m_pBackendManager);
+    m_pVisibleEffectsList->load(m_pBackendManager);
+    replaceUnlistedBeatFx();
+}
+
+void EffectsManager::replaceUnlistedBeatFx() {
+    // Before 0.12.2 the player started with the ECHO of Mixxx.
+    const auto pSlot = m_standardEffectChains.first()->getEffectSlot(0);
+    if (!pSlot || !pSlot->isLoaded() ||
+            m_pVisibleEffectsList->indexOf(pSlot->getManifest()) >= 0) {
+        return;
+    }
+    pSlot->switchEffectRemembering(m_pBackendManager->getManifest(
+            rx3fx::id(Rx3Fx::Echo), EffectBackendType::BuiltIn));
 }
 
 void EffectsManager::readEffectsXmlSingleDeck(const QString& deckGroup) {
@@ -369,6 +387,7 @@ void EffectsManager::readEffectsXmlSingleDeck(const QString& deckGroup) {
     auto pQuickEffectChainSlot = m_quickEffectChains.value(deckGroup);
     if (pQuickEffectChainSlot) {
         pQuickEffectChainSlot->loadChainPreset(data.quickEffectChainPreset);
+        m_pSoundColorFx->restore(pQuickEffectChainSlot);
     }
 }
 
@@ -457,7 +476,7 @@ QByteArray EffectsManager::effectsXml() {
                     standardEffectChainPresets,
                     outputChainPreset});
 
-    m_pVisibleEffectsList->saveEffectsXml(&doc, m_pBackendManager);
+    m_pVisibleEffectsList->saveEffectsXml(&doc);
 
     return doc.toString().toUtf8();
 }

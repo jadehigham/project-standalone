@@ -2,6 +2,7 @@
 
 #include <QDomDocument>
 
+#include "effects/backends/builtin/rx3fx.h"
 #include "effects/backends/effectmanifest.h"
 #include "effects/backends/effectsbackend.h"
 #include "effects/backends/effectsbackendmanager.h"
@@ -47,65 +48,27 @@ const EffectManifestPointer VisibleEffectsList::previous(
     return m_list.at(index);
 }
 
-void VisibleEffectsList::readEffectsXml(
-        const QDomDocument& doc,
+void VisibleEffectsList::load(
         EffectsBackendManagerPointer pBackendManager) {
-    QList<EffectManifestPointer> visibleEffects = readEffectsList(
-            doc,
-            pBackendManager,
-            EffectXml::kVisibleEffects);
-    const QList<EffectManifestPointer> hiddenEffects = readEffectsList(
-            doc,
-            pBackendManager,
-            EffectXml::kHiddenEffects);
-
-    // New effects will remain hidden since they are neither in the VisibleEffects
-    // nor in the newly introduced HiddenEffects list.
-    // Unhide all effects that are not in either list.
-    const auto manifests = pBackendManager->getManifestsForBackend(EffectBackendType::BuiltIn);
-    for (const EffectManifestPointer& pManifest : std::as_const(manifests)) {
-        if (!visibleEffects.contains(pManifest) &&
-                !hiddenEffects.contains(pManifest)) {
-            // prepend so un-hidden effects are discoverable
-            visibleEffects.prepend(pManifest);
+    // The Beat FX of the RX3 skin, in the order of its selector. There is no
+    // screen to change the list, so the file has no say in it.
+    QList<EffectManifestPointer> visibleEffects;
+    const auto ids = rx3fx::beatFxIds();
+    for (const auto& id : ids) {
+        const auto pManifest = pBackendManager->getManifest(id, EffectBackendType::BuiltIn);
+        if (pManifest) {
+            visibleEffects.append(pManifest);
         }
     }
     setList(visibleEffects);
 }
 
-QList<EffectManifestPointer> VisibleEffectsList::readEffectsList(
-        const QDomDocument& doc,
-        EffectsBackendManagerPointer pBackendManager,
-        const QString& xmlElementName) {
-    QDomElement root = doc.documentElement();
-    QDomElement visibleEffectsElement = XmlParse::selectElement(root, xmlElementName);
-    QDomNodeList effectsElementsList = visibleEffectsElement.elementsByTagName(EffectXml::kEffect);
-    QList<EffectManifestPointer> list;
-
-    for (int i = 0; i < effectsElementsList.count(); ++i) {
-        QDomNode effectNode = effectsElementsList.at(i);
-        if (effectNode.isElement()) {
-            QString id = XmlParse::selectNodeQString(effectNode, EffectXml::kEffectId);
-            QString backendString = XmlParse::selectNodeQString(
-                    effectNode, EffectXml::kEffectBackendType);
-            EffectBackendType backendType = EffectsBackend::backendTypeFromString(backendString);
-            EffectManifestPointer pManifest = pBackendManager->getManifest(id, backendType);
-            if (pManifest) {
-                list.append(pManifest);
-            }
-        }
-    }
-    return list;
-}
-
-void VisibleEffectsList::saveEffectsXml(QDomDocument* pDoc,
-        EffectsBackendManagerPointer pBackendManager) {
+void VisibleEffectsList::saveEffectsXml(QDomDocument* pDoc) {
     saveEffectsListXml(pDoc, m_list, EffectXml::kVisibleEffects);
-    auto hiddenEffects = pBackendManager->getManifests();
-    for (const auto& pManifest : std::as_const(m_list)) {
-        hiddenEffects.removeAll(pManifest);
-    }
-    saveEffectsListXml(pDoc, hiddenEffects, EffectXml::kHiddenEffects);
+    // Going back to a version before 0.12.2: it does not know the effects in
+    // our list, and shows those that the file does not call hidden. With all of
+    // the others in the list of hidden ones it would have none, and crash.
+    saveEffectsListXml(pDoc, {}, EffectXml::kHiddenEffects);
 }
 
 void VisibleEffectsList::saveEffectsListXml(QDomDocument* pDoc,

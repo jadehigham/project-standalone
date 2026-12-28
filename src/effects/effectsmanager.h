@@ -17,6 +17,7 @@
 #include "util/class.h"
 
 class EngineEffectsManager;
+class SoundColorFx;
 
 /// EffectsManager initializes and shuts down the effects system. It creates and
 /// destroys a fixed set of StandardEffectChains on Mixxx startup/shutdown
@@ -43,6 +44,9 @@ class EffectsManager {
     QuickEffectChainPointer getQuickEffectChain(
             const QString& deckGroupName) const {
         return m_quickEffectChains.value(deckGroupName);
+    }
+    QList<QuickEffectChainPointer> quickEffectChains() const {
+        return m_quickEffectChains.values();
     }
     EffectChainPointer getStandardEffectChain(int unitNumber) const;
     EffectChainPointer getOutputEffectChain() const;
@@ -92,6 +96,8 @@ class EffectsManager {
     void addQuickEffectChain(const ChannelHandleAndGroup& deckHandleGroup);
 
     void readEffectsXml();
+    // An effect that is no longer in the list makes place for the first ones.
+    void replaceUnlistedBeatFx();
     void readEffectsXmlSingleDeck(const QString& deckGroup);
     void saveEffectsXml();
     // Bite DJ: saveEffectsXml() writes only when the state differs from the
@@ -130,6 +136,9 @@ class EffectsManager {
     // are instantiated during setup(), well before SystemSettings comes up;
     // creating it any later would leave those proxies pointing at nothing.
     std::unique_ptr<ControlPushButton> m_pEqMode;
+
+    // Sound Color FX buttons of the RX3 skin
+    std::unique_ptr<SoundColorFx> m_pSoundColorFx;
 
     // The master Graphic EQ's band gains, mirrored into mixxx.cfg as they
     // change so they survive a power-off (see setup()).

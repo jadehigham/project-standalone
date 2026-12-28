@@ -29,6 +29,7 @@ class EffectManifest {
               m_isMainEQ(false),
               m_effectRampsFromDry(false),
               m_bAddDryToWet(false),
+              m_handlesLevel(false),
               m_metaknobDefault(0.0) {
     }
 
@@ -147,6 +148,15 @@ class EffectManifest {
         m_bAddDryToWet = addDryToWet;
     }
 
+    /// The effect reads the mix knob of its unit (GroupFeatureState::level) and
+    /// gives the finished signal, so the unit does not mix the dry signal in.
+    bool handlesLevel() const {
+        return m_handlesLevel;
+    }
+    void setHandlesLevel(bool handlesLevel) {
+        m_handlesLevel = handlesLevel;
+    }
+
     double metaknobDefault() const {
         return m_metaknobDefault;
     }
@@ -186,5 +196,6 @@ class EffectManifest {
     QList<EffectManifestParameterPointer> m_parameters;
     bool m_effectRampsFromDry;
     bool m_bAddDryToWet;
+    bool m_handlesLevel;
     double m_metaknobDefault;
 };
