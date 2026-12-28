@@ -413,10 +413,7 @@ bool initDatabase(const QSqlDatabase& database, mixxx::StringCollator* pCollator
         return false; // abort
     }
 
-    if (isMemDb(database)) {
-        // Replaces the busy timeout Qt's driver installed on open.
-        sqlite3_busy_handler(handle, memDbBusyHandler, nullptr);
-    }
+    DbConnection::installBusyHandler(database);
 
     int result = sqlite3_create_collation(
                     handle,
@@ -515,6 +512,25 @@ DbConnection::DbConnection(
 DbConnection::~DbConnection() {
     close();
     removeDatabase(&m_sqlDatabase);
+}
+
+// static
+void DbConnection::installBusyHandler(const QSqlDatabase& database) {
+#ifdef __SQLITE3__
+    if (!isMemDb(database)) {
+        return;
+    }
+    const QVariant v = database.driver()->handle();
+    if (!v.isValid() || strcmp(v.typeName(), "sqlite3*") != 0) {
+        return;
+    }
+    // Replaces the busy timeout Qt's driver installed on open.
+    if (sqlite3* handle = *static_cast<sqlite3* const*>(v.constData())) {
+        sqlite3_busy_handler(handle, memDbBusyHandler, nullptr);
+    }
+#else
+    Q_UNUSED(database);
+#endif // __SQLITE3__
 }
 
 bool DbConnection::open() {

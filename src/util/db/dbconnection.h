@@ -22,6 +22,13 @@ class DbConnection final {
 
     static void makeStringLatinLow(QString* string);
 
+    /// Bite DJ: makes an open connection to the in-memory library database wait
+    /// for a lock in a way that gets in between the batches of a drive import.
+    /// For connections that are not made by DbConnectionPool: QSqlDatabase's
+    /// clones have only the slow busy timeout of Qt's driver. Does nothing for
+    /// other databases.
+    static void installBusyHandler(const QSqlDatabase& database);
+
     struct Params {
         QString type;
         QString connectOptions;

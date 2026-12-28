@@ -2662,6 +2662,11 @@ void RekordboxFeature::publishDriveLibrary(const QString& mountPoint) {
     if (query.exec() && query.next()) {
         songs = query.value(0).toInt();
     }
+    // An open read keeps every other connection from writing. setDriveLibrary()
+    // below makes the BROWSE page open the drive, which writes the state of the
+    // table before through another connection of this same thread: it would wait
+    // for this query until it gives up, 5 seconds each time.
+    query.finish();
     // Leaves of the device's subtree, minus the leading "All Tracks" entry.
     int playlists = 0;
     QList<const TreeItem*> pending{pDevice};

@@ -28,6 +28,7 @@
 #include "util/assert.h"
 #include "util/clipboard.h"
 #include "util/datetime.h"
+#include "util/db/dbconnection.h"
 #include "util/db/sqlite.h"
 #include "util/logger.h"
 #include "widget/wlibrary.h"
@@ -53,6 +54,9 @@ inline QSqlDatabase cloneDatabase(
                 << cloned
                 << cloned.lastError();
     }
+    // Bite DJ: storing the header state of a view froze the screen for seconds
+    // while a drive was imported.
+    mixxx::DbConnection::installBusyHandler(cloned);
     return cloned;
 }
 
