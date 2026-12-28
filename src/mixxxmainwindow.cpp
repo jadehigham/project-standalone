@@ -281,6 +281,17 @@ void MixxxMainWindow::initialize() {
 
     initializationProgressUpdate(65, tr("skin"));
 
+#ifdef __LINUX__
+    // The start script shows the logo while this program is loaded from the SD
+    // card. The launch image is up in its place now.
+    bool isSplash = false;
+    const int splashPid = qEnvironmentVariableIntValue("RX3_SPLASH_PID", &isSplash);
+    if (isSplash && splashPid > 1) {
+        qunsetenv("RX3_SPLASH_PID");
+        kill(static_cast<pid_t>(splashPid), SIGTERM);
+    }
+#endif
+
     // Install an event filter to catch certain QT events, such as tooltips.
     // This allows us to turn off tooltips.
     installEventFilter(m_pCoreServices->getKeyboardEventFilter().get());

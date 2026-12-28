@@ -84,6 +84,12 @@ QString VersionStore::productName() {
 }
 
 // static
+QString VersionStore::packageName() {
+    const QString version = qEnvironmentVariable("RX3_VERSION");
+    return version.isEmpty() ? QString() : QStringLiteral("Project Standalone ") + version;
+}
+
+// static
 QString VersionStore::firmwareVersion() {
     QFile file(QStringLiteral("/etc/os-release"));
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {

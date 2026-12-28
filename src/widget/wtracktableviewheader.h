@@ -30,6 +30,8 @@ public:
     // Populate the object with the serialized protobuf data provided.
     explicit HeaderViewState(const QString& base64serialized);
 
+    bool hasColumn(const QString& name) const;
+
     // Returns a serialized protobuf of the current state.
     QString saveState() const;
     // Apply the state to the provided view.  The data in the object may be

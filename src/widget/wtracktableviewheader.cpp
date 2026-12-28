@@ -5,6 +5,7 @@
 #include <QScopedValueRollback>
 #include <QWidgetAction>
 
+#include "library/dao/trackschema.h"
 #include "library/librarycolumncontrol.h"
 #include "library/trackmodel.h"
 #include "moc_wtracktableviewheader.cpp"
@@ -70,6 +71,15 @@ HeaderViewState::HeaderViewState(const QString& base64serialized) {
                    << array.size();
         return;
     }
+}
+
+bool HeaderViewState::hasColumn(const QString& name) const {
+    for (const auto& state : m_view_state.header_state()) {
+        if (QString::fromStdString(state.column_name()) == name) {
+            return true;
+        }
+    }
+    return false;
 }
 
 QString HeaderViewState::saveState() const {
@@ -217,6 +227,23 @@ void WTrackTableViewHeader::setModel(QAbstractItemModel* pModel) {
     // Restore saved header state to get sizes, column positioning, etc. back.
     m_hiddenColumnSizes.clear();
     restoreHeaderState();
+    // Bite DJ: the pictures come first, as on the players this skin follows. An
+    // order the DJ has dragged since they exist is kept.
+    if (LibraryColumnControl::tryInstance() &&
+            !HeaderViewState(pTrackModel->getModelSetting("header_state_pb"))
+                    .hasColumn(LIBRARYTABLE_COVERART)) {
+        const int waveform = LibraryColumnControl::findLogicalIndexForColumn(
+                this, REKORDBOX_ANALYZE_PATH);
+        const int cover = LibraryColumnControl::findLogicalIndexForColumn(
+                this, LIBRARYTABLE_COVERART);
+        if (waveform >= 0 && cover >= 0) {
+            // Not saved as an order the DJ chose.
+            const QSignalBlocker blocker(this);
+            moveSection(visualIndex(cover), 0);
+            moveSection(visualIndex(waveform), 0);
+        }
+    }
+
     if (auto* pColumnControl = LibraryColumnControl::tryInstance();
             pColumnControl && pColumnControl->titleFirst() &&
             pTrackModel->getModelSetting("header_state_pb").isEmpty()) {

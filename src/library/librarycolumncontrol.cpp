@@ -24,6 +24,7 @@ const QString kWeightCfgPrefix = QStringLiteral("ColumnWeight_");
 constexpr int kMinWeight = 1;
 constexpr int kMaxWeight = 4;
 constexpr int kMinSectionPx = 20;
+constexpr int kCoverSectionPx = 48;
 
 // The rating column must never be squeezed below the width StarRating
 // actually paints (5 stars x PaintingScaleFactor), or the last star(s) are
@@ -64,6 +65,11 @@ const ColumnSpec kSpecs[] = {
         {&LIBRARYTABLE_BPM, true, 1},
         {&LIBRARYTABLE_KEY, true, 1},
         {&LIBRARYTABLE_DURATION, true, 1},
+        // Pictures of the tracks on a rekordbox drive, see RekordboxPreviews.
+        // Only the rekordbox views have the second column; elsewhere nothing
+        // draws the first, see applyAllToHeader().
+        {&LIBRARYTABLE_COVERART, true, 1},
+        {&REKORDBOX_ANALYZE_PATH, true, 3},
         // Curated default-hidden columns (have UI in settings.xml).
         {&LIBRARYTABLE_GENRE, false, 2},
         {&LIBRARYTABLE_RATING, false, 1},
@@ -87,7 +93,6 @@ const ColumnSpec kSpecs[] = {
         {&LIBRARYTABLE_LAST_PLAYED_AT, false, 1},
         {&LIBRARYTABLE_PREVIEW, false, 1},
         {&LIBRARYTABLE_COLOR, false, 1},
-        {&LIBRARYTABLE_COVERART, false, 1},
         {&TRACKLOCATIONSTABLE_LOCATION, false, 1},
         {&PLAYLISTTRACKSTABLE_POSITION, false, 1},
         {&PLAYLISTTRACKSTABLE_DATETIMEADDED, false, 1},
@@ -338,15 +343,25 @@ void LibraryColumnControl::applyAllToHeader(WTrackTableViewHeader* pHeader) {
     std::vector<Resolved> resolved;
     resolved.reserve(m_columns.size());
     int totalWeight = 0;
+    // The cover is square, so its column has the width of a row's height
+    // whatever the weight is.
+    int coverWidth = 0;
+    const bool hasPreviews =
+            findLogicalIndexForColumn(pHeader, REKORDBOX_ANALYZE_PATH) >= 0;
     for (const auto& col : m_columns) {
         const int li = findLogicalIndexForColumn(pHeader, col.name);
         if (li < 0) {
             continue;
         }
-        const bool visible = col.pVisibleCO->get() != 0.0;
+        const bool cover = col.name == LIBRARYTABLE_COVERART;
+        const bool visible = col.pVisibleCO->get() != 0.0 && (!cover || hasPreviews);
         const int weight = clampWeight(static_cast<int>(col.pWeightCO->get()));
         resolved.push_back({&col, li, visible, weight});
-        if (visible) {
+        if (cover) {
+            if (visible) {
+                coverWidth = kCoverSectionPx;
+            }
+        } else if (visible) {
             totalWeight += weight;
         }
     }
@@ -380,7 +395,7 @@ void LibraryColumnControl::applyAllToHeader(WTrackTableViewHeader* pHeader) {
     // Distribute the header's available width proportionally across visible
     // managed columns. Width is read from the header itself — when the
     // table viewport resizes, our resizeEvent override re-runs this pass.
-    const int availableWidth = pHeader->width();
+    const int availableWidth = pHeader->width() - coverWidth;
     if (availableWidth <= 0) {
         return;
     }
@@ -391,13 +406,17 @@ void LibraryColumnControl::applyAllToHeader(WTrackTableViewHeader* pHeader) {
     int assignedSoFar = 0;
     int lastVisibleIdxInResolved = -1;
     for (size_t i = 0; i < resolved.size(); ++i) {
-        if (resolved[i].visible) {
+        if (resolved[i].visible && resolved[i].pCol->name != LIBRARYTABLE_COVERART) {
             lastVisibleIdxInResolved = static_cast<int>(i);
         }
     }
     for (size_t i = 0; i < resolved.size(); ++i) {
         const auto& r = resolved[i];
         if (!r.visible) {
+            continue;
+        }
+        if (r.pCol->name == LIBRARYTABLE_COVERART) {
+            pHeader->resizeSection(r.li, coverWidth);
             continue;
         }
         int px;

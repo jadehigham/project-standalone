@@ -52,6 +52,8 @@ class RekordboxPlaylistModel : public BaseExternalPlaylistModel {
     TrackPointer getTrack(const QModelIndex& index) const override;
     bool isColumnHiddenByDefault(int column) override;
     bool isColumnInternal(int column) override;
+    /// Bite DJ: covers and preview waveforms, see RekordboxPreviews.
+    QAbstractItemDelegate* delegateForColumn(int column, QObject* pParent) override;
 
     // Bite DJ: the star rating is the one cell a Rekordbox playlist lets the DJ
     // change. Everything else here is a read-only mirror of what the device

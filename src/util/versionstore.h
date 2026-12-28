@@ -40,6 +40,10 @@ class VersionStore {
     /// Returns the product name shown to the user. (e.g. "Bite DJ")
     static QString productName();
 
+    /// "Project Standalone 0.10" for the package this was started from, which
+    /// its start script puts in RX3_VERSION. Empty without one.
+    static QString packageName();
+
     /// Returns the appliance firmware version (the VERSION= line of
     /// /etc/os-release, verbatim), or the null string when there is none --
     /// e.g. on a desktop build, or an OS image that does not set it.

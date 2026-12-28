@@ -32,6 +32,7 @@
 #include "library/rekordbox/rekordboxanalysis.h"
 #include "library/rekordbox/rekordboxconstants.h"
 #include "library/rekordbox/rekordboxkeydisplay.h"
+#include "library/rekordbox/rekordboxpreviews.h"
 #include "library/rekordbox/rekordboxpagechain.h"
 #include "library/starrating.h"
 #include "library/trackcollection.h"
@@ -53,6 +54,7 @@
 #include "util/usbdevice.h"
 #include "waveform/waveform.h"
 #include "widget/wlibrary.h"
+#include "widget/wlibrarytableview.h"
 #include "widget/wlibrarytextbrowser.h"
 
 #define IS_RECORDBOX_DEVICE "::isRecordboxDevice::"
@@ -157,6 +159,8 @@ bool createLibraryTable(QSqlDatabase& database, const QString& tableName) {
             // Different tracks may legitimately refer to the same analysis
             // file. The audio location is the unique identity of a track.
             "    analyze_path TEXT,"
+            // The file of the cover on the device, or empty.
+            "    coverart TEXT,"
             "    device TEXT,"
             "    color INTEGER"
             ");");
@@ -514,6 +518,7 @@ int insertTrack(
         QMap<uint32_t, QString>& albumsMap,
         QMap<uint32_t, QString>& genresMap,
         QMap<uint32_t, QString>& keysMap,
+        const QMap<uint32_t, QString>& artworkMap,
         const QString& devicePath,
         const QString& device,
         const FsMetaOverrideStore::MountRatings& storedRatings,
@@ -555,6 +560,8 @@ int insertTrack(
     query.bindValue(":bpm", bpm);
     query.bindValue(":bitrate", bitrate);
     query.bindValue(":analyze_path", anlzPath);
+    const QString artwork = artworkMap.value(track->artwork_id());
+    query.bindValue(":coverart", artwork.isEmpty() ? QString() : devicePath + artwork);
     query.bindValue(":device", device);
     query.bindValue(":color",
             mixxx::RgbColor::toQVariant(
@@ -670,13 +677,14 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
     // Attempt was made to also recover HISTORY
     // playlists (which are found on removable Rekordbox devices), however
     // they didn't appear to contain valid row_ref_t structures.
-    constexpr int totalTables = 8;
+    constexpr int totalTables = 9;
 
     rekordbox_pdb_t::page_type_t tableOrder[totalTables] = {
             rekordbox_pdb_t::PAGE_TYPE_KEYS,
             rekordbox_pdb_t::PAGE_TYPE_GENRES,
             rekordbox_pdb_t::PAGE_TYPE_ARTISTS,
             rekordbox_pdb_t::PAGE_TYPE_ALBUMS,
+            rekordbox_pdb_t::PAGE_TYPE_ARTWORK,
             rekordbox_pdb_t::PAGE_TYPE_PLAYLIST_ENTRIES,
             rekordbox_pdb_t::PAGE_TYPE_TRACKS,
             rekordbox_pdb_t::PAGE_TYPE_PLAYLIST_TREE,
@@ -686,6 +694,7 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
     QMap<uint32_t, QString> genresMap;
     QMap<uint32_t, QString> artistsMap;
     QMap<uint32_t, QString> albumsMap;
+    QMap<uint32_t, QString> artworkMap;
     QMap<uint32_t, QString> playlistNameMap;
     QMap<uint32_t, bool> playlistIsFolderMap;
     QMap<uint32_t, QMap<uint32_t, uint32_t>> playlistTreeMap;
@@ -738,6 +747,12 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
                                                 static_cast<rekordbox_pdb_t::album_row_t*>(
                                                         rowRef->body());
                                         albumsMap[album->id()] = getText(album->name());
+                                    } break;
+                                    case rekordbox_pdb_t::PAGE_TYPE_ARTWORK: {
+                                        auto* artwork =
+                                                static_cast<rekordbox_pdb_t::artwork_row_t*>(
+                                                        rowRef->body());
+                                        artworkMap[artwork->id()] = getText(artwork->path());
                                     } break;
                                     case rekordbox_pdb_t::PAGE_TYPE_PLAYLIST_ENTRIES: {
                                         auto* playlistEntry =
@@ -802,11 +817,11 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
     query.prepare("INSERT OR IGNORE INTO " + kRekordboxLibraryTable +
             " (rb_id, artist, title, album, year,"
             "genre,comment,tracknumber,bpm, bitrate,duration, location,"
-            "rating,source_rating,key,analyze_path,device,color) VALUES "
+            "rating,source_rating,key,analyze_path,coverart,device,color) VALUES "
             "(:rb_id, :artist, "
             ":title, :album, :year,:genre,"
             ":comment, :tracknumber,:bpm, :bitrate,:duration, :location,"
-            ":rating,:source_rating,:key,:analyze_path,:device,:color)");
+            ":rating,:source_rating,:key,:analyze_path,:coverart,:device,:color)");
 
     // Create a playlist for all the tracks on a device
     int playlistID = createDevicePlaylist(database, devicePath);
@@ -837,6 +852,7 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
                 albumsMap,
                 genresMap,
                 keysMap,
+                artworkMap,
                 devicePath,
                 device,
                 storedRatings,
@@ -1096,6 +1112,7 @@ void clearDeviceTables(QSqlDatabase& database, TreeItem* child) {
     // The library views may be showing this device's keys (see
     // RekordboxKeyDisplay).
     RekordboxKeyDisplay::instance().exportChanged();
+    RekordboxPreviews::instance().clear();
 }
 
 void setHotCue(TrackPointer track,
@@ -1897,8 +1914,28 @@ bool RekordboxPlaylistModel::isColumnHiddenByDefault(int column) {
 }
 
 bool RekordboxPlaylistModel::isColumnInternal(int column) {
-    return column == fieldIndex(ColumnCache::COLUMN_REKORDBOX_ANALYZE_PATH) ||
-            BaseExternalPlaylistModel::isColumnInternal(column);
+    return BaseExternalPlaylistModel::isColumnInternal(column);
+}
+
+QAbstractItemDelegate* RekordboxPlaylistModel::delegateForColumn(
+        int column, QObject* pParent) {
+    // For the side effects on the model (row colours), whatever it returns.
+    QAbstractItemDelegate* pDelegate =
+            BaseExternalPlaylistModel::delegateForColumn(column, pParent);
+    const bool cover = column == fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_COVERART);
+    const bool waveform = column == fieldIndex(ColumnCache::COLUMN_REKORDBOX_ANALYZE_PATH);
+    auto* pTableView = qobject_cast<WLibraryTableView*>(pParent);
+    if (!pTableView || !(cover || waveform)) {
+        return pDelegate;
+    }
+    delete pDelegate;
+    auto* pPreviewDelegate = new RekordboxPreviewDelegate(pTableView,
+            cover ? RekordboxPreviews::Kind::Cover : RekordboxPreviews::Kind::Waveform);
+    connect(pTableView,
+            &WLibraryTableView::onlyCachedCoverArt,
+            pPreviewDelegate,
+            &RekordboxPreviewDelegate::slotCachedOnly);
+    return pPreviewDelegate;
 }
 
 Qt::ItemFlags RekordboxPlaylistModel::flags(const QModelIndex& index) const {
@@ -1983,6 +2020,7 @@ RekordboxFeature::RekordboxFeature(
             LIBRARYTABLE_BPM,
             LIBRARYTABLE_KEY,
             LIBRARYTABLE_COLOR,
+            LIBRARYTABLE_COVERART,
             REKORDBOX_ANALYZE_PATH};
 
     const QStringList searchColumns = {
@@ -2387,6 +2425,7 @@ void RekordboxFeature::mergeFoundDevicesIntoSidebar(
 
             transaction.commit();
             RekordboxKeyDisplay::instance().exportChanged();
+            RekordboxPreviews::instance().clear();
         } else if (++m_bgConsecutiveEmptyScans < kBgEmptyScansBeforeRemoval) {
             // Background poll: a single empty enumeration is often a transient
             // hiccup right after a (re)mount. Wait for several consecutive
@@ -2748,6 +2787,7 @@ void RekordboxFeature::onTracksFound() {
     qDebug() << "Show Rekordbox Device Playlist: " << devicePlaylist;
     // Its tracks are in the scanned tables now (see RekordboxKeyDisplay).
     RekordboxKeyDisplay::instance().exportChanged();
+    RekordboxPreviews::instance().clear();
 
     m_pRekordboxPlaylistModel->setPlaylist(devicePlaylist);
     m_pRekordboxPlaylistModel->setBackingLocation(devicePathOfPlaylist(devicePlaylist));
@@ -2809,6 +2849,7 @@ void RekordboxFeature::onBackgroundTracksFound() {
 
     // Its tracks are in the scanned tables now (see RekordboxKeyDisplay).
     RekordboxKeyDisplay::instance().exportChanged();
+    RekordboxPreviews::instance().clear();
 
     // The device enters the sidebar only now, with its playlists attached —
     // and only once every other volume of the same drive is parsed too.

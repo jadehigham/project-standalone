@@ -26,5 +26,12 @@ void WVersionLabel::setup(const QDomNode& node, const SkinContext& context) {
             VersionStore::gitVersion()};
 
     const QString separator = QStringLiteral(" · ");
+    const QString package = VersionStore::packageName();
+    if (!package.isEmpty()) {
+        // The one line that says which update is installed, on its own.
+        setText(package.toUpper() + QChar('\n') +
+                (QStringList{productLine.first()} + buildLine).join(separator));
+        return;
+    }
     setText(productLine.join(separator) + QChar('\n') + buildLine.join(separator));
 }

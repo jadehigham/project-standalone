@@ -134,7 +134,7 @@ constexpr ColumnProperties kColumnPropertiesByEnum[] = {
                 QT_TRANSLATE_NOOP("BaseTrackTableModel", "Color"),
                 kDefaultColumnWidth / 2},
         DI(ColumnCache::COLUMN_LIBRARYTABLE_COVERART){&LIBRARYTABLE_COVERART,
-                QT_TRANSLATE_NOOP("BaseTrackTableModel", "Cover Art"),
+                QT_TRANSLATE_NOOP("BaseTrackTableModel", "Art"),
                 kDefaultColumnWidth / 2},
         DI(ColumnCache::COLUMN_LIBRARYTABLE_COVERART_SOURCE){&LIBRARYTABLE_COVERART_SOURCE,
                 nullptr,
@@ -176,7 +176,10 @@ constexpr ColumnProperties kColumnPropertiesByEnum[] = {
                 &PLAYLISTTRACKSTABLE_DATETIMEADDED,
                 QT_TRANSLATE_NOOP("BaseSqlTableModel", "Timestamp"),
                 kDefaultColumnWidth * 80 / 50},
-        DI(ColumnCache::COLUMN_REKORDBOX_ANALYZE_PATH){&REKORDBOX_ANALYZE_PATH, nullptr, 0}};
+        DI(ColumnCache::COLUMN_REKORDBOX_ANALYZE_PATH){&REKORDBOX_ANALYZE_PATH,
+                // Bite DJ: drawn as the preview waveform, see RekordboxPreviews.
+                QT_TRANSLATE_NOOP("BaseTrackTableModel", "Preview"),
+                kDefaultColumnWidth * 3}};
 static_assert(std::size(kColumnPropertiesByEnum) == ColumnCache::NUM_COLUMNS);
 
 #if defined(__clang__)
