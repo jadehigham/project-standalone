@@ -67,6 +67,14 @@ bool OpenGLWindow::event(QEvent* pEv) {
     // this recursion.
     const auto t = pEv->type();
 
+    // Closing the program takes down the native window first. Events that make
+    // QOpenGLWindow draw can still be in the queue, and it has no context to
+    // draw with then.
+    if (!handle() && (t == QEvent::Expose || t == QEvent::Resize ||
+                             t == QEvent::Paint || t == QEvent::UpdateRequest)) {
+        return true; // clazy:exclude=base-class-event
+    }
+
     bool result = QOpenGLWindow::event(pEv);
 
     if (m_pWidget) {
