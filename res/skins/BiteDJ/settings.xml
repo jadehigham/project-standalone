@@ -1,0 +1,1671 @@
+<Template>
+  <WidgetGroup>
+    <ObjectName>Settings</ObjectName>
+    <Layout>vertical</Layout>
+    <SizePolicy>me,me</SizePolicy>
+    <Children>
+
+      <WidgetGroup>
+        <ObjectName>SettingsSubtabBar</ObjectName>
+        <Layout>horizontal</Layout>
+        <Size>0me,40f</Size>
+        <Children>
+          <Template src="skin:templates/setting_subtab_button.xml">
+            <SetVariable name="Text">General</SetVariable>
+            <SetVariable name="ConfigKey">general</SetVariable>
+          </Template>
+          <Template src="skin:templates/setting_subtab_button.xml">
+            <SetVariable name="Text">Library</SetVariable>
+            <SetVariable name="ConfigKey">columns</SetVariable>
+          </Template>
+          <Template src="skin:templates/setting_subtab_button.xml">
+            <SetVariable name="Text">Device</SetVariable>
+            <SetVariable name="ConfigKey">midi</SetVariable>
+          </Template>
+          <Template src="skin:templates/setting_subtab_button.xml">
+            <SetVariable name="Text">Audio</SetVariable>
+            <SetVariable name="ConfigKey">audio</SetVariable>
+          </Template>
+          <Template src="skin:templates/setting_subtab_button.xml">
+            <SetVariable name="Text">System</SetVariable>
+            <SetVariable name="ConfigKey">system</SetVariable>
+          </Template>
+        </Children>
+      </WidgetGroup>
+
+      <WidgetStack currentpage="[SettingsTab],current">
+        <ObjectName>SettingsStack</ObjectName>
+        <Children>
+
+          <WidgetGroup trigger="[SettingsTab],general">
+            <ObjectName>SettingsPanel</ObjectName>
+            <Layout>vertical</Layout>
+            <SizePolicy>me,me</SizePolicy>
+            <Children>
+              <WidgetGroup>
+                <Layout>horizontal</Layout>
+                <SizePolicy>me,min</SizePolicy>
+                <Children>
+
+              <WidgetGroup>
+                <ObjectName>GeneralCol</ObjectName>
+                <Layout>vertical</Layout>
+                <SizePolicy>me,me</SizePolicy>
+                <Children>
+
+                  <WidgetGroup>
+                    <ObjectName>SettingsRow</ObjectName>
+                    <Layout>horizontal</Layout>
+                    <Size>0me,52f</Size>
+                    <Children>
+                      <Label>
+                        <ObjectName>SettingsRowLabel</ObjectName>
+                        <Text>Key</Text>
+                        <Size>0me,0me</Size>
+                      </Label>
+                      <WidgetGroup>
+                        <ObjectName>SettingsSegmented</ObjectName>
+                        <Layout>horizontal</Layout>
+                        <Size>160f,40f</Size>
+                        <Children>
+                          <Template src="skin:templates/setting_segment_button.xml">
+                            <SetVariable name="ObjectName">SettingsSegmentLeft</SetVariable>
+                            <SetVariable name="Text">Camel</SetVariable>
+                            <SetVariable name="ConfigKey">[Library],key_notation</SetVariable>
+                            <SetVariable name="Value">3</SetVariable>
+                          </Template>
+                          <Template src="skin:templates/setting_segment_button.xml">
+                            <SetVariable name="ObjectName">SettingsSegmentRight</SetVariable>
+                            <SetVariable name="Text">Trad</SetVariable>
+                            <SetVariable name="ConfigKey">[Library],key_notation</SetVariable>
+                            <SetVariable name="Value">4</SetVariable>
+                          </Template>
+                        </Children>
+                      </WidgetGroup>
+                    </Children>
+                  </WidgetGroup>
+
+                  <!-- Crossfader assignment for both decks on one row: a
+                       tap-to-cycle button per deck, A -> Thru -> B -> A, off
+                       [ChannelN],orientation (a three-state TOGGLE
+                       ControlPushButton, so WPushButton cycles it and reads its
+                       label off the state). These were two rows of A|None|B
+                       segments; folding them freed the left column's fifth
+                       slot for On Air below, at the cost of no longer seeing
+                       the three choices at once. "Thru" is the DJ's word for
+                       Mixxx's None: the deck bypasses the crossfader.
+                       Both grey out while any deck is audible
+                       ([BiteDJ],xfader_assign_enabled, see
+                       CrossfaderAssignLock): re-assigning mid-mix jumps the
+                       level of what's on the speakers. -->
+                  <WidgetGroup>
+                    <ObjectName>SettingsRow</ObjectName>
+                    <Layout>horizontal</Layout>
+                    <Size>0me,52f</Size>
+                    <Children>
+                      <Label>
+                        <ObjectName>SettingsRowLabel</ObjectName>
+                        <Text>Xfader</Text>
+                        <Size>0me,0me</Size>
+                      </Label>
+                      <PushButton>
+                        <ObjectName>SettingsActionButton</ObjectName>
+                        <Size>64f,40f</Size>
+                        <NumberStates>3</NumberStates>
+                        <State>
+                          <Number>0</Number>
+                          <Text>1: A</Text>
+                        </State>
+                        <State>
+                          <Number>1</Number>
+                          <Text>1: Thru</Text>
+                        </State>
+                        <State>
+                          <Number>2</Number>
+                          <Text>1: B</Text>
+                        </State>
+                        <Connection>
+                          <ConfigKey>[Channel1],orientation</ConfigKey>
+                          <EmitOnDownPress>true</EmitOnDownPress>
+                          <ButtonState>LeftButton</ButtonState>
+                        </Connection>
+                        <Connection>
+                          <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                          <ConfigKey>[BiteDJ],xfader_assign_enabled</ConfigKey>
+                          <BindProperty>enabled</BindProperty>
+                        </Connection>
+                      </PushButton>
+                      <WidgetGroup>
+                        <Size>8f,0me</Size>
+                      </WidgetGroup>
+                      <PushButton>
+                        <ObjectName>SettingsActionButton</ObjectName>
+                        <Size>64f,40f</Size>
+                        <NumberStates>3</NumberStates>
+                        <State>
+                          <Number>0</Number>
+                          <Text>2: A</Text>
+                        </State>
+                        <State>
+                          <Number>1</Number>
+                          <Text>2: Thru</Text>
+                        </State>
+                        <State>
+                          <Number>2</Number>
+                          <Text>2: B</Text>
+                        </State>
+                        <Connection>
+                          <ConfigKey>[Channel2],orientation</ConfigKey>
+                          <EmitOnDownPress>true</EmitOnDownPress>
+                          <ButtonState>LeftButton</ButtonState>
+                        </Connection>
+                        <Connection>
+                          <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                          <ConfigKey>[BiteDJ],xfader_assign_enabled</ConfigKey>
+                          <BindProperty>enabled</BindProperty>
+                        </Connection>
+                      </PushButton>
+                      <!-- Decks 3 and 4, only with four decks on. -->
+                      <WidgetGroup>
+                        <Layout>horizontal</Layout>
+                        <Size>min,40f</Size>
+                        <Children>
+                          <WidgetGroup>
+                            <Size>8f,0me</Size>
+                          </WidgetGroup>
+                          <PushButton>
+                            <ObjectName>SettingsActionButton</ObjectName>
+                            <Size>64f,40f</Size>
+                            <NumberStates>3</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>3: A</Text>
+                            </State>
+                            <State>
+                              <Number>1</Number>
+                              <Text>3: Thru</Text>
+                            </State>
+                            <State>
+                              <Number>2</Number>
+                              <Text>3: B</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[Channel3],orientation</ConfigKey>
+                              <EmitOnDownPress>true</EmitOnDownPress>
+                              <ButtonState>LeftButton</ButtonState>
+                            </Connection>
+                            <Connection>
+                              <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                              <ConfigKey>[BiteDJ],xfader_assign_enabled</ConfigKey>
+                              <BindProperty>enabled</BindProperty>
+                            </Connection>
+                          </PushButton>
+                          <WidgetGroup>
+                            <Size>8f,0me</Size>
+                          </WidgetGroup>
+                          <PushButton>
+                            <ObjectName>SettingsActionButton</ObjectName>
+                            <Size>64f,40f</Size>
+                            <NumberStates>3</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>4: A</Text>
+                            </State>
+                            <State>
+                              <Number>1</Number>
+                              <Text>4: Thru</Text>
+                            </State>
+                            <State>
+                              <Number>2</Number>
+                              <Text>4: B</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[Channel4],orientation</ConfigKey>
+                              <EmitOnDownPress>true</EmitOnDownPress>
+                              <ButtonState>LeftButton</ButtonState>
+                            </Connection>
+                            <Connection>
+                              <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                              <ConfigKey>[BiteDJ],xfader_assign_enabled</ConfigKey>
+                              <BindProperty>enabled</BindProperty>
+                            </Connection>
+                          </PushButton>
+                        </Children>
+                        <Connection>
+                          <ConfigKey>[BiteDJ],four_decks</ConfigKey>
+                          <BindProperty>visible</BindProperty>
+                        </Connection>
+                      </WidgetGroup>
+                    </Children>
+                  </WidgetGroup>
+
+                  <WidgetGroup>
+                    <ObjectName>SettingsRow</ObjectName>
+                    <Layout>horizontal</Layout>
+                    <Size>0me,52f</Size>
+                    <Children>
+                      <Label>
+                        <ObjectName>SettingsRowLabel</ObjectName>
+                        <Text>Jog</Text>
+                        <Size>0me,0me</Size>
+                      </Label>
+                      <WidgetGroup>
+                        <ObjectName>SettingsSegmented</ObjectName>
+                        <Layout>horizontal</Layout>
+                        <Size>160f,40f</Size>
+                        <Children>
+                          <Template src="skin:templates/setting_segment_button.xml">
+                            <SetVariable name="ObjectName">SettingsSegmentLeft</SetVariable>
+                            <SetVariable name="Text">Vinyl</SetVariable>
+                            <SetVariable name="ConfigKey">[BiteDJ],vinyl_mode</SetVariable>
+                            <SetVariable name="Value">1</SetVariable>
+                          </Template>
+                          <Template src="skin:templates/setting_segment_button.xml">
+                            <SetVariable name="ObjectName">SettingsSegmentRight</SetVariable>
+                            <SetVariable name="Text">CDJ</SetVariable>
+                            <SetVariable name="ConfigKey">[BiteDJ],vinyl_mode</SetVariable>
+                            <SetVariable name="Value">0</SetVariable>
+                          </Template>
+                        </Children>
+                      </WidgetGroup>
+                    </Children>
+                  </WidgetGroup>
+
+                  <!-- Ungated: a hotcue press jumps to the cue and plays on
+                       from there, even on a paused deck. Gated: the deck only
+                       plays for as long as the pad is held, then seeks back
+                       and stops. Owned by SystemSettings, which writes the CO
+                       back to the same config key CueControl reads. -->
+                  <WidgetGroup>
+                    <ObjectName>SettingsRow</ObjectName>
+                    <Layout>horizontal</Layout>
+                    <Size>0me,52f</Size>
+                    <Children>
+                      <Label>
+                        <ObjectName>SettingsRowLabel</ObjectName>
+                        <Text>Hot Cue</Text>
+                        <Size>0me,0me</Size>
+                      </Label>
+                      <WidgetGroup>
+                        <ObjectName>SettingsSegmented</ObjectName>
+                        <Layout>horizontal</Layout>
+                        <Size>160f,40f</Size>
+                        <Children>
+                          <Template src="skin:templates/setting_segment_button.xml">
+                            <SetVariable name="ObjectName">SettingsSegmentLeft</SetVariable>
+                            <SetVariable name="Text">Ungated</SetVariable>
+                            <SetVariable name="ConfigKey">[Controls],HotcueActivatePlays</SetVariable>
+                            <SetVariable name="Value">1</SetVariable>
+                          </Template>
+                          <Template src="skin:templates/setting_segment_button.xml">
+                            <SetVariable name="ObjectName">SettingsSegmentRight</SetVariable>
+                            <SetVariable name="Text">Gated</SetVariable>
+                            <SetVariable name="ConfigKey">[Controls],HotcueActivatePlays</SetVariable>
+                            <SetVariable name="Value">0</SetVariable>
+                          </Template>
+                        </Children>
+                      </WidgetGroup>
+                    </Children>
+                  </WidgetGroup>
+
+                  <!-- What loading a track into a deck that is playing does
+                       ([BiteDJ],load_into_playing, owned by SystemSettings,
+                       read by BaseTrackPlayerImpl on every load). Allow is
+                       stock Mixxx: the deck stops and the new track loads.
+                       Warn (the default) holds the load on the notification strip with a
+                       LOAD action; it goes ahead only on that tap, and a tap
+                       elsewhere on the strip or the strip's 5 s timeout drops
+                       it. Block refuses and says so on the strip. Decks only:
+                       samplers and the preview deck load as before. "Block"
+                       rather than "Prevent" because seven 12px caps do not
+                       clear a 50px segment. -->
+                  <WidgetGroup>
+                    <ObjectName>SettingsRow</ObjectName>
+                    <Layout>horizontal</Layout>
+                    <Size>0me,52f</Size>
+                    <Children>
+                      <Label>
+                        <ObjectName>SettingsRowLabel</ObjectName>
+                        <Text>Load Gate</Text>
+                        <Size>0me,0me</Size>
+                      </Label>
+                      <WidgetGroup>
+                        <ObjectName>SettingsSegmented</ObjectName>
+                        <Layout>horizontal</Layout>
+                        <Size>204f,40f</Size>
+                        <Children>
+                          <Template src="skin:templates/setting_segment_button.xml">
+                            <SetVariable name="ObjectName">SettingsSegmentLeft</SetVariable>
+                            <SetVariable name="Text">Allow</SetVariable>
+                            <SetVariable name="ConfigKey">[BiteDJ],load_into_playing</SetVariable>
+                            <SetVariable name="Value">0</SetVariable>
+                          </Template>
+                          <Template src="skin:templates/setting_segment_button.xml">
+                            <SetVariable name="ObjectName">SettingsSegmentMid</SetVariable>
+                            <SetVariable name="Text">Warn</SetVariable>
+                            <SetVariable name="ConfigKey">[BiteDJ],load_into_playing</SetVariable>
+                            <SetVariable name="Value">1</SetVariable>
+                          </Template>
+                          <Template src="skin:templates/setting_segment_button.xml">
+                            <SetVariable name="ObjectName">SettingsSegmentRight</SetVariable>
+                            <SetVariable name="Text">Block</SetVariable>
+                            <SetVariable name="ConfigKey">[BiteDJ],load_into_playing</SetVariable>
+                            <SetVariable name="Value">2</SetVariable>
+                          </Template>
+                        </Children>
+                      </WidgetGroup>
+                    </Children>
+                  </WidgetGroup>
+
+                  <WidgetGroup>
+                    <ObjectName>SettingsSpacer</ObjectName>
+                    <Size>0me,0me</Size>
+                  </WidgetGroup>
+
+                </Children>
+              </WidgetGroup>
+
+              <WidgetGroup>
+                <ObjectName>GeneralCol</ObjectName>
+                <Layout>vertical</Layout>
+                <SizePolicy>me,me</SizePolicy>
+                <Children>
+
+                  <!-- How long a thrown jog wheel keeps spinning after the DJ
+                       lets go: Off snaps the platter straight back (stock
+                       Mixxx), Short is a quick dab of brake, Long is a
+                       Technics-like brake. The value is the seconds a wheel
+                       released at normal speed takes to reach a standstill.
+                       Belongs beside Jog in the left column, but that column
+                       is already at its five-row height budget at the 420px
+                       floor, so it opens the right one.
+
+                       Only a released *scratch* can coast, so the brake does
+                       nothing in CDJ jog mode, where the platter pitch-bends
+                       and never scratches. Bind the whole row's enabled to
+                       [BiteDJ],vinyl_mode: Qt propagates enabled down the
+                       widget tree, so one connection greys the label and all
+                       three segments, and a disabled WWidget never synthesizes
+                       touch -> mouse, so the row also stops taking taps that
+                       could not have any effect. -->
+                  <WidgetGroup>
+                    <ObjectName>SettingsRow</ObjectName>
+                    <Layout>horizontal</Layout>
+                    <Size>0me,52f</Size>
+                    <Children>
+                      <Label>
+                        <ObjectName>SettingsRowLabel</ObjectName>
+                        <Text>Vinyl Brake</Text>
+                        <Size>0me,0me</Size>
+                      </Label>
+                      <WidgetGroup>
+                        <ObjectName>SettingsSegmented</ObjectName>
+                        <Layout>horizontal</Layout>
+                        <Size>204f,40f</Size>
+                        <Children>
+                          <Template src="skin:templates/setting_segment_button.xml">
+                            <SetVariable name="ObjectName">SettingsSegmentLeft</SetVariable>
+                            <SetVariable name="Text">Off</SetVariable>
+                            <SetVariable name="ConfigKey">[BiteDJ],vinyl_brake</SetVariable>
+                            <SetVariable name="Value">0</SetVariable>
+                          </Template>
+                          <Template src="skin:templates/setting_segment_button.xml">
+                            <SetVariable name="ObjectName">SettingsSegmentMid</SetVariable>
+                            <SetVariable name="Text">Short</SetVariable>
+                            <SetVariable name="ConfigKey">[BiteDJ],vinyl_brake</SetVariable>
+                            <SetVariable name="Value">1.8</SetVariable>
+                          </Template>
+                          <Template src="skin:templates/setting_segment_button.xml">
+                            <SetVariable name="ObjectName">SettingsSegmentRight</SetVariable>
+                            <SetVariable name="Text">Long</SetVariable>
+                            <SetVariable name="ConfigKey">[BiteDJ],vinyl_brake</SetVariable>
+                            <SetVariable name="Value">3.6</SetVariable>
+                          </Template>
+                        </Children>
+                      </WidgetGroup>
+                    </Children>
+                    <Connection>
+                      <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                      <ConfigKey>[BiteDJ],vinyl_mode</ConfigKey>
+                      <BindProperty>enabled</BindProperty>
+                    </Connection>
+                  </WidgetGroup>
+
+                  <WidgetGroup>
+                    <ObjectName>SettingsRow</ObjectName>
+                    <Layout>horizontal</Layout>
+                    <Size>0me,52f</Size>
+                    <Children>
+                      <Label>
+                        <ObjectName>SettingsRowLabel</ObjectName>
+                        <Text>Wave</Text>
+                        <Size>0me,0me</Size>
+                      </Label>
+                      <!-- Type strip and orientation button share one fixed
+                           group, as the Clear row's buttons do: short of room
+                           at the 480 floor, two sibling fixed widgets are
+                           packed on top of each other, while one group runs
+                           off the page edge like the rest of the page. -->
+                      <WidgetGroup>
+                        <ObjectName>SettingsSegmented</ObjectName>
+                        <Layout>horizontal</Layout>
+                        <Size>268f,40f</Size>
+                        <Children>
+                          <WidgetGroup>
+                            <ObjectName>WaveTypeSegmented</ObjectName>
+                            <Layout>horizontal</Layout>
+                            <Size>204f,40f</Size>
+                            <Children>
+                              <Template src="skin:templates/setting_segment_button.xml">
+                                <SetVariable name="ObjectName">SettingsSegmentLeft</SetVariable>
+                                <SetVariable name="Text">RGB</SetVariable>
+                                <SetVariable name="ConfigKey">[Waveform],waveform_type</SetVariable>
+                                <SetVariable name="Value">17</SetVariable>
+                              </Template>
+                              <Template src="skin:templates/setting_segment_button.xml">
+                                <SetVariable name="ObjectName">SettingsSegmentMid</SetVariable>
+                                <SetVariable name="Text">Filt</SetVariable>
+                                <SetVariable name="ConfigKey">[Waveform],waveform_type</SetVariable>
+                                <SetVariable name="Value">19</SetVariable>
+                              </Template>
+                              <Template src="skin:templates/setting_segment_button.xml">
+                                <SetVariable name="ObjectName">SettingsSegmentRight</SetVariable>
+                                <SetVariable name="Text">Stack</SetVariable>
+                                <SetVariable name="ConfigKey">[Waveform],waveform_type</SetVariable>
+                                <SetVariable name="Value">25</SetVariable>
+                              </Template>
+                            </Children>
+                          </WidgetGroup>
+                          <!-- Orientation rides along the Wave row: the right
+                               column is at its five-row budget. Horz is a row per
+                               deck stacked top to bottom; Vert a column per deck
+                               side by side. Owned and persisted by
+                               WaveformOrientation; a change rebuilds the skin.
+                               One cycle button reading the current value, like
+                               Levels' EQ/ISO MODE, rather than a Horz | Vert pair,
+                               and the type strip down from 150f to 3 x 48f
+                               (CACHE's width for STACK's five caps): 144 + 48 =
+                               192f stays inside the Clear row's 200f. -->
+                          <PushButton>
+                            <ObjectName>WaveOrientationButton</ObjectName>
+                            <Size>64f,40f</Size>
+                            <NumberStates>2</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>Horz</Text>
+                            </State>
+                            <State>
+                              <Number>1</Number>
+                              <Text>Vert</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[BiteDJ],vertical_waveforms</ConfigKey>
+                              <EmitOnDownPress>true</EmitOnDownPress>
+                            </Connection>
+                          </PushButton>
+                        </Children>
+                      </WidgetGroup>
+                    </Children>
+                  </WidgetGroup>
+
+                  <!-- What the scrolling waveform reacts to, as two
+                       independent toggles: EQ scales each band by the deck EQ
+                       knobs, Trim scales the whole wave by total_gain (trim x
+                       replay gain) - off draws it at 1x whatever the trim. Two
+                       settings in one row because this column is at its
+                       five-row height budget at the 420px floor; a lit chip
+                       means the wave follows that control. -->
+                  <WidgetGroup>
+                    <ObjectName>SettingsRow</ObjectName>
+                    <Layout>horizontal</Layout>
+                    <Size>0me,52f</Size>
+                    <Children>
+                      <Label>
+                        <ObjectName>SettingsRowLabel</ObjectName>
+                        <Text>Wave Follows</Text>
+                        <Size>0me,0me</Size>
+                      </Label>
+                      <WidgetGroup>
+                        <ObjectName>SettingsSegmented</ObjectName>
+                        <Layout>horizontal</Layout>
+                        <Size>120f,40f</Size>
+                        <Children>
+                          <PushButton>
+                            <ObjectName>SettingsSegmentLeft</ObjectName>
+                            <Size>0me,0me</Size>
+                            <NumberStates>2</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>EQ</Text>
+                            </State>
+                            <State>
+                              <Number>1</Number>
+                              <Text>EQ</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[Waveform],apply_eq_to_waveform</ConfigKey>
+                              <EmitOnDownPress>true</EmitOnDownPress>
+                            </Connection>
+                          </PushButton>
+                          <PushButton>
+                            <ObjectName>SettingsSegmentRight</ObjectName>
+                            <Size>0me,0me</Size>
+                            <NumberStates>2</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>Trim</Text>
+                            </State>
+                            <State>
+                              <Number>1</Number>
+                              <Text>Trim</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[Waveform],apply_trim_to_waveform</ConfigKey>
+                              <EmitOnDownPress>true</EmitOnDownPress>
+                            </Connection>
+                          </PushButton>
+                        </Children>
+                      </WidgetGroup>
+                    </Children>
+                  </WidgetGroup>
+
+                  <!-- All three destructive actions share one row: the column
+                       is at its five-row height budget at the 420px floor, and
+                       they read as one group anyway — each throws away
+                       something this unit wrote to every connected drive.
+                       Cache drops the analysis (waveform, beatgrid, key);
+                       Cues drops the hot cues and memory cues saved back to
+                       the drive, handing those tracks to their rekordbox cues
+                       again; Meta drops the star ratings saved back to the
+                       drive, handing them to their rekordbox DJ Rating again.
+                       Widening the group is not an option at the 480px floor —
+                       the half-column is ~200px and the label needs its share
+                       — so the third button came out of the other two: 3 x
+                       48f is the same 144f the pair took, and 12px caps
+                       ("CACHE" is the longest at five) still clear the
+                       borders.
+                       Played (un-marks every played track) joined them as a
+                       fourth, 56f for its six caps, to free the column's
+                       fifth row for Decks. That takes the group to 200f,
+                       which the panel's ~370px column holds at 800x480 but
+                       the 480px floor does not: there the label gives up
+                       the difference. -->
+                  <WidgetGroup>
+                    <ObjectName>SettingsRow</ObjectName>
+                    <Layout>horizontal</Layout>
+                    <Size>0me,52f</Size>
+                    <Children>
+                      <Label>
+                        <ObjectName>SettingsRowLabel</ObjectName>
+                        <Text>Clear</Text>
+                        <Size>0me,0me</Size>
+                      </Label>
+                      <WidgetGroup>
+                        <ObjectName>SettingsSegmented</ObjectName>
+                        <Layout>horizontal</Layout>
+                        <Size>252f,40f</Size>
+                        <Children>
+                          <PushButton>
+                            <ObjectName>SettingsActionButton</ObjectName>
+                            <Size>68f,40f</Size>
+                            <NumberStates>1</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>Cache</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[Library],clear_cached_waveforms</ConfigKey>
+                              <EmitOnDownPress>true</EmitOnDownPress>
+                            </Connection>
+                          </PushButton>
+                          <PushButton>
+                            <ObjectName>SettingsActionButton</ObjectName>
+                            <Size>56f,40f</Size>
+                            <NumberStates>1</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>Cues</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[Library],clear_cue_overrides</ConfigKey>
+                              <EmitOnDownPress>true</EmitOnDownPress>
+                            </Connection>
+                          </PushButton>
+                          <PushButton>
+                            <ObjectName>SettingsActionButton</ObjectName>
+                            <Size>56f,40f</Size>
+                            <NumberStates>1</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>Meta</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[Library],clear_meta_overrides</ConfigKey>
+                              <EmitOnDownPress>true</EmitOnDownPress>
+                            </Connection>
+                          </PushButton>
+                          <PushButton>
+                            <ObjectName>SettingsActionButton</ObjectName>
+                            <Size>72f,40f</Size>
+                            <NumberStates>1</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>Played</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[Library],reset_played_tracks</ConfigKey>
+                              <EmitOnDownPress>true</EmitOnDownPress>
+                            </Connection>
+                          </PushButton>
+                        </Children>
+                      </WidgetGroup>
+                    </Children>
+                  </WidgetGroup>
+
+                  <!-- How many decks the unit offers ([BiteDJ],four_decks,
+                       owned and persisted by DeckLayer). 4 adds decks 3 and 4
+                       everywhere a deck is picked (FX routing, SOURCE, Xfader,
+                       Browse's related search), a waveform each on Play, and
+                       the top bar's per-side deck buttons, which move the
+                       controller's sides onto decks 3 and 4. 2 greys out while deck 3
+                       or 4 is playing ([BiteDJ],two_decks_enabled): hiding
+                       them would leave a deck playing that nothing can stop. -->
+                  <WidgetGroup>
+                    <ObjectName>SettingsRow</ObjectName>
+                    <Layout>horizontal</Layout>
+                    <Size>0me,52f</Size>
+                    <Children>
+                      <Label>
+                        <ObjectName>SettingsRowLabel</ObjectName>
+                        <Text>Decks</Text>
+                        <Size>0me,0me</Size>
+                      </Label>
+                      <WidgetGroup>
+                        <ObjectName>SettingsSegmented</ObjectName>
+                        <Layout>horizontal</Layout>
+                        <Size>120f,40f</Size>
+                        <Children>
+                          <WidgetGroup>
+                            <Layout>horizontal</Layout>
+                            <Size>0me,0me</Size>
+                            <Children>
+                              <Template src="skin:templates/setting_segment_button.xml">
+                                <SetVariable name="ObjectName">SettingsSegmentLeft</SetVariable>
+                                <SetVariable name="Text">2</SetVariable>
+                                <SetVariable name="ConfigKey">[BiteDJ],four_decks</SetVariable>
+                                <SetVariable name="Value">0</SetVariable>
+                              </Template>
+                            </Children>
+                            <Connection>
+                              <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                              <ConfigKey>[BiteDJ],two_decks_enabled</ConfigKey>
+                              <BindProperty>enabled</BindProperty>
+                            </Connection>
+                          </WidgetGroup>
+                          <Template src="skin:templates/setting_segment_button.xml">
+                            <SetVariable name="ObjectName">SettingsSegmentRight</SetVariable>
+                            <SetVariable name="Text">4</SetVariable>
+                            <SetVariable name="ConfigKey">[BiteDJ],four_decks</SetVariable>
+                            <SetVariable name="Value">1</SetVariable>
+                          </Template>
+                        </Children>
+                      </WidgetGroup>
+                    </Children>
+                  </WidgetGroup>
+
+                  <WidgetGroup>
+                    <ObjectName>SettingsSpacer</ObjectName>
+                    <Size>0me,0me</Size>
+                  </WidgetGroup>
+
+                </Children>
+              </WidgetGroup>
+
+                            </Children>
+              </WidgetGroup>
+
+              <!-- Spare height below the rows, not between them. -->
+              <WidgetGroup>
+                <Size>0me,0me</Size>
+              </WidgetGroup>
+            </Children>
+          </WidgetGroup>
+
+          <WidgetGroup trigger="[SettingsTab],midi">
+            <ObjectName>SettingsPanel</ObjectName>
+            <Layout>vertical</Layout>
+            <SizePolicy>me,me</SizePolicy>
+            <Children>
+
+              <Label>
+                <ObjectName>SettingsHeader</ObjectName>
+                <Text>Devices</Text>
+                <Size>0me,32f</Size>
+              </Label>
+
+              <ControllerList>
+                <ObjectName>ControllerList</ObjectName>
+                <SizePolicy>me,me</SizePolicy>
+              </ControllerList>
+
+              <WidgetGroup>
+                <ObjectName>SettingsRow</ObjectName>
+                <Layout>horizontal</Layout>
+                <Size>0me,56f</Size>
+                <Children>
+                  <Label>
+                    <ObjectName>SettingsRowLabel</ObjectName>
+                    <Text>Devices</Text>
+                    <Size>0me,0me</Size>
+                  </Label>
+                  <!-- Same arm pattern as System's Power button: while staged
+                       row toggles await commit ([Controllers],dirty), Rescan
+                       swaps for Apply/Cancel. -->
+                  <WidgetStack currentpage="[Controllers],dirty">
+                    <Size>260f,40f</Size>
+                    <Children>
+
+                      <PushButton>
+                        <ObjectName>SettingsActionButton</ObjectName>
+                        <Size>0me,40f</Size>
+                        <NumberStates>1</NumberStates>
+                        <State>
+                          <Number>0</Number>
+                          <Text>Rescan</Text>
+                        </State>
+                        <Connection>
+                          <ConfigKey>[Controllers],rescan</ConfigKey>
+                          <EmitOnDownPress>true</EmitOnDownPress>
+                        </Connection>
+                      </PushButton>
+
+                      <WidgetGroup>
+                        <Layout>horizontal</Layout>
+                        <SizePolicy>me,me</SizePolicy>
+                        <Children>
+                          <PushButton>
+                            <ObjectName>SettingsPrimaryButton</ObjectName>
+                            <Size>0me,40f</Size>
+                            <NumberStates>1</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>Apply</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[Controllers],apply</ConfigKey>
+                              <EmitOnDownPress>true</EmitOnDownPress>
+                            </Connection>
+                          </PushButton>
+                          <PushButton>
+                            <ObjectName>SettingsActionButton</ObjectName>
+                            <Size>0me,40f</Size>
+                            <NumberStates>1</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>Cancel</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[Controllers],revert</ConfigKey>
+                              <EmitOnDownPress>true</EmitOnDownPress>
+                            </Connection>
+                          </PushButton>
+                        </Children>
+                      </WidgetGroup>
+
+                    </Children>
+                  </WidgetStack>
+                </Children>
+              </WidgetGroup>
+
+              <WidgetGroup>
+                <ObjectName>SettingsSpacer</ObjectName>
+                <Size>0me,0me</Size>
+              </WidgetGroup>
+
+            </Children>
+          </WidgetGroup>
+
+          <!-- Three columns of five rows, not two of seven. The panel is
+               480x240 inside the tab bars at the 480x420 floor; fourteen rows
+               at the 48f that keeps a 40px control off the touch floor is five
+               per column, and five per column is three columns. Two columns of
+               the old label + toggle + XS/S/M/L strip needed 633px of width and
+               336px of height and got 480x240, which is why every row was
+               clipped on the right and squeezed to 34px tall.
+               Each column sizes to its widest label plus 24px of row padding
+               plus the 56f button: 144 + 142 + 169 = 455, leaving ~25px of
+               slack at the floor. COMMENT is the widest label on the page and
+               is what sets the third column — move it and the arithmetic
+               changes. Rows stay in the reading order they had. -->
+          <WidgetGroup trigger="[SettingsTab],columns">
+            <ObjectName>SettingsPanel</ObjectName>
+            <Layout>horizontal</Layout>
+            <SizePolicy>me,me</SizePolicy>
+            <Children>
+
+              <WidgetGroup>
+                <ObjectName>LibraryColumnsCol</ObjectName>
+                <Layout>vertical</Layout>
+                <SizePolicy>me,me</SizePolicy>
+                <Children>
+                  <Template src="skin:templates/library_column_row.xml">
+                    <SetVariable name="Label">#</SetVariable>
+                    <SetVariable name="SizeConfigKey">[Library],column_size_position</SetVariable>
+                  </Template>
+                  <Template src="skin:templates/library_column_row.xml">
+                    <SetVariable name="Label">Title</SetVariable>
+                    <SetVariable name="SizeConfigKey">[Library],column_size_title</SetVariable>
+                  </Template>
+                  <Template src="skin:templates/library_column_row.xml">
+                    <SetVariable name="Label">Artist</SetVariable>
+                    <SetVariable name="SizeConfigKey">[Library],column_size_artist</SetVariable>
+                  </Template>
+                  <Template src="skin:templates/library_column_row.xml">
+                    <SetVariable name="Label">Album</SetVariable>
+                    <SetVariable name="SizeConfigKey">[Library],column_size_album</SetVariable>
+                  </Template>
+                  <Template src="skin:templates/library_column_row.xml">
+                    <SetVariable name="Label">BPM</SetVariable>
+                    <SetVariable name="SizeConfigKey">[Library],column_size_bpm</SetVariable>
+                  </Template>
+                </Children>
+              </WidgetGroup>
+
+              <WidgetGroup>
+                <ObjectName>LibraryColumnsCol</ObjectName>
+                <Layout>vertical</Layout>
+                <SizePolicy>me,me</SizePolicy>
+                <Children>
+                  <!-- The Key row is library_column_row.xml plus one button:
+                       RB, filled while the library shows rekordbox's key for
+                       a track a scanned export knows ([Library],rekordbox_key,
+                       owned by Library, see RekordboxKeyDisplay), outlined
+                       while it shows the view's own key (file tags in Browse).
+                       Which key a deck plays with is the GRID page's RB|BITE,
+                       per track; this is only what the track list shows.
+                       "KEY" is the shortest label on the page, so the extra
+                       40f only widens the middle column by ~12px of the ~25px
+                       slack noted above. -->
+                  <WidgetGroup>
+                    <ObjectName>LibraryColumnRow</ObjectName>
+                    <Layout>horizontal</Layout>
+                    <Size>0me,48f</Size>
+                    <Children>
+                      <Label>
+                        <ObjectName>LibraryColumnRowLabel</ObjectName>
+                        <Text>Key</Text>
+                        <Size>0me,0me</Size>
+                      </Label>
+                      <PushButton>
+                        <ObjectName>RekordboxKeyButton</ObjectName>
+                        <Size>40f,40f</Size>
+                        <NumberStates>2</NumberStates>
+                        <State>
+                          <Number>0</Number>
+                          <Text>RB</Text>
+                        </State>
+                        <State>
+                          <Number>1</Number>
+                          <Text>RB</Text>
+                        </State>
+                        <Connection>
+                          <ConfigKey>[Library],rekordbox_key</ConfigKey>
+                          <EmitOnDownPress>true</EmitOnDownPress>
+                          <ButtonState>LeftButton</ButtonState>
+                        </Connection>
+                      </PushButton>
+                      <PushButton>
+                        <ObjectName>LibraryColumnSizeButton</ObjectName>
+                        <Size>56f,40f</Size>
+                        <NumberStates>5</NumberStates>
+                        <State>
+                          <Number>0</Number>
+                          <Text>OFF</Text>
+                        </State>
+                        <State>
+                          <Number>1</Number>
+                          <Text>XS</Text>
+                        </State>
+                        <State>
+                          <Number>2</Number>
+                          <Text>S</Text>
+                        </State>
+                        <State>
+                          <Number>3</Number>
+                          <Text>M</Text>
+                        </State>
+                        <State>
+                          <Number>4</Number>
+                          <Text>L</Text>
+                        </State>
+                        <Connection>
+                          <ConfigKey>[Library],column_size_key</ConfigKey>
+                          <EmitOnDownPress>true</EmitOnDownPress>
+                          <ButtonState>LeftButton</ButtonState>
+                        </Connection>
+                      </PushButton>
+                    </Children>
+                  </WidgetGroup>
+                  <Template src="skin:templates/library_column_row.xml">
+                    <SetVariable name="Label">Time</SetVariable>
+                    <SetVariable name="SizeConfigKey">[Library],column_size_duration</SetVariable>
+                  </Template>
+                  <Template src="skin:templates/library_column_row.xml">
+                    <SetVariable name="Label">Genre</SetVariable>
+                    <SetVariable name="SizeConfigKey">[Library],column_size_genre</SetVariable>
+                  </Template>
+                  <Template src="skin:templates/library_column_row.xml">
+                    <SetVariable name="Label">Year</SetVariable>
+                    <SetVariable name="SizeConfigKey">[Library],column_size_year</SetVariable>
+                  </Template>
+                  <Template src="skin:templates/library_column_row.xml">
+                    <SetVariable name="Label">Color</SetVariable>
+                    <SetVariable name="SizeConfigKey">[Library],column_size_color</SetVariable>
+                  </Template>
+                </Children>
+              </WidgetGroup>
+
+              <WidgetGroup>
+                <ObjectName>LibraryColumnsCol</ObjectName>
+                <Layout>vertical</Layout>
+                <SizePolicy>me,me</SizePolicy>
+                <Children>
+                  <Template src="skin:templates/library_column_row.xml">
+                    <SetVariable name="Label">Rating</SetVariable>
+                    <SetVariable name="SizeConfigKey">[Library],column_size_rating</SetVariable>
+                  </Template>
+                  <Template src="skin:templates/library_column_row.xml">
+                    <SetVariable name="Label">Played</SetVariable>
+                    <SetVariable name="SizeConfigKey">[Library],column_size_timesplayed</SetVariable>
+                  </Template>
+                  <Template src="skin:templates/library_column_row.xml">
+                    <SetVariable name="Label">Comment</SetVariable>
+                    <SetVariable name="SizeConfigKey">[Library],column_size_comment</SetVariable>
+                  </Template>
+
+                  <!-- Character priority: which regional glyph forms Han
+                       characters are drawn with (and, on a unit whose image has
+                       no CJK font, whether they are drawn at all). Japanese,
+                       Chinese and Korean share most of their code points but
+                       not their preferred shapes, so nothing in the text says
+                       which cut of Noto Sans CJK a track title wants — it has
+                       to be asked. Same control the CDJs call CHARACTER
+                       PRIORITY.
+
+                       On this page rather than General or System because both
+                       of those are at their row budget at the 420px floor, and
+                       it earns the place on meaning too: every row here is
+                       about what the track list shows, and this is the one that
+                       decides whether it can be read at all. It rides in the
+                       third column, under its three column rows; Match below
+                       takes the last of the five slots.
+
+                       Deliberately independent of the UI language: an English
+                       UI over a Japanese collection is an ordinary setup, and
+                       AUTO alone (which follows [Config],Locale) would render
+                       it with whatever forms the menu language implies. AUTO is
+                       the default and resolves ja/zh_CN/zh_TW/zh_HK/ko; it
+                       falls back to Japanese anywhere else, which is what this
+                       image was already showing via fontconfig.
+
+                       Cycles like the size buttons above it, and for the same
+                       geometry reason — five segments do not fit a 150px
+                       column. Applying it re-parses the skin (the font family
+                       is spliced into the stylesheet at parse time), so
+                       MixxxMainWindow waits for the taps to stop before it
+                       rebuilds: walking AUTO -> KR costs one rebuild, not
+                       four. -->
+                  <WidgetGroup>
+                    <ObjectName>CharPriorityRow</ObjectName>
+                    <Layout>horizontal</Layout>
+                    <Size>0me,48f</Size>
+                    <Children>
+                      <Label>
+                        <ObjectName>LibraryColumnRowLabel</ObjectName>
+                        <Text>Chars</Text>
+                        <Size>0me,0me</Size>
+                      </Label>
+                      <PushButton>
+                        <ObjectName>CharPriorityButton</ObjectName>
+                        <Size>56f,40f</Size>
+                        <NumberStates>5</NumberStates>
+                        <State>
+                          <Number>0</Number>
+                          <Text>Auto</Text>
+                        </State>
+                        <State>
+                          <Number>1</Number>
+                          <Text>JP</Text>
+                        </State>
+                        <State>
+                          <Number>2</Number>
+                          <Text>SC</Text>
+                        </State>
+                        <State>
+                          <Number>3</Number>
+                          <Text>TC</Text>
+                        </State>
+                        <State>
+                          <Number>4</Number>
+                          <Text>KR</Text>
+                        </State>
+                        <Connection>
+                          <ConfigKey>[BiteDJ],character_priority</ConfigKey>
+                          <EmitOnDownPress>true</EmitOnDownPress>
+                          <ButtonState>LeftButton</ButtonState>
+                        </Connection>
+                      </PushButton>
+                    </Children>
+                  </WidgetGroup>
+
+                  <!-- Harmonic match: while a deck holds a track, rows of
+                       tracks in a key that mixes with it turn green (the
+                       audible deck, else a playing one, else the one loaded
+                       last). KEY is the same key only; ±1 / ±2 widen it by
+                       that many steps round the Camelot wheel (same mode), and
+                       also take in the relative major/minor. Follows the
+                       deck's pitch-shifted key, not its file key. Played and missing tints win over
+                       it. Cycles like the rows above it, off [Library],key_match
+                       (HarmonicMatch::Mode). This fills the third column's
+                       fifth slot, so the page is now at its row budget. -->
+                  <WidgetGroup>
+                    <ObjectName>KeyMatchRow</ObjectName>
+                    <Layout>horizontal</Layout>
+                    <Size>0me,48f</Size>
+                    <Children>
+                      <Label>
+                        <ObjectName>LibraryColumnRowLabel</ObjectName>
+                        <Text>Match</Text>
+                        <Size>0me,0me</Size>
+                      </Label>
+                      <PushButton>
+                        <ObjectName>KeyMatchButton</ObjectName>
+                        <Size>56f,40f</Size>
+                        <NumberStates>4</NumberStates>
+                        <State>
+                          <Number>0</Number>
+                          <Text>Off</Text>
+                        </State>
+                        <State>
+                          <Number>1</Number>
+                          <Text>Key</Text>
+                        </State>
+                        <State>
+                          <Number>2</Number>
+                          <Text>±1</Text>
+                        </State>
+                        <State>
+                          <Number>3</Number>
+                          <Text>±2</Text>
+                        </State>
+                        <Connection>
+                          <ConfigKey>[Library],key_match</ConfigKey>
+                          <EmitOnDownPress>true</EmitOnDownPress>
+                          <ButtonState>LeftButton</ButtonState>
+                        </Connection>
+                      </PushButton>
+                    </Children>
+                  </WidgetGroup>
+
+                </Children>
+              </WidgetGroup>
+
+            </Children>
+          </WidgetGroup>
+
+          <WidgetGroup trigger="[SettingsTab],system">
+            <ObjectName>SettingsPanel</ObjectName>
+            <Layout>vertical</Layout>
+            <SizePolicy>me,me</SizePolicy>
+            <Children>
+
+              <Label>
+                <ObjectName>SettingsHeader</ObjectName>
+                <Text>USB Drives</Text>
+                <Size>0me,32f</Size>
+              </Label>
+
+              <UsbList>
+                <ObjectName>UsbList</ObjectName>
+                <SizePolicy>me,me</SizePolicy>
+              </UsbList>
+
+              <!-- One row carries everything on this page that isn't a drive:
+                   rotation and Power. The USB list is the reason: it is the
+                   page's only content that grows with the hardware (three
+                   slots), and at the 420px floor a second and third drive
+                   were pushing it into the rows below. Folding the old 72f
+                   Power row into this one buys the list ~72px.
+                   Night / Day used to sit here too; it moved to the Theme row
+                   below, next to the colours it changes.
+                   Rows are 68f/44f rather than the 52f/40f used elsewhere:
+                   Power is a destructive control and has to clear the 44px
+                   touch floor, and mixed heights in one row would have read as
+                   emphasis on the one control that deserves it least.
+                   68 is 44 plus everything #SettingsRow spends before its
+                   layout sees the height — 8px of margin-bottom and 8px of
+                   padding top and bottom. Qt's stylesheet box model takes all
+                   three off the widget's own geometry, so the 60f this used to
+                   be left a 36px content strip and the 44f controls lost their
+                   bottom border off the end of it. Any change to that padding
+                   or margin has to move this number with it. -->
+              <WidgetGroup>
+                <ObjectName>SettingsRow</ObjectName>
+                <Layout>horizontal</Layout>
+                <Size>0me,68f</Size>
+                <Children>
+                  <!-- Arming takes over the whole row instead of swapping a
+                       button in place (the pattern the Devices/Audio Apply rows
+                       use): at 64f the in-place page would have had to fit
+                       Confirm and Cancel in the width of one small button, well
+                       under the touch floor for a pair where the wrong tap
+                       powers the unit off mid-set. Taking the row also puts the
+                       question where the DJ is already looking. -->
+                  <WidgetStack currentpage="[System],shutdown_arm">
+                    <SizePolicy>me,me</SizePolicy>
+                    <Children>
+
+                      <WidgetGroup>
+                        <Layout>horizontal</Layout>
+                        <SizePolicy>me,me</SizePolicy>
+                        <Children>
+                          <Label>
+                            <ObjectName>SettingsRowLabel</ObjectName>
+                            <Text>Screen</Text>
+                            <Size>0me,0me</Size>
+                          </Label>
+                          <WidgetGroup>
+                            <ObjectName>ScreenRotSegmented</ObjectName>
+                            <Layout>horizontal</Layout>
+                            <Size>132f,44f</Size>
+                            <Children>
+                              <Template src="skin:templates/setting_segment_button.xml">
+                                <SetVariable name="ObjectName">SettingsSegmentLeft</SetVariable>
+                                <SetVariable name="Text">0°</SetVariable>
+                                <SetVariable name="ConfigKey">[BiteDJ],screen_rotation</SetVariable>
+                                <SetVariable name="Value">0</SetVariable>
+                              </Template>
+                              <Template src="skin:templates/setting_segment_button.xml">
+                                <SetVariable name="ObjectName">SettingsSegmentRight</SetVariable>
+                                <SetVariable name="Text">180°</SetVariable>
+                                <SetVariable name="ConfigKey">[BiteDJ],screen_rotation</SetVariable>
+                                <SetVariable name="Value">180</SetVariable>
+                              </Template>
+                            </Children>
+                          </WidgetGroup>
+                          <!-- Wider than the gap above: Power is not part of
+                               the screen group and must not read as a third
+                               segment of it. -->
+                          <WidgetGroup>
+                            <Size>16f,0me</Size>
+                          </WidgetGroup>
+                          <PushButton>
+                            <ObjectName>SettingsActionButton</ObjectName>
+                            <Size>64f,44f</Size>
+                            <NumberStates>1</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>Power</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[System],shutdown_arm</ConfigKey>
+                              <EmitOnDownPress>true</EmitOnDownPress>
+                              <Transform><IsEqual>1</IsEqual></Transform>
+                            </Connection>
+                          </PushButton>
+                        </Children>
+                      </WidgetGroup>
+
+                      <WidgetGroup>
+                        <Layout>horizontal</Layout>
+                        <SizePolicy>me,me</SizePolicy>
+                        <Children>
+                          <Label>
+                            <ObjectName>SettingsRowLabel</ObjectName>
+                            <Text>Shut Down?</Text>
+                            <Size>0me,0me</Size>
+                          </Label>
+                          <PushButton>
+                            <ObjectName>SettingsDangerButton</ObjectName>
+                            <Size>120f,44f</Size>
+                            <NumberStates>1</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>Confirm</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[System],shutdown</ConfigKey>
+                              <EmitOnDownPress>true</EmitOnDownPress>
+                              <Transform><IsEqual>1</IsEqual></Transform>
+                            </Connection>
+                          </PushButton>
+                          <WidgetGroup>
+                            <Size>12f,0me</Size>
+                          </WidgetGroup>
+                          <PushButton>
+                            <ObjectName>SettingsActionButton</ObjectName>
+                            <Size>120f,44f</Size>
+                            <NumberStates>1</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>Cancel</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[System],shutdown_arm</ConfigKey>
+                              <EmitOnDownPress>true</EmitOnDownPress>
+                              <Transform><IsEqual>0</IsEqual></Transform>
+                            </Connection>
+                          </PushButton>
+                        </Children>
+                      </WidgetGroup>
+
+                    </Children>
+                  </WidgetStack>
+                </Children>
+              </WidgetGroup>
+
+              <!-- Theme: the shipped and imported themes as chips, a colour
+                   strip for any main colour (the other theme colours are
+                   derived from it, SkinTheme), and Import, which copies
+                   themes from <stick>/BiteDJ/themes on any mounted USB drive.
+                   A change rebuilds the skin, like the waveform layout.
+                   Night / Day lives here too, so everything that sets how the
+                   screen looks is in one row, under rotation. The USB list
+                   above scrolls, so this row costs it height, not drives. -->
+              <WidgetGroup>
+                <ObjectName>ThemeRow</ObjectName>
+                <Layout>horizontal</Layout>
+                <Size>0me,56f</Size>
+                <Children>
+                  <Label>
+                    <ObjectName>SettingsRowLabel</ObjectName>
+                    <Text>Theme</Text>
+                    <Size>64f,0me</Size>
+                  </Label>
+                  <ThemePicker>
+                    <ObjectName>ThemePicker</ObjectName>
+                    <Size>0me,40f</Size>
+                  </ThemePicker>
+                  <AccentPicker>
+                    <ObjectName>AccentPicker</ObjectName>
+                    <Size>128f,40f</Size>
+                  </AccentPicker>
+                  <!-- Night / Day (high contrast for daylight) sits with the
+                       colours: both decide how the screen looks. -->
+                  <WidgetGroup>
+                    <ObjectName>ScreenModeSegmented</ObjectName>
+                    <Layout>horizontal</Layout>
+                    <Size>120f,40f</Size>
+                    <Children>
+                      <Template src="skin:templates/setting_segment_button.xml">
+                        <SetVariable name="ObjectName">SettingsSegmentLeft</SetVariable>
+                        <SetVariable name="Text">Night</SetVariable>
+                        <SetVariable name="ConfigKey">[BiteDJ],high_contrast</SetVariable>
+                        <SetVariable name="Value">0</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/setting_segment_button.xml">
+                        <SetVariable name="ObjectName">SettingsSegmentRight</SetVariable>
+                        <SetVariable name="Text">Day</SetVariable>
+                        <SetVariable name="ConfigKey">[BiteDJ],high_contrast</SetVariable>
+                        <SetVariable name="Value">1</SetVariable>
+                      </Template>
+                    </Children>
+                  </WidgetGroup>
+                  <PushButton>
+                    <ObjectName>SettingsActionButton</ObjectName>
+                    <Size>64f,40f</Size>
+                    <NumberStates>1</NumberStates>
+                    <State>
+                      <Number>0</Number>
+                      <Text>Import</Text>
+                    </State>
+                    <Connection>
+                      <ConfigKey>[BiteDJ],theme_import</ConfigKey>
+                      <EmitOnDownPress>true</EmitOnDownPress>
+                    </Connection>
+                  </PushButton>
+                </Children>
+              </WidgetGroup>
+
+              <!-- Factory reset shares the footer with the version label
+                   instead of taking a row of its own: the Screen/Power row
+                   above has no width left (see its comment), and a fourth
+                   68f row would cost the USB list another drive row at the
+                   420px floor. This one is 52f where the bare label was 34f,
+                   so the list gives up 18px. Next to the version is also
+                   where the question belongs: both are about the unit, not
+                   the mix.
+                   Same arm pattern as Power: the button only arms, and the
+                   row turns into the question with Confirm and Cancel at
+                   full touch size. Both Reset and Confirm grey out through
+                   [System],factory_reset_enabled while any deck or sampler
+                   plays or a recording runs, because the reset restarts
+                   Mixxx; SystemSettings also takes the question down if a
+                   deck starts while it is up. -->
+              <WidgetGroup>
+                <ObjectName>SettingsFooterRow</ObjectName>
+                <Layout>horizontal</Layout>
+                <Size>0me,52f</Size>
+                <Children>
+                  <WidgetStack currentpage="[System],factory_reset_arm">
+                    <SizePolicy>me,me</SizePolicy>
+                    <Children>
+
+                      <WidgetGroup>
+                        <Layout>horizontal</Layout>
+                        <SizePolicy>me,me</SizePolicy>
+                        <Children>
+                          <VersionLabel>
+                            <ObjectName>SettingsVersionLabel</ObjectName>
+                            <Alignment>center</Alignment>
+                            <Size>0me,0me</Size>
+                          </VersionLabel>
+                          <PushButton>
+                            <ObjectName>SettingsActionButton</ObjectName>
+                            <Size>96f,44f</Size>
+                            <NumberStates>1</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>Reset</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[System],factory_reset_arm</ConfigKey>
+                              <EmitOnDownPress>true</EmitOnDownPress>
+                              <Transform><IsEqual>1</IsEqual></Transform>
+                            </Connection>
+                            <Connection>
+                              <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                              <ConfigKey>[System],factory_reset_enabled</ConfigKey>
+                              <BindProperty>enabled</BindProperty>
+                            </Connection>
+                          </PushButton>
+                        </Children>
+                      </WidgetGroup>
+
+                      <WidgetGroup>
+                        <Layout>horizontal</Layout>
+                        <SizePolicy>me,me</SizePolicy>
+                        <Children>
+                          <Label>
+                            <ObjectName>SettingsRowLabel</ObjectName>
+                            <Text>Reset All?</Text>
+                            <Size>0me,0me</Size>
+                          </Label>
+                          <PushButton>
+                            <ObjectName>SettingsDangerButton</ObjectName>
+                            <Size>120f,44f</Size>
+                            <NumberStates>1</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>Confirm</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[System],factory_reset</ConfigKey>
+                              <EmitOnDownPress>true</EmitOnDownPress>
+                              <Transform><IsEqual>1</IsEqual></Transform>
+                            </Connection>
+                            <Connection>
+                              <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                              <ConfigKey>[System],factory_reset_enabled</ConfigKey>
+                              <BindProperty>enabled</BindProperty>
+                            </Connection>
+                          </PushButton>
+                          <WidgetGroup>
+                            <Size>12f,0me</Size>
+                          </WidgetGroup>
+                          <PushButton>
+                            <ObjectName>SettingsActionButton</ObjectName>
+                            <Size>120f,44f</Size>
+                            <NumberStates>1</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>Cancel</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[System],factory_reset_arm</ConfigKey>
+                              <EmitOnDownPress>true</EmitOnDownPress>
+                              <Transform><IsEqual>0</IsEqual></Transform>
+                            </Connection>
+                          </PushButton>
+                        </Children>
+                      </WidgetGroup>
+
+                    </Children>
+                  </WidgetStack>
+                </Children>
+              </WidgetGroup>
+
+            </Children>
+          </WidgetGroup>
+
+          <!-- Appended in arrival order so the existing stack child indices are
+               stable (general=0, midi=1, columns=2, system=3, audio=4).
+               ControllerSettings hardcodes the Devices/midi panel as child 1;
+               keep it that way. The EQ panel used to be child 5 and now lives
+               on the top-level Levels tab, so a mixxx.cfg carried over from
+               before that move holds [SettingsTab],current=5 — out of range,
+               which QStackedWidget ignores, so Settings opens on General with
+               no sub-tab lit until the first tap. -->
+          <WidgetGroup trigger="[SettingsTab],audio">
+            <ObjectName>SettingsPanel</ObjectName>
+            <Layout>vertical</Layout>
+            <SizePolicy>me,me</SizePolicy>
+            <Children>
+
+              <Label>
+                <ObjectName>SettingsHeader</ObjectName>
+                <Text>Outputs</Text>
+                <Size>0me,32f</Size>
+              </Label>
+
+              <!-- Size to content (me,min), NOT me,me: the panel is AlignTop and
+                   the trailing spacer already expands. If this list also expanded,
+                   a tight vertical budget (480x420 floor) would squeeze it below
+                   its 3x56px content and the non-shrinkable rows would spill out
+                   the bottom, letting the Rescan row overlap the Headphones row. -->
+              <AudioDeviceList>
+                <ObjectName>AudioDeviceList</ObjectName>
+                <SizePolicy>me,min</SizePolicy>
+              </AudioDeviceList>
+
+              <!-- Paired on one line, not stacked. The Audio panel already
+                   sits at its vertical budget: the device list alone wants
+                   3x60px and the sub-page has ~266px between the sub-tab bar
+                   and the version label, so a fourth full-width row pushes the
+                   list into overlapping itself (the same squeeze the
+                   AudioDeviceList SizePolicy comment above warns about). The
+                   screen is 800px wide and this line was using half of it, so
+                   Priority takes the free half and the panel's height is
+                   unchanged. -->
+              <WidgetGroup>
+                <ObjectName>AudioActionRow</ObjectName>
+                <Layout>horizontal</Layout>
+                <Size>0me,64f</Size>
+                <Children>
+
+                  <!-- Latency vs quality. One tap moves the sample rate and the
+                       audio buffer size together, because on this box they are not
+                       independent choices: Latency is 44.1 kHz with a 256-frame
+                       period (5.8 ms) for tight jog/scratch response, Quality is
+                       48 kHz with a 1024-frame period (21.3 ms) for headroom
+                       against underruns on a loaded Pi. Staged like bus cycling —
+                       both halves only reach the hardware on Apply below, which is
+                       also what keeps this off the reconfigure path while a deck
+                       plays. The hint mirrors [AudioDevices],latency_mode rather
+                       than restating the segment, so page 2 (Custom) stays honest
+                       about a soundconfig.xml that matches neither preset. -->
+                  <WidgetGroup>
+                    <ObjectName>SettingsRow</ObjectName>
+                    <Layout>horizontal</Layout>
+                    <SizePolicy>me,me</SizePolicy>
+                    <Children>
+                      <Label>
+                        <ObjectName>SettingsRowLabel</ObjectName>
+                        <Text>Priority</Text>
+                        <Size>0me,0me</Size>
+                      </Label>
+                      <!-- Width-flexible on purpose: this is the first thing
+                           that should give way when the shared line runs out of
+                           width. A fixed width here holds 120px at the 480px
+                           floor and the pinned segment control then overlaps it. -->
+                      <WidgetStack currentpage="[AudioDevices],latency_mode">
+                        <Size>0me,0me</Size>
+                        <Children>
+                          <Label>
+                            <ObjectName>SettingsRowHint</ObjectName>
+                            <Text>48 kHz · 21 ms</Text>
+                            <Size>0me,0me</Size>
+                          </Label>
+                          <Label>
+                            <ObjectName>SettingsRowHint</ObjectName>
+                            <Text>44.1 kHz · 6 ms</Text>
+                            <Size>0me,0me</Size>
+                          </Label>
+                          <Label>
+                            <ObjectName>SettingsRowHint</ObjectName>
+                            <Text>Custom</Text>
+                            <Size>0me,0me</Size>
+                          </Label>
+                        </Children>
+                      </WidgetStack>
+                      <WidgetGroup>
+                        <ObjectName>SettingsSegmented</ObjectName>
+                        <Layout>horizontal</Layout>
+                        <Size>176f,40f</Size>
+                        <!-- Two rows share this line, so it can run out of width
+                             at the 480px-wide floor and Qt compresses children
+                             past their size hint to fit. Pin both controls (a QSS
+                             min-width does not constrain these layouts) so the
+                             flexible hint and row labels are what yields; without
+                             it the QUALITY segment is clipped off the panel and
+                             the preset becomes unselectable. -->
+                        <MinimumSize>150,40</MinimumSize>
+                        <Children>
+                          <Template src="skin:templates/setting_segment_button.xml">
+                            <SetVariable name="ObjectName">SettingsSegmentLeft</SetVariable>
+                            <SetVariable name="Text">Latency</SetVariable>
+                            <SetVariable name="ConfigKey">[AudioDevices],latency_mode</SetVariable>
+                            <SetVariable name="Value">1</SetVariable>
+                          </Template>
+                          <Template src="skin:templates/setting_segment_button.xml">
+                            <SetVariable name="ObjectName">SettingsSegmentRight</SetVariable>
+                            <SetVariable name="Text">Quality</SetVariable>
+                            <SetVariable name="ConfigKey">[AudioDevices],latency_mode</SetVariable>
+                            <SetVariable name="Value">0</SetVariable>
+                          </Template>
+                        </Children>
+                      </WidgetGroup>
+                    </Children>
+                  </WidgetGroup>
+
+                  <WidgetGroup>
+                    <ObjectName>SettingsRow</ObjectName>
+                    <Layout>horizontal</Layout>
+                    <SizePolicy>me,me</SizePolicy>
+                    <Children>
+                      <Label>
+                        <ObjectName>SettingsRowLabel</ObjectName>
+                        <Text>Devices</Text>
+                        <Size>0me,0me</Size>
+                      </Label>
+                      <!-- Same arm pattern as System's Power button: while staged bus
+                           cycling awaits commit ([AudioDevices],dirty), Rescan
+                           swaps for Apply/Cancel. -->
+                      <WidgetStack currentpage="[AudioDevices],dirty">
+                        <Size>220f,44f</Size>
+                        <MinimumSize>200,44</MinimumSize>
+                        <Children>
+
+                          <PushButton>
+                            <ObjectName>SettingsActionButton</ObjectName>
+                            <Size>0me,44f</Size>
+                            <NumberStates>1</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>Rescan</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[AudioDevices],rescan</ConfigKey>
+                              <EmitOnDownPress>true</EmitOnDownPress>
+                            </Connection>
+                            <!-- Rescan tears every device down and re-opens it, so
+                                 it cuts a running deck just like Apply does. Same
+                                 playback gate. -->
+                            <Connection>
+                              <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                              <ConfigKey>[AudioDevices],reconfigure_enabled</ConfigKey>
+                              <BindProperty>enabled</BindProperty>
+                            </Connection>
+                          </PushButton>
+
+                          <WidgetGroup>
+                            <Layout>horizontal</Layout>
+                            <SizePolicy>me,me</SizePolicy>
+                            <Children>
+                              <PushButton>
+                                <ObjectName>SettingsPrimaryButton</ObjectName>
+                                <Size>0me,44f</Size>
+                                <NumberStates>1</NumberStates>
+                                <State>
+                                  <Number>0</Number>
+                                  <Text>Apply</Text>
+                                </State>
+                                <Connection>
+                                  <ConfigKey>[AudioDevices],apply</ConfigKey>
+                                  <EmitOnDownPress>true</EmitOnDownPress>
+                                </Connection>
+                                <!-- Applying closes and re-opens every device, so
+                                     it silences a running deck for seconds. Bind
+                                     enabled to reconfigure_enabled (0 while any
+                                     deck plays): a disabled WWidget never
+                                     synthesizes touch -> mouse, so the tap is
+                                     swallowed and the button paints greyed. Cancel
+                                     stays live so the staged change can still be
+                                     discarded. -->
+                                <Connection>
+                                  <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                                  <ConfigKey>[AudioDevices],reconfigure_enabled</ConfigKey>
+                                  <BindProperty>enabled</BindProperty>
+                                </Connection>
+                              </PushButton>
+                              <PushButton>
+                                <ObjectName>SettingsActionButton</ObjectName>
+                                <Size>0me,44f</Size>
+                                <NumberStates>1</NumberStates>
+                                <State>
+                                  <Number>0</Number>
+                                  <Text>Cancel</Text>
+                                </State>
+                                <Connection>
+                                  <ConfigKey>[AudioDevices],revert</ConfigKey>
+                                  <EmitOnDownPress>true</EmitOnDownPress>
+                                </Connection>
+                              </PushButton>
+                            </Children>
+                          </WidgetGroup>
+
+                        </Children>
+                      </WidgetStack>
+                    </Children>
+                  </WidgetGroup>
+
+                </Children>
+              </WidgetGroup>
+
+              <WidgetGroup>
+                <ObjectName>SettingsSpacer</ObjectName>
+                <Size>0me,0me</Size>
+              </WidgetGroup>
+
+            </Children>
+          </WidgetGroup>
+
+        </Children>
+      </WidgetStack>
+
+      <Template src="skin:templates/deck_pair.xml">
+        <SetVariable name="height">80max</SetVariable>
+      </Template>
+    </Children>
+  </WidgetGroup>
+</Template>

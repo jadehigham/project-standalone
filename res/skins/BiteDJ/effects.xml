@@ -1,0 +1,749 @@
+<!--
+  The Overview panel to the right of the waveforms. Two pages behind an
+  FX / KEY tab bar, so both control sets get the full panel instead of
+  sharing it:
+
+  FX  — single-column BeatFX for [EffectRack1_EffectUnit1_Effect1]. The
+        header pins the effect picker, deck routing, mix meter, and
+        Active toggle; below it a drag-scrollable list exposes every
+        loaded parameter: Beats-typed bucket pickers first
+        (templates/effect_param_row.xml), then button parameters such as
+        Quantize and Triplets (effect_button_param_row.xml), then the
+        remaining knobs (effect_knob_param_row.xml).
+
+  KEY — one stacked block per deck (deck 1 top, deck 2 bottom) with the
+        current key, +/-1 and +/-2 semitone nudges, and a reset (see
+        templates/keyfx_deck_row.xml). With four decks, the two blocks are
+        the two decks the controller drives, left side's on top.
+
+  GRID— the beat grid editor for one deck at a time, picked by the 1 / 2
+        tabs on the page itself (see templates/grid_deck_page.xml). One
+        deck at a time because the editor needs full-width buttons: two
+        decks of nudge / set / BPM / scale controls do not fit this
+        panel at a touchable size, and a grid is corrected for the deck
+        you are cueing, not for both at once.
+
+  With four decks on ([BiteDJ],four_decks) the FX routing row gains 3 and 4,
+  GRID has pages for decks 3 and 4 (its tabs show the pair the controller
+  drives). The per-side deck toggles that move the controller between
+  decks live at the ends of the top bar (topbar.xml); DeckLayer also moves an open
+  GRID page to the deck its side now drives.
+
+  [FxPanel],current selects the page; [FxPanel],fx / [FxPanel],key /
+  [FxPanel],grid are the per-page triggers the tab buttons write, and
+  [Skin],grid_deck / grid_deck1 .. grid_deck4 do the same for the deck
+  inside the GRID page. All are created by the skin parser. None are
+  persisted — the panel opens on FX, on deck 1, every launch.
+-->
+<Template>
+  <!--
+    Fixed width, not a minimum. A minimum let each page widen the panel to
+    whatever its buttons and labels asked for, so the waveforms beside it
+    jumped on every FX / KEY / GRID switch, and again when GRID flipped
+    between RB's read-only note and BITE's edit buttons. 224px is what the
+    widest page, GRID under BITE, needs to lay out unsquashed (its deck bar
+    and button rows); the other pages fit inside it.
+  -->
+  <WidgetGroup>
+    <ObjectName>BeatFX_Container</ObjectName>
+    <Layout>vertical</Layout>
+    <Size>224f,0me</Size>
+    <Children>
+
+      <WidgetGroup>
+        <ObjectName>FxPanel_TabBar</ObjectName>
+        <Layout>horizontal</Layout>
+        <Size>0me,36f</Size>
+        <Children>
+          <!-- Select-only, not toggles: always emit 1 on press (never 0),
+               so tapping the already-active tab is a no-op. -->
+          <PushButton>
+            <ObjectName>FxPanel_TabFx</ObjectName>
+            <Size>0me,36f</Size>
+            <NumberStates>2</NumberStates>
+            <State>
+              <Number>0</Number>
+              <Text>FX</Text>
+            </State>
+            <State>
+              <Number>1</Number>
+              <Text>FX</Text>
+            </State>
+            <LeftClickIsPushButton>true</LeftClickIsPushButton>
+            <Connection>
+              <ConfigKey>[FxPanel],fx</ConfigKey>
+              <EmitOnDownPress>true</EmitOnDownPress>
+            </Connection>
+          </PushButton>
+          <PushButton>
+            <ObjectName>FxPanel_TabKey</ObjectName>
+            <Size>0me,36f</Size>
+            <NumberStates>2</NumberStates>
+            <State>
+              <Number>0</Number>
+              <Text>Key</Text>
+            </State>
+            <State>
+              <Number>1</Number>
+              <Text>Key</Text>
+            </State>
+            <LeftClickIsPushButton>true</LeftClickIsPushButton>
+            <Connection>
+              <ConfigKey>[FxPanel],key</ConfigKey>
+              <EmitOnDownPress>true</EmitOnDownPress>
+            </Connection>
+          </PushButton>
+          <PushButton>
+            <ObjectName>FxPanel_TabGrid</ObjectName>
+            <Size>0me,36f</Size>
+            <NumberStates>2</NumberStates>
+            <State>
+              <Number>0</Number>
+              <Text>Grid</Text>
+            </State>
+            <State>
+              <Number>1</Number>
+              <Text>Grid</Text>
+            </State>
+            <LeftClickIsPushButton>true</LeftClickIsPushButton>
+            <Connection>
+              <ConfigKey>[FxPanel],grid</ConfigKey>
+              <EmitOnDownPress>true</EmitOnDownPress>
+            </Connection>
+          </PushButton>
+        </Children>
+      </WidgetGroup>
+
+      <!--
+        Ignored vertical policy on purpose. WWidgetStack forwards its
+        minimumSizeHint to the *current* page, so pages of unequal height
+        re-drive the Overview's vertical layout on every switch: the FX page
+        (its header + a parameter row) asks for more than KEY, which stole
+        ~5px off the deck strip and made the bottom of the screen jump
+        between FX and KEY — and again whenever an effect with a bucket row
+        was loaded. Ignored drops the stack out of the minimum-height
+        calculation, so this fixed-width side panel is sized purely by the
+        waveform column beside it. Pages are AlignTop, so content that
+        outgrows the panel packs from the top instead of shoving the rest of
+        the layout around.
+      -->
+      <WidgetStack currentpage="[FxPanel],current">
+        <ObjectName>FxPanel_Stack</ObjectName>
+        <SizePolicy>me,i</SizePolicy>
+        <Children>
+
+          <WidgetGroup trigger="[FxPanel],fx">
+            <ObjectName>FxPanel_Page</ObjectName>
+            <Layout>vertical</Layout>
+            <SizePolicy>me,me</SizePolicy>
+            <Children>
+
+              <WidgetGroup>
+                <ObjectName>BeatFX_Header</ObjectName>
+                <Layout>vertical</Layout>
+                <Size>0me,min</Size>
+                <Children>
+
+                  <EffectSelector>
+                    <ObjectName>EffectSelector</ObjectName>
+                    <EffectRack>1</EffectRack>
+                    <EffectUnit>1</EffectUnit>
+                    <Effect>1</Effect>
+                    <Elide>right</Elide>
+                    <Size>0me,32f</Size>
+                  </EffectSelector>
+
+                  <WidgetGroup>
+                    <ObjectName>BeatFX_DeckRouting</ObjectName>
+                    <Layout>horizontal</Layout>
+                    <Size>0me,48f</Size>
+                    <Children>
+                      <PushButton>
+                        <ObjectName>BeatFX_DeckAssign1</ObjectName>
+                        <Size>0me,40f</Size>
+                        <NumberStates>2</NumberStates>
+                        <State>
+                          <Number>0</Number>
+                          <Text>1</Text>
+                        </State>
+                        <State>
+                          <Number>1</Number>
+                          <Text>1</Text>
+                        </State>
+                        <Connection>
+                          <ConfigKey>[EffectRack1_EffectUnit1],group_[Channel1]_enable</ConfigKey>
+                          <ConnectValueToWidget>true</ConnectValueToWidget>
+                        </Connection>
+                      </PushButton>
+                      <PushButton>
+                        <ObjectName>BeatFX_DeckAssign2</ObjectName>
+                        <Size>0me,40f</Size>
+                        <NumberStates>2</NumberStates>
+                        <State>
+                          <Number>0</Number>
+                          <Text>2</Text>
+                        </State>
+                        <State>
+                          <Number>1</Number>
+                          <Text>2</Text>
+                        </State>
+                        <Connection>
+                          <ConfigKey>[EffectRack1_EffectUnit1],group_[Channel2]_enable</ConfigKey>
+                          <ConnectValueToWidget>true</ConnectValueToWidget>
+                        </Connection>
+                      </PushButton>
+                      <!-- Deck 3: only with four decks. -->
+                      <WidgetGroup>
+                        <Layout>horizontal</Layout>
+                        <Size>0me,40f</Size>
+                        <Children>
+                          <PushButton>
+                            <ObjectName>BeatFX_DeckAssign3</ObjectName>
+                            <Size>0me,40f</Size>
+                            <NumberStates>2</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>3</Text>
+                            </State>
+                            <State>
+                              <Number>1</Number>
+                              <Text>3</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[EffectRack1_EffectUnit1],group_[Channel3]_enable</ConfigKey>
+                              <ConnectValueToWidget>true</ConnectValueToWidget>
+                            </Connection>
+                          </PushButton>
+                        </Children>
+                        <Connection>
+                          <ConfigKey>[BiteDJ],four_decks</ConfigKey>
+                          <BindProperty>visible</BindProperty>
+                        </Connection>
+                      </WidgetGroup>
+                      <!-- Deck 4: only with four decks. -->
+                      <WidgetGroup>
+                        <Layout>horizontal</Layout>
+                        <Size>0me,40f</Size>
+                        <Children>
+                          <PushButton>
+                            <ObjectName>BeatFX_DeckAssign4</ObjectName>
+                            <Size>0me,40f</Size>
+                            <NumberStates>2</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>4</Text>
+                            </State>
+                            <State>
+                              <Number>1</Number>
+                              <Text>4</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[EffectRack1_EffectUnit1],group_[Channel4]_enable</ConfigKey>
+                              <ConnectValueToWidget>true</ConnectValueToWidget>
+                            </Connection>
+                          </PushButton>
+                        </Children>
+                        <Connection>
+                          <ConfigKey>[BiteDJ],four_decks</ConfigKey>
+                          <BindProperty>visible</BindProperty>
+                        </Connection>
+                      </WidgetGroup>
+                      <PushButton>
+                        <ObjectName>BeatFX_ActiveToggle</ObjectName>
+                        <Size>0me,40f</Size>
+                        <NumberStates>2</NumberStates>
+                        <State>
+                          <Number>0</Number>
+                          <Text>Off</Text>
+                        </State>
+                        <State>
+                          <Number>1</Number>
+                          <Text>Active</Text>
+                        </State>
+                        <Connection>
+                          <ConfigKey>[EffectRack1_EffectUnit1_Effect1],enabled</ConfigKey>
+                          <ConnectValueToWidget>true</ConnectValueToWidget>
+                        </Connection>
+                      </PushButton>
+                    </Children>
+                  </WidgetGroup>
+
+                  <WidgetGroup>
+                    <ObjectName>BeatFX_WetRow</ObjectName>
+                    <Layout>horizontal</Layout>
+                    <!-- 24 = 6 gap under the routing buttons + 16 row + 2;
+                         at 16f the label sat flush against them. -->
+                    <Size>0me,24f</Size>
+                    <Children>
+                      <Label>
+                        <ObjectName>BeatFX_MixLabel</ObjectName>
+                        <Text>Mix</Text>
+                        <Size>28f,me</Size>
+                      </Label>
+                      <VuMeter>
+                        <ObjectName>BeatFX_MixMeter</ObjectName>
+                        <Size>0me,10f</Size>
+                        <PathBack scalemode="STRETCH"><Variable name="theme_icons"/>/effect_meter_bg.png</PathBack>
+                        <PathVu scalemode="STRETCH"><Variable name="theme_icons"/>/effect_meter_fg.png</PathVu>
+                        <Horizontal>true</Horizontal>
+                        <PeakHoldSize>0</PeakHoldSize>
+                        <PeakHoldTime>0</PeakHoldTime>
+                        <PeakFallTime>0</PeakFallTime>
+                        <PeakFallStep>0</PeakFallStep>
+                        <Connection>
+                          <ConfigKey>[EffectRack1_EffectUnit1],mix</ConfigKey>
+                        </Connection>
+                      </VuMeter>
+                    </Children>
+                  </WidgetGroup>
+
+                </Children>
+              </WidgetGroup>
+
+              <!--
+                Parameter list, drag-scrollable (ContentDragScroller) so an
+                effect can expose all of its parameters below the pinned
+                header. Mixxx allocates kDefaultMaxParameters (16) knob and
+                16 button parameter slots per effect; every row collapses
+                when its slot isn't loaded, so the list packs from the top.
+                Order: Beats-typed buckets first (what the controller's Beat
+                buttons step), then button parameters (Quantize / Triplets
+                modify the beat division right above them), then the
+                remaining knobs.
+
+                The rows address slots by index only, so a controller with
+                finer parameter controls can drive the same parameterN /
+                button_parameterN / parameterN_beat_period controls and the
+                list follows.
+              -->
+              <Scrollable>
+                <ObjectName>BeatFX_Parameters</ObjectName>
+                <!-- Expanding, not MinimumExpanding: the list's full height
+                     must never be the floor, or the page would outgrow the
+                     panel instead of scrolling. -->
+                <SizePolicy>e,e</SizePolicy>
+                <WidgetResizable>true</WidgetResizable>
+                <DragScroll>true</DragScroll>
+                <ScrollToTopOn>[EffectRack1_EffectUnit1_Effect1],loaded_effect</ScrollToTopOn>
+                <HorizontalScrollBarPolicy>off</HorizontalScrollBarPolicy>
+                <Children>
+                  <WidgetGroup>
+                    <ObjectName>BeatFX_ParameterList</ObjectName>
+                    <Layout>vertical</Layout>
+                    <SizePolicy>me,min</SizePolicy>
+                    <Children>
+                      <Template src="skin:templates/effect_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">1</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">2</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">3</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">4</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">5</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">6</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">7</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">8</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">9</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">10</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">11</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">12</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">13</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">14</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">15</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">16</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_button_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">1</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_button_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">2</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_button_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">3</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_button_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">4</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_button_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">5</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_button_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">6</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_button_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">7</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_button_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">8</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_button_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">9</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_button_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">10</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_button_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">11</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_button_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">12</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_button_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">13</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_button_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">14</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_button_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">15</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_button_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">16</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_knob_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">1</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_knob_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">2</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_knob_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">3</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_knob_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">4</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_knob_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">5</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_knob_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">6</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_knob_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">7</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_knob_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">8</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_knob_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">9</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_knob_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">10</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_knob_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">11</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_knob_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">12</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_knob_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">13</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_knob_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">14</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_knob_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">15</SetVariable>
+                      </Template>
+                      <Template src="skin:templates/effect_knob_param_row.xml">
+                        <SetVariable name="rack">1</SetVariable>
+                        <SetVariable name="unit">1</SetVariable>
+                        <SetVariable name="effect">1</SetVariable>
+                        <SetVariable name="param">16</SetVariable>
+                      </Template>
+                      <WidgetGroup>
+                        <ObjectName>BeatFX_Spacer</ObjectName>
+                        <Size>0me,0me</Size>
+                      </WidgetGroup>
+                    </Children>
+                  </WidgetGroup>
+                </Children>
+                <Connection>
+                  <ConfigKey>[EffectRack1_EffectUnit1_Effect1],loaded</ConfigKey>
+                  <BindProperty>visible</BindProperty>
+                </Connection>
+              </Scrollable>
+
+            </Children>
+          </WidgetGroup>
+
+          <!--
+            KEY page: one block per deck, stacked. No shared "selected deck"
+            state exists in this skin, so each block targets its own
+            [ChannelN] controls.
+          -->
+          <WidgetGroup trigger="[FxPanel],key">
+            <ObjectName>FxPanel_Page</ObjectName>
+            <Layout>vertical</Layout>
+            <SizePolicy>me,me</SizePolicy>
+            <Children>
+
+              <!-- The two decks the controller drives, left side's on top
+                   (DeckSideOrder; see DeckLayer): two blocks are all the
+                   panel's height holds. -->
+              <WidgetGroup>
+                <Layout>vertical</Layout>
+                <Size>0me,min</Size>
+                <DeckSideOrder>true</DeckSideOrder>
+                <Children>
+                  <Template src="skin:templates/keyfx_deck_row.xml">
+                    <SetVariable name="channel">1</SetVariable>
+                  </Template>
+                  <Template src="skin:templates/keyfx_deck_row.xml">
+                    <SetVariable name="channel">2</SetVariable>
+                  </Template>
+                  <Template src="skin:templates/keyfx_deck_row.xml">
+                    <SetVariable name="channel">3</SetVariable>
+                  </Template>
+                  <Template src="skin:templates/keyfx_deck_row.xml">
+                    <SetVariable name="channel">4</SetVariable>
+                  </Template>
+                </Children>
+              </WidgetGroup>
+
+              <WidgetGroup>
+                <ObjectName>BeatFX_Spacer</ObjectName>
+                <Size>0me,0me</Size>
+              </WidgetGroup>
+
+            </Children>
+          </WidgetGroup>
+
+          <!--
+            GRID — beat grid editor. One page per deck behind the 1 / 2 tabs
+            the pages carry themselves, so the deck bar reads as one strip
+            while the stack swaps under it. Both pages are the same size, so
+            switching decks does not resize the panel.
+          -->
+          <WidgetGroup trigger="[FxPanel],grid">
+            <ObjectName>FxPanel_Page</ObjectName>
+            <Layout>vertical</Layout>
+            <SizePolicy>me,me</SizePolicy>
+            <Children>
+
+              <WidgetStack currentpage="[Skin],grid_deck">
+                <ObjectName>Grid_DeckStack</ObjectName>
+                <SizePolicy>me,me</SizePolicy>
+                <Children>
+                  <WidgetGroup trigger="[Skin],grid_deck1">
+                    <Layout>vertical</Layout>
+                    <SizePolicy>me,me</SizePolicy>
+                    <Children>
+                      <Template src="skin:templates/grid_deck_page.xml">
+                        <SetVariable name="channel">1</SetVariable>
+                      </Template>
+                    </Children>
+                  </WidgetGroup>
+                  <WidgetGroup trigger="[Skin],grid_deck2">
+                    <Layout>vertical</Layout>
+                    <SizePolicy>me,me</SizePolicy>
+                    <Children>
+                      <Template src="skin:templates/grid_deck_page.xml">
+                        <SetVariable name="channel">2</SetVariable>
+                      </Template>
+                    </Children>
+                  </WidgetGroup>
+                  <WidgetGroup trigger="[Skin],grid_deck3">
+                    <Layout>vertical</Layout>
+                    <SizePolicy>me,me</SizePolicy>
+                    <Children>
+                      <Template src="skin:templates/grid_deck_page.xml">
+                        <SetVariable name="channel">3</SetVariable>
+                      </Template>
+                    </Children>
+                  </WidgetGroup>
+                  <WidgetGroup trigger="[Skin],grid_deck4">
+                    <Layout>vertical</Layout>
+                    <SizePolicy>me,me</SizePolicy>
+                    <Children>
+                      <Template src="skin:templates/grid_deck_page.xml">
+                        <SetVariable name="channel">4</SetVariable>
+                      </Template>
+                    </Children>
+                  </WidgetGroup>
+                </Children>
+              </WidgetStack>
+
+              <WidgetGroup>
+                <ObjectName>BeatFX_Spacer</ObjectName>
+                <Size>0me,0me</Size>
+              </WidgetGroup>
+
+            </Children>
+          </WidgetGroup>
+
+        </Children>
+      </WidgetStack>
+
+    </Children>
+  </WidgetGroup>
+</Template>
