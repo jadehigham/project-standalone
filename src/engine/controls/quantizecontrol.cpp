@@ -3,6 +3,7 @@
 #include "control/controlobject.h"
 #include "control/controlpushbutton.h"
 #include "engine/controls/enginecontrol.h"
+#include "engine/deckstartsettings.h"
 #include "moc_quantizecontrol.cpp"
 #include "preferences/usersettings.h"
 #include "track/track.h"
@@ -10,8 +11,11 @@
 QuantizeControl::QuantizeControl(const QString& group,
         UserSettingsPointer pConfig)
         : EngineControl(group, pConfig) {
-    // Bite DJ: not persisted (see isSessionOnlyConfigKey); on at every boot.
-    m_pCOQuantizeEnabled = new ControlPushButton(ConfigKey(group, "quantize"), false, 1.0);
+    // Bite DJ: not persisted (see isSessionOnlyConfigKey). The decks start as
+    // the General settings say, samplers and the preview deck with it on.
+    m_pCOQuantizeEnabled = new ControlPushButton(ConfigKey(group, "quantize"),
+            false,
+            deckStartsWithQuantize(group, pConfig) ? 1.0 : 0.0);
     m_pCOQuantizeEnabled->setButtonMode(ControlPushButton::TOGGLE);
     m_pCONextBeat = new ControlObject(ConfigKey(group, "beat_next"));
     m_pCONextBeat->setKbdRepeatable(true);

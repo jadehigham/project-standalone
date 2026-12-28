@@ -18,6 +18,7 @@
 #include "engine/controls/loopingcontrol.h"
 #include "engine/controls/quantizecontrol.h"
 #include "engine/controls/ratecontrol.h"
+#include "engine/deckstartsettings.h"
 #include "engine/enginemixer.h"
 #include "engine/readaheadmanager.h"
 #include "engine/sync/enginesync.h"
@@ -187,12 +188,12 @@ EngineBuffer::EngineBuffer(const QString& group,
     m_pTrackSamples = new ControlObject(ConfigKey(m_group, "track_samples"));
     m_pTrackSampleRate = new ControlObject(ConfigKey(m_group, "track_samplerate"));
 
-    // Bite DJ: not persisted (see isSessionOnlyConfigKey). Every boot starts
-    // with keylock on for the four decks, as a fresh card always shipped it
-    // for the main pair, and off for samplers and the preview deck.
+    // Bite DJ: not persisted (see isSessionOnlyConfigKey). The four decks start
+    // as the General settings say (on unless changed), samplers and the preview
+    // deck with keylock off.
     m_pKeylock = new ControlPushButton(ConfigKey(m_group, "keylock"),
             false,
-            m_group.startsWith(QLatin1String("[Channel")) ? 1.0 : 0.0);
+            deckStartsWithKeylock(m_group, pConfig) ? 1.0 : 0.0);
     m_pKeylock->setButtonMode(ControlPushButton::TOGGLE);
 
     m_pReplayGain = new ControlProxy(m_group, QStringLiteral("replaygain"), this);

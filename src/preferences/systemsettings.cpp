@@ -28,6 +28,7 @@
 #include "control/controlobject.h"
 #include "control/controlproxy.h"
 #include "control/controlpushbutton.h"
+#include "engine/deckstartsettings.h"
 #include "library/dao/fsanalysiscache.h"
 #include "library/dao/fsanalysiswriter.h"
 #include "library/dao/fshistoryworker.h"
@@ -334,6 +335,26 @@ SystemSettings::SystemSettings(UserSettingsPointer pConfig,
             &ControlObject::valueChanged,
             this,
             &SystemSettings::onLoadIntoPlayingChanged);
+
+    // Whether decks start with key lock and quantize on (General settings tab).
+    // The decks read the config once, when they are built, which is before this
+    // object exists; the COs are only the page's view of it.
+    m_pCoStartKeylock = std::make_unique<ControlPushButton>(kStartKeylockConfigKey);
+    m_pCoStartKeylock->setButtonMode(ControlPushButton::TOGGLE);
+    m_pCoStartKeylock->set(m_pConfig->getValue(
+            kStartKeylockConfigKey, kStartKeylockDefault));
+    connect(m_pCoStartKeylock.get(),
+            &ControlObject::valueChanged,
+            this,
+            &SystemSettings::onStartKeylockChanged);
+    m_pCoStartQuantize = std::make_unique<ControlPushButton>(kStartQuantizeConfigKey);
+    m_pCoStartQuantize->setButtonMode(ControlPushButton::TOGGLE);
+    m_pCoStartQuantize->set(m_pConfig->getValue(
+            kStartQuantizeConfigKey, kStartQuantizeDefault));
+    connect(m_pCoStartQuantize.get(),
+            &ControlObject::valueChanged,
+            this,
+            &SystemSettings::onStartQuantizeChanged);
 
     // Screen rotation in degrees, 0 or 180 (System settings tab).
     const ConfigKey screenRotationKey(kBiteDj, QStringLiteral("screen_rotation"));
@@ -1516,6 +1537,14 @@ void SystemSettings::onHotcueActivatePlaysChanged(double value) {
 
 void SystemSettings::onLoadIntoPlayingChanged(double value) {
     m_pConfig->setValue(kLoadIntoPlayingConfigKey, static_cast<int>(value));
+}
+
+void SystemSettings::onStartKeylockChanged(double value) {
+    m_pConfig->setValue(kStartKeylockConfigKey, value != 0.0);
+}
+
+void SystemSettings::onStartQuantizeChanged(double value) {
+    m_pConfig->setValue(kStartQuantizeConfigKey, value != 0.0);
 }
 
 void SystemSettings::onScreenRotationChanged(double value) {

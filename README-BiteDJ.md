@@ -313,7 +313,9 @@ into the skin as dedicated pages backed by new settings objects
   written: deck, sampler and preview deck `keylock`, `quantize` and `loop_anchor`;
   `[InternalClock],bpm`; `[Recording]` `Directory`, `Path` and `CuePath`; and
   `[SettingsTab],current`. Every boot starts with keylock on for the four decks (off
-  for samplers and the preview deck), quantize on, the clock at 124 BPM and
+  for samplers and the preview deck), quantize on (for the decks, both can be
+  changed in the RX3 skin's General settings, `[BiteDJ],start_keylock` and
+  `start_quantize`), the clock at 124 BPM and
   recordings unset. Lines that older releases left are ignored and dropped on the next
   save.
 - **`effects.xml` autosaves.** It used to be written only on a clean exit, which an

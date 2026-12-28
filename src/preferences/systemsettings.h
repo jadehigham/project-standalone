@@ -246,6 +246,8 @@ class SystemSettings : public QObject {
     void onVinylBrakeChanged(double value);
     void onHotcueActivatePlaysChanged(double value);
     void onLoadIntoPlayingChanged(double value);
+    void onStartKeylockChanged(double value);
+    void onStartQuantizeChanged(double value);
     void onScreenRotationChanged(double value);
     // RecordingManager::isRecording — the engine's own view of whether the
     // sidechain recorder is running, which is what confirms a start took (the
@@ -423,6 +425,11 @@ class SystemSettings : public QObject {
     // into a playing deck does (load / ask first / refuse). Persisted to
     // config; read by BaseTrackPlayerImpl on each load.
     std::unique_ptr<ControlObject> m_pCoLoadIntoPlaying;
+    // [BiteDJ],start_keylock and start_quantize — 1 = the decks start with it
+    // on. Persisted to config, which the decks read when they are built, so a
+    // change applies from the next start. See engine/deckstartsettings.h.
+    std::unique_ptr<ControlPushButton> m_pCoStartKeylock;
+    std::unique_ptr<ControlPushButton> m_pCoStartQuantize;
     // [BiteDJ],screen_rotation — display rotation in degrees (0 or 180).
     std::unique_ptr<ControlObject> m_pCoScreenRotation;
     // Emitted from the controller thread; the queued connection hops the eject
