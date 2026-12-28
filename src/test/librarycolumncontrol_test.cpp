@@ -35,6 +35,8 @@ class LibraryColumnControlTest : public LibraryTest {
         PlayerInfo::create();
     }
     ~LibraryColumnControlTest() override {
+        // Made by the track models. It would keep the controls of this test.
+        HarmonicMatch::destroy();
         PlayerInfo::destroy();
     }
 
