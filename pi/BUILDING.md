@@ -30,4 +30,4 @@ Updates are on the branch `updates`, which has nothing else on it. A new version
 
 - `VERSION/rx3-bitedj-VERSION.zip` for the first installation: the deb, `install.sh`, `README.md`, `rx3-speedtest.py` and `SHA256SUMS`, with `@VERSION@` filled in
 
-Tag the source of the version on `main` as `v` and the version. GitHub can show the old `latest.txt` for about five minutes.
+Name the commit on `main` that the version was built from in the README of that branch. GitHub can show the old `latest.txt` for about five minutes.
