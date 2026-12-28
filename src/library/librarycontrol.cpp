@@ -12,11 +12,13 @@
 #include "control/controlobject.h"
 #include "control/controlpushbutton.h"
 #include "library/library.h"
+#include "library/rx3browser.h"
 #include "library/libraryview.h"
 #include "mixer/playermanager.h"
 #include "moc_librarycontrol.cpp"
 #include "widget/wlibrary.h"
 #include "widget/wlibrarysidebar.h"
+#include "widget/wrx3browse.h"
 #include "widget/wsearchlineedit.h"
 #include "widget/wsearchrelatedtracksmenu.h"
 #include "widget/wtracktableview.h"
@@ -76,6 +78,11 @@ void rx3_togglePage(const QString& page) {
     } else {
         ControlObject::set(pageKey, 1.0);
     }
+}
+
+/// The browse knob moves through this list like through the other views.
+WRx3BrowseList* focusedBrowseList() {
+    return qobject_cast<WRx3BrowseList*>(QApplication::focusWidget());
 }
 } // namespace
 
@@ -772,6 +779,11 @@ void LibraryControl::slotMoveVertical(double v) {
         return;
     }
 
+    if (auto* pList = focusedBrowseList()) {
+        pList->moveSelection(static_cast<int>(v));
+        return;
+    }
+
     switch (m_focusedWidget) {
     case FocusWidget::Sidebar: {
         int i = static_cast<int>(v);
@@ -874,13 +886,26 @@ void LibraryControl::slotMoveFocusBackward(double v) {
 }
 
 void LibraryControl::slotMoveFocus(double v) {
+    if (auto* pList = focusedBrowseList()) {
+        if (v > 0) {
+            pList->enterSelection();
+        } else {
+            pList->back();
+        }
+        return;
+    }
     if (m_focusedWidget == FocusWidget::Sidebar) {
         if (v > 0) {
             slotGoToItem(1);
             return;
         }
     } else if (m_focusedWidget == FocusWidget::TracksTable) {
-        if (v < 0) {
+        Rx3Browser* pBrowser = m_pLibrary->rx3Browser();
+        if (v < 0 && pBrowser->isActive()) {
+            if (!pBrowser->back()) {
+                pBrowser->openCategory(Rx3Browser::Category::Artist);
+            }
+        } else if (v < 0) {
             ControlObject::set(ConfigKey(QStringLiteral("[Sidebar]"),
                                        QStringLiteral("sidebar_visible")),
                     1);
@@ -1113,6 +1138,10 @@ void LibraryControl::slotToggleSelectedSidebarItem(double v) {
 
 void LibraryControl::slotGoToItem(double v) {
     if (v <= 0) {
+        return;
+    }
+    if (auto* pList = focusedBrowseList()) {
+        pList->enterSelection();
         return;
     }
 

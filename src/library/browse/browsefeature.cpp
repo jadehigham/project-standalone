@@ -284,6 +284,13 @@ void BrowseFeature::activateChild(const QModelIndex& index) {
     emit enableCoverArtDisplay(false);
 }
 
+void BrowseFeature::showFolder(const QString& path) {
+    emit saveModelState();
+    m_browseModel.setPathLocation(path);
+    emit showTrackModel(&m_proxyModel);
+    emit enableCoverArtDisplay(false);
+}
+
 void BrowseFeature::onRightClickChild(const QPoint& globalPos, const QModelIndex& index) {
     TreeItem* pItem = static_cast<TreeItem*>(index.internalPointer());
     if (!pItem) {

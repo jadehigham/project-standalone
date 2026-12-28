@@ -94,6 +94,46 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
         return false;
     }
 
+    // Bite DJ: the categories of the BROWSE page (Rx3Browser).
+    enum class BrowseField {
+        None,
+        Artist,
+        Album,
+        Genre,
+        Label,
+        Remixer,
+        Key,
+        Bpm,
+        Rating,
+        Color,
+        Year,
+        DateAdded,
+        // A folder with a slash at the end: its own tracks, or all below it.
+        InFolder,
+        BelowFolder,
+    };
+    /// The field has one of the values.
+    struct BrowseCondition {
+        BrowseField field = BrowseField::None;
+        QVariantList values;
+    };
+    struct BrowseGroup {
+        QVariant value;
+        int count;
+    };
+    /// Mount point of the drive if its library has been read, else empty.
+    /// Without a mount point: of the first drive.
+    QString browsableDevice(const QString& mountPoint) const;
+    /// The sidebar item of a drive, with its playlists below it.
+    const TreeItem* deviceItem(const QString& mountPoint) const;
+    /// The values of a field among the tracks of a drive that meet all
+    /// conditions, and the number of tracks of each.
+    QList<BrowseGroup> browseGroups(const QString& mountPoint,
+            BrowseField field,
+            const QList<BrowseCondition>& conditions) const;
+    QStringList browseLocations(const QString& mountPoint) const;
+    void showBrowsedTracks(const QString& mountPoint, const QList<BrowseCondition>& conditions);
+
   public slots:
     void activate() override;
     void activateChild(const QModelIndex& index) override;
@@ -135,6 +175,7 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     void onBackgroundTracksFound();
 
   private:
+    QString browseSql(const QString& mountPoint, const QList<BrowseCondition>& conditions) const;
     QString formatRootViewHtml() const;
     /// Re-read the rows the given ids name from the scanned device library, so
     /// every open playlist view repaints them.

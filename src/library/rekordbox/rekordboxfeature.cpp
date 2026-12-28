@@ -162,7 +162,11 @@ bool createLibraryTable(QSqlDatabase& database, const QString& tableName) {
             // The file of the cover on the device, or empty.
             "    coverart TEXT,"
             "    device TEXT,"
-            "    color INTEGER"
+            "    color INTEGER,"
+            // Only for the BROWSE page, not shown in the views
+            "    label TEXT,"
+            "    remixer TEXT,"
+            "    date_added TEXT"
             ");");
 
     if (!query.exec()) {
@@ -518,6 +522,7 @@ int insertTrack(
         QMap<uint32_t, QString>& albumsMap,
         QMap<uint32_t, QString>& genresMap,
         QMap<uint32_t, QString>& keysMap,
+        const QMap<uint32_t, QString>& labelsMap,
         const QMap<uint32_t, QString>& artworkMap,
         const QString& devicePath,
         const QString& device,
@@ -566,6 +571,9 @@ int insertTrack(
     query.bindValue(":color",
             mixxx::RgbColor::toQVariant(
                     colorFromID(static_cast<int>(track->color_id()))));
+    query.bindValue(":label", labelsMap.value(track->label_id()));
+    query.bindValue(":remixer", artistsMap.value(track->remixer_id()));
+    query.bindValue(":date_added", getText(track->date_added()));
 
     if (!query.exec()) {
         LOG_FAILED_QUERY(query);
@@ -677,13 +685,14 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
     // Attempt was made to also recover HISTORY
     // playlists (which are found on removable Rekordbox devices), however
     // they didn't appear to contain valid row_ref_t structures.
-    constexpr int totalTables = 9;
+    constexpr int totalTables = 10;
 
     rekordbox_pdb_t::page_type_t tableOrder[totalTables] = {
             rekordbox_pdb_t::PAGE_TYPE_KEYS,
             rekordbox_pdb_t::PAGE_TYPE_GENRES,
             rekordbox_pdb_t::PAGE_TYPE_ARTISTS,
             rekordbox_pdb_t::PAGE_TYPE_ALBUMS,
+            rekordbox_pdb_t::PAGE_TYPE_LABELS,
             rekordbox_pdb_t::PAGE_TYPE_ARTWORK,
             rekordbox_pdb_t::PAGE_TYPE_PLAYLIST_ENTRIES,
             rekordbox_pdb_t::PAGE_TYPE_TRACKS,
@@ -694,6 +703,7 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
     QMap<uint32_t, QString> genresMap;
     QMap<uint32_t, QString> artistsMap;
     QMap<uint32_t, QString> albumsMap;
+    QMap<uint32_t, QString> labelsMap;
     QMap<uint32_t, QString> artworkMap;
     QMap<uint32_t, QString> playlistNameMap;
     QMap<uint32_t, bool> playlistIsFolderMap;
@@ -747,6 +757,12 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
                                                 static_cast<rekordbox_pdb_t::album_row_t*>(
                                                         rowRef->body());
                                         albumsMap[album->id()] = getText(album->name());
+                                    } break;
+                                    case rekordbox_pdb_t::PAGE_TYPE_LABELS: {
+                                        auto* label =
+                                                static_cast<rekordbox_pdb_t::label_row_t*>(
+                                                        rowRef->body());
+                                        labelsMap[label->id()] = getText(label->name());
                                     } break;
                                     case rekordbox_pdb_t::PAGE_TYPE_ARTWORK: {
                                         auto* artwork =
@@ -817,11 +833,13 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
     query.prepare("INSERT OR IGNORE INTO " + kRekordboxLibraryTable +
             " (rb_id, artist, title, album, year,"
             "genre,comment,tracknumber,bpm, bitrate,duration, location,"
-            "rating,source_rating,key,analyze_path,coverart,device,color) VALUES "
+            "rating,source_rating,key,analyze_path,coverart,device,color,"
+            "label,remixer,date_added) VALUES "
             "(:rb_id, :artist, "
             ":title, :album, :year,:genre,"
             ":comment, :tracknumber,:bpm, :bitrate,:duration, :location,"
-            ":rating,:source_rating,:key,:analyze_path,:coverart,:device,:color)");
+            ":rating,:source_rating,:key,:analyze_path,:coverart,:device,:color,"
+            ":label,:remixer,:date_added)");
 
     // Create a playlist for all the tracks on a device
     int playlistID = createDevicePlaylist(database, devicePath);
@@ -852,6 +870,7 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
                 albumsMap,
                 genresMap,
                 keysMap,
+                labelsMap,
                 artworkMap,
                 devicePath,
                 device,
@@ -2681,6 +2700,130 @@ bool RekordboxFeature::openDevice(const QString& mountPoint) {
     // A shown device is parsed, so this is its "all tracks" playlist.
     activateChild(m_pSidebarModel->index(pDevice->parentRow(), 0));
     return true;
+}
+
+namespace {
+QString browseColumn(RekordboxFeature::BrowseField field) {
+    using Field = RekordboxFeature::BrowseField;
+    switch (field) {
+    case Field::Artist:
+        return QStringLiteral("IFNULL(artist,'')");
+    case Field::Album:
+        return QStringLiteral("IFNULL(album,'')");
+    case Field::Genre:
+        return QStringLiteral("IFNULL(genre,'')");
+    case Field::Label:
+        return QStringLiteral("IFNULL(label,'')");
+    case Field::Remixer:
+        return QStringLiteral("IFNULL(remixer,'')");
+    case Field::Key:
+        return QStringLiteral("IFNULL(key,'')");
+    case Field::Bpm:
+        return QStringLiteral("CAST(ROUND(IFNULL(bpm,0)) AS INTEGER)");
+    case Field::Rating:
+        return QStringLiteral("IFNULL(rating,0)");
+    case Field::Color:
+        return QStringLiteral("IFNULL(color,0)");
+    case Field::Year:
+        return QStringLiteral("IFNULL(year,0)");
+    case Field::DateAdded:
+        return QStringLiteral("IFNULL(date_added,'')");
+    case Field::None:
+    case Field::InFolder:
+    case Field::BelowFolder:
+        break;
+    }
+    return QStringLiteral("''");
+}
+} // namespace
+
+QString RekordboxFeature::browsableDevice(const QString& mountPoint) const {
+    const TreeItem* pDevice = mountPoint.isEmpty()
+            ? m_pSidebarModel->getRootItem()->child(0)
+            : deviceItem(mountPoint);
+    return pDevice ? deviceKey(pDevice) : QString();
+}
+
+const TreeItem* RekordboxFeature::deviceItem(const QString& mountPoint) const {
+    return findDeviceByKey(QDir::cleanPath(mountPoint));
+}
+
+QString RekordboxFeature::browseSql(
+        const QString& mountPoint, const QList<BrowseCondition>& conditions) const {
+    const FieldEscaper escaper(m_pTrackCollection->database());
+    QStringList clauses{QStringLiteral("device=") + escaper.escapeString(mountPoint)};
+    for (const BrowseCondition& condition : conditions) {
+        QStringList values;
+        for (const QVariant& value : condition.values) {
+            values.append(escaper.escapeString(value.toString()));
+        }
+        if (condition.field == BrowseField::InFolder ||
+                condition.field == BrowseField::BelowFolder) {
+            // Not LIKE, which has wildcards and ignores the case.
+            const auto length = condition.values.value(0).toString().size();
+            clauses.append(QStringLiteral("substr(location,1,%1)=%2")
+                                   .arg(QString::number(length), values.value(0)));
+            if (condition.field == BrowseField::InFolder) {
+                clauses.append(QStringLiteral("instr(substr(location,%1),'/')=0")
+                                       .arg(length + 1));
+            }
+            continue;
+        }
+        clauses.append(QStringLiteral("CAST(%1 AS TEXT) IN (%2)")
+                               .arg(browseColumn(condition.field), values.join(QChar(','))));
+    }
+    return QStringLiteral(" FROM ") + kRekordboxLibraryTable + QStringLiteral(" WHERE ") +
+            clauses.join(QStringLiteral(" AND "));
+}
+
+QList<RekordboxFeature::BrowseGroup> RekordboxFeature::browseGroups(const QString& mountPoint,
+        BrowseField field,
+        const QList<BrowseCondition>& conditions) const {
+    QList<BrowseGroup> groups;
+    QSqlQuery query(m_pTrackCollection->database());
+    query.setForwardOnly(true);
+    if (!query.exec(QStringLiteral("SELECT %1 AS value, COUNT(*)").arg(browseColumn(field)) +
+                browseSql(mountPoint, conditions) + QStringLiteral(" GROUP BY value"))) {
+        LOG_FAILED_QUERY(query);
+        return groups;
+    }
+    while (query.next()) {
+        groups.append(BrowseGroup{query.value(0), query.value(1).toInt()});
+    }
+    return groups;
+}
+
+QStringList RekordboxFeature::browseLocations(const QString& mountPoint) const {
+    QStringList locations;
+    QSqlQuery query(m_pTrackCollection->database());
+    query.setForwardOnly(true);
+    if (!query.exec(QStringLiteral("SELECT location") + browseSql(mountPoint, {}))) {
+        LOG_FAILED_QUERY(query);
+        return locations;
+    }
+    while (query.next()) {
+        locations.append(query.value(0).toString());
+    }
+    return locations;
+}
+
+void RekordboxFeature::showBrowsedTracks(
+        const QString& mountPoint, const QList<BrowseCondition>& conditions) {
+    const TreeItem* pDevice = deviceItem(mountPoint);
+    if (!pDevice) {
+        return;
+    }
+    QElapsedTimer timer;
+    timer.start();
+    // The playlist of all tracks has the name of the device.
+    const QString playlist = pDevice->getData().toList().value(0).toString();
+    m_pRekordboxPlaylistModel->setPlaylistPart(playlist,
+            conditions.isEmpty()
+                    ? QString()
+                    : QStringLiteral("SELECT id") + browseSql(mountPoint, conditions));
+    m_pRekordboxPlaylistModel->setBackingLocation(playlist);
+    emit showTrackModel(m_pRekordboxPlaylistModel);
+    m_pRekordboxPlaylistModel->warnIfSlowToShow(playlist, timer);
 }
 
 void RekordboxFeature::ejectDevice(const QString& mountPoint) {

@@ -32,6 +32,7 @@
 #include "library/playedtracks.h"
 #include "library/rekordbox/rekordboxfeature.h"
 #include "library/rekordbox/rekordboxkeydisplay.h"
+#include "library/rx3browser.h"
 #include "library/rhythmbox/rhythmboxfeature.h"
 #include "library/serato/seratofeature.h"
 #include "library/sidebarmodel.h"
@@ -254,7 +255,8 @@ Library::Library(
     // per drive from the Settings tab and lands in <mount>/Recordings, which
     // the Computer browser reaches like any other folder on the stick.
 
-    addFeature(new SetlogFeature(this, UserSettingsPointer(m_pConfig)));
+    auto* pSetlogFeature = new SetlogFeature(this, UserSettingsPointer(m_pConfig));
+    addFeature(pSetlogFeature);
 
     m_pAnalysisFeature = new AnalysisFeature(this, m_pConfig);
     connect(m_pPlaylistFeature,
@@ -326,11 +328,24 @@ Library::Library(
                 &RekordboxFeature::deviceReady,
                 this,
                 [this](const QString& mountPoint) {
+                    if (m_pRx3Browser->isActive()) {
+                        // It has seen the drive in the settings.
+                        return;
+                    }
                     if (!m_trackListOpen && m_pRekordboxFeature->openDevice(mountPoint)) {
                         emit sidebarLeafItemActivated(QDir(mountPoint).dirName());
                     }
                 });
     }
+
+    // After the Rekordbox feature, so that an ejected drive is gone from it.
+    m_pRx3Browser = new Rx3Browser(
+            this, m_pRekordboxFeature, pSetlogFeature, m_pBrowseFeature);
+    connect(m_pRx3Browser,
+            &Rx3Browser::driveOpened,
+            this,
+            &Library::sidebarLeafItemActivated);
+    connect(this, &Library::mountEjected, m_pRx3Browser, &Rx3Browser::slotMountEjected);
 
     if (m_pConfig->getValue(
                 ConfigKey(kConfigGroup, "ShowSeratoLibrary"), true)) {
@@ -725,6 +740,11 @@ void Library::slotMountEjected(const QString& mountPoint) {
     // browse model this also empties the table.
     pTrackModel->maybeStopModelPopulation();
 
+    if (m_pRx3Browser->isActive()) {
+        // Goes to another drive itself.
+        return;
+    }
+
     // Pop back to the sidebar browser. The skin binds both panes to
     // [Sidebar],sidebar_visible and LibraryControl focuses the sidebar as soon
     // as it is shown, so the DJ lands on the device list ready to pick
@@ -741,6 +761,12 @@ void Library::slotUsbDrivesChanged() {
 }
 
 void Library::slotOpenDrive(const QString& mountPoint) {
+    if (m_pRx3Browser->isActive()) {
+        if (!m_pRx3Browser->openDrive(mountPoint) && !mountPoint.isEmpty()) {
+            m_pRx3Browser->openFiles(mountPoint);
+        }
+        return;
+    }
     // A drive without a Rekordbox library is browsed from the sidebar.
     const bool opened = m_pRekordboxFeature && m_pRekordboxFeature->openDevice(mountPoint);
     if (opened) {
@@ -804,6 +830,10 @@ void Library::slotCreateCrate() {
 void Library::onSkinLoadFinished() {
     // Enable the default selection when a new skin is loaded.
     m_pSidebarModel->activateDefaultSelection();
+    if (m_pRx3Browser->isActive()) {
+        m_pRx3Browser->start();
+        return;
+    }
     // A drive that was in before the skin came up has announced itself to
     // widgets that did not exist yet.
     if (m_pRekordboxFeature && m_pRekordboxFeature->openDevice(QString())) {

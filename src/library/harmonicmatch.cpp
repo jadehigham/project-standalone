@@ -1,6 +1,7 @@
 #include "library/harmonicmatch.h"
 
 #include <cstdlib>
+#include <utility>
 
 #include "control/controlproxy.h"
 #include "mixer/playerinfo.h"
@@ -15,9 +16,11 @@ const QColor HarmonicMatch::kMatchColor = QColor(QStringLiteral("#6ee128"));
 
 // static
 HarmonicMatch* HarmonicMatch::s_pInstance = nullptr;
+bool HarmonicMatch::s_marksKeyOnly = false;
 
 HarmonicMatch::HarmonicMatch()
         : m_mode(kModeDefault),
+          m_lastReferenceDeck(-1),
           m_referenceKey(mixxx::track::io::key::INVALID),
           m_audibleDeck(-1),
           m_pNumDecks(new ControlProxy(QStringLiteral("[App]"),
@@ -182,6 +185,15 @@ int HarmonicMatch::referenceDeck() const {
 
 void HarmonicMatch::updateReferenceKey() {
     const int deck = referenceDeck();
+    const auto oldKey = m_referenceKey;
+    const int oldDeck = std::exchange(m_lastReferenceDeck, deck);
+    readReferenceKey(deck);
+    if (m_referenceKey != oldKey || deck != oldDeck) {
+        emit referenceKeyChanged();
+    }
+}
+
+void HarmonicMatch::readReferenceKey(int deck) {
     if (deck < 0 || deck >= m_decks.size()) {
         // No track on any deck: nothing to match against.
         setReferenceKey(mixxx::track::io::key::INVALID);

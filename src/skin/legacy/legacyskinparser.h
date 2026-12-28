@@ -121,6 +121,9 @@ class LegacySkinParser : public QObject, public SkinParser {
     QWidget* parseLibrary(const QDomElement& node);
     QWidget* parseLibrarySidebar(const QDomElement& node);
     QWidget* parseLibraryBreadcrumb(const QDomElement& node);
+    /// The parts of the RX3 skin's BROWSE page (wrx3browse.h)
+    template<class T>
+    QWidget* parseBrowsePanel(const QDomElement& node);
     QWidget* parseRelatedSearch(const QDomElement& node);
     QWidget* parseBattery(const QDomElement& node);
     QWidget* parseRecordingDuration(const QDomElement& node);

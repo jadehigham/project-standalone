@@ -119,6 +119,13 @@ int WRx3Panel::targetAt(const QPoint& pos) const {
     return -1;
 }
 
+void WRx3Panel::cancelPress() {
+    if (m_pressedId >= 0) {
+        m_pressedId = -1;
+        update();
+    }
+}
+
 void WRx3Panel::mousePressEvent(QMouseEvent* pEvent) {
     m_pressedId = targetAt(pEvent->position().toPoint());
     pEvent->accept();

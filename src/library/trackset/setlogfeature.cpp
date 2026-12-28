@@ -408,6 +408,11 @@ QModelIndex SetlogFeature::indexOfVolumeNode(const QString& mountRoot) {
     return indexOfItemData(volumeNodeData(mountRoot));
 }
 
+const TreeItem* SetlogFeature::volumeItem(const QString& mountRoot) {
+    const QModelIndex index = indexOfVolumeNode(mountRoot);
+    return index.isValid() ? m_pSidebarModel->getItem(index) : nullptr;
+}
+
 QString SetlogFeature::mountRootForLocation(const QString& trackLocation) const {
     if (trackLocation.isEmpty()) {
         return QString();

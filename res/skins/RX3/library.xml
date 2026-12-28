@@ -1,7 +1,9 @@
 <!--
-  One page, three states (see topbar.xml). The left rail opens every track of
-  the drive in use and sorts the open list; tapping a lit sort key again turns
-  the order round.
+  One page, three states (see topbar.xml), made like the browse menu of a
+  stand-alone player: the categories on the left, the drives and the way back
+  above the list. [Library],browse_pane says what the list is (Rx3Browser):
+    0  tracks    1  artists, keys, playlists, folders, ...
+  A tap on a column title sorts the tracks.
 -->
 <Template>
   <WidgetGroup>
@@ -14,135 +16,13 @@
         <SizePolicy>me,me</SizePolicy>
         <Children>
           <WidgetGroup>
-            <ObjectName>RxRail</ObjectName>
             <Layout>vertical</Layout>
-            <Size>104f,0me</Size>
+            <Size>138f,0me</Size>
             <Children>
-              <PushButton>
-                <ObjectName>RxRailTrack</ObjectName>
-                <Size>104f,0me</Size>
-                <NumberStates>1</NumberStates>
-                <State><Number>0</Number><Text>ALL</Text></State>
-                <LeftClickIsPushButton>true</LeftClickIsPushButton>
-                <Connection>
-                  <ConfigKey>[Library],show_all_tracks</ConfigKey>
-                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                </Connection>
-              </PushButton>
-              <PushButton>
-                <ObjectName>RxRailTitle</ObjectName>
-                <Size>104f,0me</Size>
-                <NumberStates>2</NumberStates>
-                <State><Number>0</Number><Text>TITLE</Text></State>
-                <State><Number>1</Number><Text>TITLE</Text></State>
-                <LeftClickIsPushButton>true</LeftClickIsPushButton>
-                <Connection>
-                  <ConfigKey>[Library],sort_column_toggle</ConfigKey>
-                  <EmitOnDownPress>true</EmitOnDownPress>
-                  <ConnectValueToWidget>false</ConnectValueToWidget>
-                  <Transform><IsEqual>2</IsEqual></Transform>
-                </Connection>
-                <Connection>
-                  <ConfigKey>[Library],sort_column</ConfigKey>
-                  <ConnectValueFromWidget>false</ConnectValueFromWidget>
-                  <Transform><IsEqual>2</IsEqual></Transform>
-                </Connection>
-              </PushButton>
-              <PushButton>
-                <ObjectName>RxRailArtist</ObjectName>
-                <Size>104f,0me</Size>
-                <NumberStates>2</NumberStates>
-                <State><Number>0</Number><Text>ARTIST</Text></State>
-                <State><Number>1</Number><Text>ARTIST</Text></State>
-                <LeftClickIsPushButton>true</LeftClickIsPushButton>
-                <Connection>
-                  <ConfigKey>[Library],sort_column_toggle</ConfigKey>
-                  <EmitOnDownPress>true</EmitOnDownPress>
-                  <ConnectValueToWidget>false</ConnectValueToWidget>
-                  <Transform><IsEqual>1</IsEqual></Transform>
-                </Connection>
-                <Connection>
-                  <ConfigKey>[Library],sort_column</ConfigKey>
-                  <ConnectValueFromWidget>false</ConnectValueFromWidget>
-                  <Transform><IsEqual>1</IsEqual></Transform>
-                </Connection>
-              </PushButton>
-              <PushButton>
-                <ObjectName>RxRailAlbum</ObjectName>
-                <Size>104f,0me</Size>
-                <NumberStates>2</NumberStates>
-                <State><Number>0</Number><Text>ALBUM</Text></State>
-                <State><Number>1</Number><Text>ALBUM</Text></State>
-                <LeftClickIsPushButton>true</LeftClickIsPushButton>
-                <Connection>
-                  <ConfigKey>[Library],sort_column_toggle</ConfigKey>
-                  <EmitOnDownPress>true</EmitOnDownPress>
-                  <ConnectValueToWidget>false</ConnectValueToWidget>
-                  <Transform><IsEqual>3</IsEqual></Transform>
-                </Connection>
-                <Connection>
-                  <ConfigKey>[Library],sort_column</ConfigKey>
-                  <ConnectValueFromWidget>false</ConnectValueFromWidget>
-                  <Transform><IsEqual>3</IsEqual></Transform>
-                </Connection>
-              </PushButton>
-              <PushButton>
-                <ObjectName>RxRailKey</ObjectName>
-                <Size>104f,0me</Size>
-                <NumberStates>2</NumberStates>
-                <State><Number>0</Number><Text>KEY</Text></State>
-                <State><Number>1</Number><Text>KEY</Text></State>
-                <LeftClickIsPushButton>true</LeftClickIsPushButton>
-                <Connection>
-                  <ConfigKey>[Library],sort_column_toggle</ConfigKey>
-                  <EmitOnDownPress>true</EmitOnDownPress>
-                  <ConnectValueToWidget>false</ConnectValueToWidget>
-                  <Transform><IsEqual>20</IsEqual></Transform>
-                </Connection>
-                <Connection>
-                  <ConfigKey>[Library],sort_column</ConfigKey>
-                  <ConnectValueFromWidget>false</ConnectValueFromWidget>
-                  <Transform><IsEqual>20</IsEqual></Transform>
-                </Connection>
-              </PushButton>
-              <PushButton>
-                <ObjectName>RxRailBpm</ObjectName>
-                <Size>104f,0me</Size>
-                <NumberStates>2</NumberStates>
-                <State><Number>0</Number><Text>BPM</Text></State>
-                <State><Number>1</Number><Text>BPM</Text></State>
-                <LeftClickIsPushButton>true</LeftClickIsPushButton>
-                <Connection>
-                  <ConfigKey>[Library],sort_column_toggle</ConfigKey>
-                  <EmitOnDownPress>true</EmitOnDownPress>
-                  <ConnectValueToWidget>false</ConnectValueToWidget>
-                  <Transform><IsEqual>15</IsEqual></Transform>
-                </Connection>
-                <Connection>
-                  <ConfigKey>[Library],sort_column</ConfigKey>
-                  <ConnectValueFromWidget>false</ConnectValueFromWidget>
-                  <Transform><IsEqual>15</IsEqual></Transform>
-                </Connection>
-              </PushButton>
-              <PushButton>
-                <ObjectName>RxRailGenre</ObjectName>
-                <Size>104f,0me</Size>
-                <NumberStates>2</NumberStates>
-                <State><Number>0</Number><Text>GENRE</Text></State>
-                <State><Number>1</Number><Text>GENRE</Text></State>
-                <LeftClickIsPushButton>true</LeftClickIsPushButton>
-                <Connection>
-                  <ConfigKey>[Library],sort_column_toggle</ConfigKey>
-                  <EmitOnDownPress>true</EmitOnDownPress>
-                  <ConnectValueToWidget>false</ConnectValueToWidget>
-                  <Transform><IsEqual>6</IsEqual></Transform>
-                </Connection>
-                <Connection>
-                  <ConfigKey>[Library],sort_column</ConfigKey>
-                  <ConnectValueFromWidget>false</ConnectValueFromWidget>
-                  <Transform><IsEqual>6</IsEqual></Transform>
-                </Connection>
-              </PushButton>
+              <Rx3BrowseRail>
+                <ObjectName>Rx3BrowseRail</ObjectName>
+                <Size>132f,0me</Size>
+              </Rx3BrowseRail>
             </Children>
             <Connection>
               <ConfigKey>[Skin],show_keyboard</ConfigKey>
@@ -151,13 +31,25 @@
             </Connection>
           </WidgetGroup>
           <WidgetGroup>
-            <Size>8f,0me</Size>
-          </WidgetGroup>
-          <WidgetGroup>
             <ObjectName>LibraryWrapper</ObjectName>
             <Layout>vertical</Layout>
             <SizePolicy>me,me</SizePolicy>
             <Children>
+              <WidgetGroup>
+                <Layout>horizontal</Layout>
+                <Size>0me,48f</Size>
+                <Children>
+                  <Rx3BrowseHeader>
+                    <ObjectName>Rx3BrowseHeader</ObjectName>
+                    <Size>0me,48f</Size>
+                  </Rx3BrowseHeader>
+                </Children>
+                <Connection>
+                  <ConfigKey>[Skin],show_keyboard</ConfigKey>
+                  <Transform><Not/></Transform>
+                  <BindProperty>visible</BindProperty>
+                </Connection>
+              </WidgetGroup>
               <WidgetGroup>
                 <ObjectName>RxSearchRow</ObjectName>
                 <Layout>horizontal</Layout>
@@ -185,12 +77,13 @@
                     <BgColor>#000000</BgColor>
                     <FgColor>#f2f2f2</FgColor>
                     <LoadButtons>true</LoadButtons>
+                    <KeyBoxes>true</KeyBoxes>
                     <TrackTableBackgroundColorOpacity>0</TrackTableBackgroundColorOpacity>
                   </Library>
                 </Children>
                 <Connection>
-                  <ConfigKey>[Sidebar],sidebar_visible</ConfigKey>
-                  <Transform><Not/></Transform>
+                  <ConfigKey>[Library],browse_pane</ConfigKey>
+                  <Transform><IsEqual>0</IsEqual></Transform>
                   <BindProperty>visible</BindProperty>
                 </Connection>
               </WidgetGroup>
@@ -198,16 +91,14 @@
                 <Layout>horizontal</Layout>
                 <SizePolicy>me,me</SizePolicy>
                 <Children>
-                  <LibrarySidebar>
-                    <ObjectName>LibrarySidebar</ObjectName>
+                  <Rx3BrowseList>
+                    <ObjectName>Rx3BrowseList</ObjectName>
                     <Size>0me,0me</Size>
-                    <HiddenFeatures>Tracks,Auto DJ,Playlists,Crates,iTunes</HiddenFeatures>
-                    <ExpandedFeatures>Rekordbox</ExpandedFeatures>
-                    <TapExpands>true</TapExpands>
-                  </LibrarySidebar>
+                  </Rx3BrowseList>
                 </Children>
                 <Connection>
-                  <ConfigKey>[Sidebar],sidebar_visible</ConfigKey>
+                  <ConfigKey>[Library],browse_pane</ConfigKey>
+                  <Transform><IsEqual>1</IsEqual></Transform>
                   <BindProperty>visible</BindProperty>
                 </Connection>
               </WidgetGroup>

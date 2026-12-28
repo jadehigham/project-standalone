@@ -16,6 +16,7 @@
 #include "library/harmonicmatch.h"
 #include "library/playedtracks.h"
 #include "library/rekordbox/rekordboxkeydisplay.h"
+#include "library/tabledelegates/keydelegate.h"
 #include "library/tabledelegates/defaultdelegate.h"
 #include "library/tabledelegates/previewbuttondelegate.h"
 #include "library/trackcollection.h"
@@ -385,7 +386,25 @@ TrackId BrowseTableModel::getTrackId(const QModelIndex& index) const {
     }
 }
 
+bool BrowseTableModel::keyMatches(const QModelIndex& index) const {
+    const HarmonicMatch& harmonicMatch = HarmonicMatch::instance();
+    if (!harmonicMatch.isActive()) {
+        return false;
+    }
+    const auto rekordboxKey = RekordboxKeyDisplay::instance().keyFor(
+            getTrackLocation(index));
+    return rekordboxKey != mixxx::track::io::key::INVALID
+            ? harmonicMatch.matchesKey(rekordboxKey)
+            : harmonicMatch.matchesKeyText(
+                      index.sibling(index.row(), COLUMN_KEY)
+                              .data(Qt::UserRole)
+                              .toString());
+}
+
 QVariant BrowseTableModel::data(const QModelIndex& index, int role) const {
+    if (role == kKeyMatchRole) {
+        return keyMatches(index);
+    }
     // Paint the row red once a load has revealed the file to be missing, so the
     // DJ can see at a glance which entries are dead (e.g. left over after a USB
     // drive was pulled). Other roles are unaffected.
@@ -407,19 +426,8 @@ QVariant BrowseTableModel::data(const QModelIndex& index, int role) const {
         // HarmonicMatch), green across the row like the tints above. File
         // tags only carry the key as text, which the matcher parses; the
         // rekordbox key the Key column may show instead goes first.
-        const HarmonicMatch& harmonicMatch = HarmonicMatch::instance();
-        if (harmonicMatch.isActive()) {
-            const auto rekordboxKey = RekordboxKeyDisplay::instance().keyFor(
-                    getTrackLocation(index));
-            const bool matches = rekordboxKey != mixxx::track::io::key::INVALID
-                    ? harmonicMatch.matchesKey(rekordboxKey)
-                    : harmonicMatch.matchesKeyText(
-                              index.sibling(index.row(), COLUMN_KEY)
-                                      .data(Qt::UserRole)
-                                      .toString());
-            if (matches) {
-                return QVariant::fromValue(HarmonicMatch::kMatchColor);
-            }
+        if (!HarmonicMatch::marksKeyOnly() && keyMatches(index)) {
+            return QVariant::fromValue(HarmonicMatch::kMatchColor);
         }
     }
     // A file a scanned rekordbox export knows shows rekordbox's key rather
@@ -778,6 +786,9 @@ QAbstractItemDelegate* BrowseTableModel::delegateForColumn(const int i, QObject*
     DEBUG_ASSERT(pTableView);
     if (PlayerInfo::instance().numPreviewDecks() > 0 && i == COLUMN_PREVIEW) {
         return new PreviewButtonDelegate(pTableView, i);
+    }
+    if (i == COLUMN_KEY && HarmonicMatch::marksKeyOnly()) {
+        return new KeyDelegate(pTableView);
     }
     // Custom delegate on every text column so a flagged row renders in its
     // missing/played colour despite the skin's QSS text colour, and so the

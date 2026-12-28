@@ -1127,6 +1127,7 @@ WBeatSpinBox::up-button {
 #RxFxSelector::down-arrow { image: url(skin:icons/dropdown_arrow.svg); width: 12px; height: 12px; }
 #RxFxSelector QAbstractItemView { background-color: #1c1c1c; color: #f2f2f2; font-size: 17px;
   selection-background-color: #2b73d5; outline: none; }
+#RxFxSelector { combobox-popup: 0; text-transform: none; }
 #RxFxSelector QAbstractItemView::item { min-height: 44px; }
 
 #RxDeck { background-color: #000000; border: 1px solid #1a1a1a; border-top: 2px solid #2f6a80; }
@@ -1175,10 +1176,6 @@ WBeatSpinBox::up-button {
 #RxPanelLabel { color: #f2f2f2; font-size: 14px; }
 
 /* library */
-#RxRail { background-color: #000000; qproperty-layoutSpacing: 2; }
-#RxRail WPushButton { background-color: #1c1c1c; border: none; color: #f2f2f2; font-size: 17px; font-weight: 600; }
-#RxRail WPushButton[displayValue="1"] { background-color: #4b514a; }
-#RxRailTrack { color: #8fb9f5; }
 #RxListHead { background-color: #000000; }
 #RxBreadcrumb { color: #a6a6a6; font-size: 14px; padding-left: 8px; }
 #RxSearchRow { background-color: #000000; }
@@ -1193,17 +1190,11 @@ WBeatSpinBox::up-button {
   color: #b4b4b4; font-family: 'Inter'; font-size: 14px; font-weight: normal; height: 24px; padding: 8px 0 8px 8px; }
 #RxLibrary QScrollBar:vertical { background-color: #1c1c1c; width: 14px; border: none; margin: 0; }
 #RxLibrary QScrollBar::handle:vertical { background-color: #a6a6a6; min-height: 44px; border: none; margin: 0 4px; }
-#RxLibrary WLibrarySidebar { background-color: #000000; alternate-background-color: #000000; border: none;
-  color: #f2f2f2; font-family: 'Noto Sans'; font-size: 19px; outline: none;
-  selection-background-color: #2b73d5; selection-color: #ffffff; }
-#RxLibrary WLibrarySidebar::item { height: 46px; border-bottom: 1px solid #2a2a2a; }
-#RxLibrary WLibrarySidebar::item:selected { background-color: #2b73d5; color: #ffffff; }
 
 #RxPageName { background: transparent; color: #f2f2f2; font-size: 17px; }
 #RxLibrary WTrackTableView::item:selected { background-color: #2b73d5; color: #ffffff; }
 #Settings QScrollArea, #Settings QScrollArea > QWidget, #Settings QScrollArea > QWidget > QWidget { background-color: #000000; }
 #RxBackMark { background: transparent; color: #f2f2f2; font-size: 30px; }
-#RxLibrary WLibrarySidebar { text-transform: none; }
 #RxFxSelector { combobox-popup: 0; text-transform: none; }
 #RxFxSelector QAbstractItemView::item { min-height: 44px; color: #f2f2f2; padding-left: 10px; }
 #RxFxSelector QAbstractItemView::item:selected { background-color: #2b73d5; color: #ffffff; }

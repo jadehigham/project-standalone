@@ -49,6 +49,9 @@ class SetlogFeature : public BasePlaylistFeature {
     void bindLibraryWidget(WLibrary* libraryWidget,
             KeyboardEventFilter* keyboard) override;
 
+    /// The sidebar item of a drive, with its sessions below it, or null.
+    const TreeItem* volumeItem(const QString& mountRoot);
+
   public slots:
     void onRightClick(const QPoint& globalPos) override;
     void onRightClickChild(const QPoint& globalPos, const QModelIndex& index) override;

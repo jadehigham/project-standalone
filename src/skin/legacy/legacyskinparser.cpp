@@ -87,6 +87,8 @@
 #include "widget/wrelatedsearch.h"
 #include "widget/wsamplerdrive.h"
 #include "widget/wthemepicker.h"
+#include "library/rx3browser.h"
+#include "widget/wrx3browse.h"
 #include "widget/wrx3panels.h"
 #include "widget/wusblist.h"
 #include "widget/wupdatestatus.h"
@@ -607,6 +609,13 @@ QList<QWidget*> LegacySkinParser::parseNode(const QDomElement& node) {
         commonWidgetSetup(node, pRecord);
         pRecord->setup(node, *m_pContext);
         result = wrapWidget(static_cast<QWidget*>(pRecord));
+    } else if (nodeName == "Rx3BrowseRail") {
+        m_pLibrary->rx3Browser()->setActive();
+        result = wrapWidget(parseBrowsePanel<WRx3BrowseRail>(node));
+    } else if (nodeName == "Rx3BrowseHeader") {
+        result = wrapWidget(parseBrowsePanel<WRx3BrowseHeader>(node));
+    } else if (nodeName == "Rx3BrowseList") {
+        result = wrapWidget(parseBrowsePanel<WRx3BrowseList>(node));
     } else if (nodeName == "Display") {
         result = wrapWidget(parseStandardWidget<WDisplay>(node));
     } else if (nodeName == "BeatSpinBox") {
@@ -1688,6 +1697,14 @@ QWidget* LegacySkinParser::parseLibrary(const QDomElement& node) {
     commonWidgetSetup(node, pLibraryWidget, false);
 
     return pLibraryWidget;
+}
+
+template<class T>
+QWidget* LegacySkinParser::parseBrowsePanel(const QDomElement& node) {
+    T* pPanel = new T(m_pParent, m_pLibrary->rx3Browser());
+    commonWidgetSetup(node, pPanel);
+    pPanel->setup(node, *m_pContext);
+    return pPanel;
 }
 
 QWidget* LegacySkinParser::parseLibraryBreadcrumb(const QDomElement& node) {
