@@ -1,4 +1,4 @@
-version=0.12.4
-size=7783872
-sha256=77960e9242f301ade54f9453dd5b3b942cd377eb6076d778a9c62f9d1ec38eb1
-notes=Safer start, stays open when a USB drops out, bigger top buttons
+version=0.12.5
+size=7850244
+sha256=f32b1fdf923e1f6f8db56ec1b8da45e35da973f6d571c9ec9e47bb80eacf13db
+notes=New CDJ style browse menu with a USB switcher and green matching keys
