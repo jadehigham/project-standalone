@@ -23,6 +23,11 @@ void holdPageUpdates(QWidget* pWidget) {
         QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
         if (pWindow) {
             pWindow->setUpdatesEnabled(true);
+            // A paint request that was already pending may have been delivered
+            // while updates were off. Qt drops it but keeps the widgets marked
+            // as waiting for it, so that update() alone never paints again.
+            // repaint() paints them in any case.
+            pWindow->repaint();
         }
     });
 }

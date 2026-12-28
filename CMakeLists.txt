@@ -1643,6 +1643,7 @@ if(BUILD_TESTING)
     src/test/mixxxtest.cpp
     src/test/mock_networkaccessmanager.cpp
     src/test/musicbrainzrecordingstasktest.cpp
+    src/test/pageupdategate_test.cpp
     src/test/performancetimer_test.cpp
     src/test/playcountertest.cpp
     src/test/harmonicmatch_test.cpp
