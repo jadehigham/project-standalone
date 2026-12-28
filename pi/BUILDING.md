@@ -43,3 +43,11 @@ A small update adds a third number: 0.12.1, 0.12.2. A big one is 1.0, and small 
 - Settings are kept on the Pi over an update. If a feature changes a default in `settings-v1`, it also needs a one-time step in `launcher.in`, like `.centre-playhead`.
 - New settings have to fit a 1024x600 touchscreen, in `res/skins/RX3/settings.xml`.
 - The finished branches are merged into `main`, tested together and published as one version.
+
+## Commits
+
+Commits are made with a noreply address, never a private one. Each commit for `main` ends with this line, next to the line of whoever else worked on it, so that it counts for the owner of this page:
+
+```
+Co-authored-by: jadehigham <355032730+jadehigham@users.noreply.github.com>
+```
