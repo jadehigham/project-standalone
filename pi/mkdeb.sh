@@ -40,12 +40,11 @@ cat > $D/DEBIAN/control <<C
 Package: rx3-$N
 Version: $VERSION
 Architecture: arm64
-Maintainer: Project Standalone <jadehigham@users.noreply.github.com>
+Maintainer: Project Standalone <project-standalone@localhost>
 Installed-Size: $(du -sk $D | cut -f1)
 Section: sound
 Priority: optional
 Depends: $DEPS, libqt6sql6-sqlite, qt6-qpa-plugins, qt6-svg-plugins, libqt6svg6, fonts-inter, fonts-noto-core, udisks2, udiskie, procps, xwayland$MORE
-Homepage: https://github.com/jadehigham/project-standalone
 Description: Touchscreen DJ player for the Raspberry Pi (Project Standalone)
  Built on BiteDJ and Mixxx, for a 1024x600 touchscreen.
 C

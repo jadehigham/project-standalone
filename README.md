@@ -18,7 +18,7 @@ It reads USB drives exported from rekordbox, and is made for a 7 inch 1024x600 t
 
 ## Install
 
-You need 64-bit Raspberry Pi OS with desktop, based on Debian 13 (trixie). Download the zip of the newest version from the [`updates` branch](https://github.com/jadehigham/project-standalone/tree/updates) to your home folder on the Pi. Then, for version 0.11:
+You need 64-bit Raspberry Pi OS with desktop, based on Debian 13 (trixie). Download the zip of the newest version from the [`updates` branch](../../tree/updates) to your home folder on the Pi. Then, for version 0.11:
 
 ```
 cd ~

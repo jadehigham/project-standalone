@@ -1,6 +1,6 @@
 # Project Standalone @VERSION@
 
-A touchscreen DJ player for the Raspberry Pi 3B, built on BiteDJ and Mixxx. The source is at https://github.com/jadehigham/project-standalone.
+A touchscreen DJ player for the Raspberry Pi 3B, built on BiteDJ and Mixxx. The source is on the GitHub page it was downloaded from.
 
 ## You need
 

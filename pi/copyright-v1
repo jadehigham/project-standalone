@@ -1,6 +1,6 @@
 Project Standalone, based on BiteDJ, commit 2f97f4ec, https://github.com/TeamDeckshark/bitedj (a fork of Mixxx)
-Changed December 2026; the complete source is at
-https://github.com/jadehigham/project-standalone
+Changed December 2026; the complete source is on the GitHub page that is
+named in /opt/rx3-v1/lib/rx3-update/update.conf
 
 BiteDJ 1.0, based on Mixxx 2.5.6
 Embedded Digital DJ'ing software.
