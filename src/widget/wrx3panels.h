@@ -47,6 +47,8 @@ class WRx3Panel : public WWidget {
             const QColor& fill,
             const QColor& textColor,
             int pixelSize);
+    /// The touch no longer counts as a tap.
+    void cancelPress();
     static void paintUsbIcon(QPainter* pPainter, const QRect& rect);
 
   private:

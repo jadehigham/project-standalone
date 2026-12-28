@@ -273,6 +273,8 @@ class BaseTrackTableModel : public QAbstractTableModel, public TrackModel {
     void slotRekordboxKeysChanged();
 
   private:
+    /// Bite DJ: the track's key goes with the playing one (HarmonicMatch).
+    bool keyMatches(const QModelIndex& index) const;
     QVariant rawSiblingValue(
             const QModelIndex& index,
             ColumnCache::Column siblingField) const;

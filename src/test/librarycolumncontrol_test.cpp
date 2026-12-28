@@ -14,6 +14,7 @@
 #include "library/basetrackcache.h"
 #include "library/columncache.h"
 #include "library/dao/trackschema.h"
+#include "library/harmonicmatch.h"
 #include "library/librarycolumncontrol.h"
 #include "library/rekordbox/rekordboxfeature.h"
 #include "library/starrating.h"
@@ -34,6 +35,8 @@ class LibraryColumnControlTest : public LibraryTest {
         PlayerInfo::create();
     }
     ~LibraryColumnControlTest() override {
+        // Made by the track models. It would keep the controls of this test.
+        HarmonicMatch::destroy();
         PlayerInfo::destroy();
     }
 
@@ -209,6 +212,60 @@ TEST_F(LibraryColumnControlTest, ManagedLayoutIsAppliedAndSelfHealing) {
     EXPECT_NE(37, restoredHeader->sectionSize(titleCol));
     EXPECT_TRUE(restoredHeader->isSectionHidden(trackIdCol));
     EXPECT_TRUE(restoredHeader->isSectionHidden(previewCol));
+}
+
+TEST_F(LibraryColumnControlTest, KeyColumnHoldsTheBoxAroundTheKey) {
+    createRekordboxTables();
+    LibraryColumnControl columnControl(config());
+    auto trackSource = createRekordboxTrackSource();
+    RekordboxPlaylistModel model(nullptr, trackCollectionManager(), trackSource);
+    model.setPlaylist(QStringLiteral("/media/USB1"));
+    const int keyCol = model.fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_KEY);
+
+    QTableView view;
+    view.resize(800, 480);
+    auto* header = new WTrackTableViewHeader(Qt::Horizontal, &view);
+    view.setModel(&model);
+    view.setHorizontalHeader(header);
+    view.show();
+    QApplication::processEvents();
+    EXPECT_LT(header->sectionSize(keyCol), 90);
+
+    HarmonicMatch::setMarksKeyOnly(true);
+    columnControl.applyTo(header);
+    EXPECT_GE(header->sectionSize(keyCol), 90);
+    HarmonicMatch::setMarksKeyOnly(false);
+}
+
+TEST_F(LibraryColumnControlTest, PartOfAPlaylist) {
+    createRekordboxTables();
+    QSqlQuery q(internalCollection()->database());
+    ASSERT_TRUE(q.exec(
+            "INSERT INTO rekordbox_library (rb_id, title, location, key,"
+            " analyze_path, device) VALUES (102, 'Title B',"
+            " '/media/USB1/b.mp3', 'Em', '/media/USB1/PIONEER/b.DAT', 'USB1')"));
+    ASSERT_TRUE(q.exec(
+            "INSERT INTO rekordbox_playlist_tracks (playlist_id, track_id,"
+            " position) VALUES (1, 2, 2)"));
+    auto trackSource = createRekordboxTrackSource();
+    RekordboxPlaylistModel model(nullptr, trackCollectionManager(), trackSource);
+    const auto path = QStringLiteral("/media/USB1");
+    const auto condition = QStringLiteral("SELECT id FROM rekordbox_library WHERE key='%1'");
+
+    model.setPlaylistPart(path, condition.arg(QStringLiteral("Em")));
+    model.select();
+    ASSERT_EQ(1, model.rowCount());
+    EXPECT_EQ(QStringLiteral("/media/USB1/b.mp3"), model.getTrackLocation(model.index(0, 0)));
+
+    // The next part takes the place of the first one, also with the same name.
+    model.setPlaylistPart(path, condition.arg(QStringLiteral("Am")));
+    model.select();
+    ASSERT_EQ(1, model.rowCount());
+    EXPECT_EQ(QStringLiteral("/media/USB1/a.mp3"), model.getTrackLocation(model.index(0, 0)));
+
+    model.setPlaylistPart(path, QString());
+    model.select();
+    EXPECT_EQ(2, model.rowCount());
 }
 
 // The settings page shows one control per column — [Library],column_size_<name>

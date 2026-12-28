@@ -10,6 +10,7 @@
 #include "library/playedtracks.h"
 #include "library/rekordbox/rekordboxkeydisplay.h"
 #include "library/starrating.h"
+#include "library/tabledelegates/keydelegate.h"
 #include "library/tabledelegates/bpmdelegate.h"
 #include "library/tabledelegates/checkboxdelegate.h"
 #include "library/tabledelegates/colordelegate.h"
@@ -360,6 +361,9 @@ QAbstractItemDelegate* BaseTrackTableModel::delegateForColumn(
         return new StarDelegate(pTableView);
     } else if (index == fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_BPM)) {
         return new BPMDelegate(pTableView);
+    } else if (index == fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_KEY) &&
+            HarmonicMatch::marksKeyOnly()) {
+        return new KeyDelegate(pTableView);
     } else if (index == fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_TIMESPLAYED)) {
         return new CheckboxDelegate(pTableView, QStringLiteral("LibraryPlayedCheckbox"));
     } else if (PlayerInfo::instance().numPreviewDecks() > 0 &&
@@ -419,6 +423,26 @@ void BaseTrackTableModel::clearMissingTrackFlags() {
     m_missingTrackLocations.clear();
 }
 
+bool BaseTrackTableModel::keyMatches(const QModelIndex& index) const {
+    const HarmonicMatch& harmonicMatch = HarmonicMatch::instance();
+    if (!harmonicMatch.isActive()) {
+        return false;
+    }
+    auto key = RekordboxKeyDisplay::instance().keyFor(getTrackLocation(index));
+    if (key == mixxx::track::io::key::INVALID) {
+        const auto keyId = rawSiblingValue(
+                index, ColumnCache::COLUMN_LIBRARYTABLE_KEY_ID);
+        if (!keyId.isNull()) {
+            key = KeyUtils::keyFromNumericValue(keyId.toInt());
+        }
+    }
+    return key != mixxx::track::io::key::INVALID
+            ? harmonicMatch.matchesKey(key)
+            : harmonicMatch.matchesKeyText(
+                      rawSiblingValue(index, ColumnCache::COLUMN_LIBRARYTABLE_KEY)
+                              .toString());
+}
+
 QVariant BaseTrackTableModel::data(
         const QModelIndex& index,
         int role) const {
@@ -440,6 +464,8 @@ QVariant BaseTrackTableModel::data(
         DEBUG_ASSERT(m_backgroundColorOpacity <= 1.0);
         bgColor.setAlphaF(static_cast<float>(m_backgroundColorOpacity));
         return QBrush(bgColor);
+    } else if (role == kKeyMatchRole) {
+        return keyMatches(index);
     } else if (role == Qt::ForegroundRole) {
         // Custom text color for missing tracks
         // Visible in playlists, crates and Missing feature.
@@ -492,25 +518,8 @@ QVariant BaseTrackTableModel::data(
         // getTrack() — see the missing branch.
         // Rekordbox's key goes first when the library shows it (see the Key
         // column in roleValue()), so the tint agrees with the key on screen.
-        const HarmonicMatch& harmonicMatch = HarmonicMatch::instance();
-        if (harmonicMatch.isActive()) {
-            auto key = RekordboxKeyDisplay::instance().keyFor(getTrackLocation(index));
-            if (key == mixxx::track::io::key::INVALID) {
-                const auto keyId = rawSiblingValue(
-                        index, ColumnCache::COLUMN_LIBRARYTABLE_KEY_ID);
-                if (!keyId.isNull()) {
-                    key = KeyUtils::keyFromNumericValue(keyId.toInt());
-                }
-            }
-            const bool matches = key != mixxx::track::io::key::INVALID
-                    ? harmonicMatch.matchesKey(key)
-                    : harmonicMatch.matchesKeyText(
-                              rawSiblingValue(index,
-                                      ColumnCache::COLUMN_LIBRARYTABLE_KEY)
-                                      .toString());
-            if (matches) {
-                return QVariant::fromValue(HarmonicMatch::kMatchColor);
-            }
+        if (!HarmonicMatch::marksKeyOnly() && keyMatches(index)) {
+            return QVariant::fromValue(HarmonicMatch::kMatchColor);
         }
     }
 

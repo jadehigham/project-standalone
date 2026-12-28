@@ -43,6 +43,8 @@ class BrowseFeature : public LibraryFeature {
     void slotRefreshDirectoryTree();
     void activate() override;
     void activateChild(const QModelIndex& index) override;
+    /// Shows the tracks right in a folder.
+    void showFolder(const QString& path);
     void onRightClickChild(const QPoint& globalPos, const QModelIndex& index) override;
     void onLazyChildExpandation(const QModelIndex& index) override;
     void slotLibraryScanStarted();

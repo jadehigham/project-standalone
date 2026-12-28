@@ -8,6 +8,7 @@
 #include "control/controlobject.h"
 #include "control/controlpushbutton.h"
 #include "library/dao/trackschema.h"
+#include "library/harmonicmatch.h"
 #include "library/starrating.h"
 #include "library/trackmodel.h"
 #include "moc_librarycolumncontrol.cpp"
@@ -25,6 +26,7 @@ constexpr int kMinWeight = 1;
 constexpr int kMaxWeight = 4;
 constexpr int kMinSectionPx = 20;
 constexpr int kCoverSectionPx = 48;
+constexpr int kKeyBoxSectionPx = 90;
 
 // The rating column must never be squeezed below the width StarRating
 // actually paints (5 stars x PaintingScaleFactor), or the last star(s) are
@@ -34,6 +36,10 @@ int minSectionPxForColumn(const QString& name) {
     if (name == LIBRARYTABLE_RATING) {
         static const int minRatingPx = StarRating().sizeHint().width() + 10;
         return minRatingPx;
+    }
+    // The box KeyDelegate draws has to hold the longest key, "D♯m/E♭m".
+    if (name == LIBRARYTABLE_KEY && HarmonicMatch::marksKeyOnly()) {
+        return kKeyBoxSectionPx;
     }
     return kMinSectionPx;
 }
@@ -383,6 +389,20 @@ void LibraryColumnControl::applyAllToHeader(WTrackTableViewHeader* pHeader) {
     if (auto* pTrackModel = dynamic_cast<TrackModel*>(pHeader->model())) {
         for (int li = 0; li < pHeader->count(); ++li) {
             if (pTrackModel->isColumnInternal(li)) {
+                pHeader->setSectionHidden(li, true);
+            }
+        }
+    }
+
+    // The BROWSE page of the RX3 skin has no room for the columns of files that
+    // are not managed (such as the date of the file): the table would be wider
+    // than the page, and open with the titles out of view.
+    if (HarmonicMatch::marksKeyOnly()) {
+        for (int li = 0; li < pHeader->count(); ++li) {
+            if (pHeader->model()
+                            ->headerData(li, Qt::Horizontal, TrackModel::kHeaderNameRole)
+                            .toString()
+                            .isEmpty()) {
                 pHeader->setSectionHidden(li, true);
             }
         }

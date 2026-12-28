@@ -636,6 +636,7 @@ add_library(mixxx-lib STATIC EXCLUDE_FROM_ALL
   src/library/dao/trackdao.cpp
   src/library/dao/trackschema.cpp
   src/library/tabledelegates/defaultdelegate.cpp
+  src/library/tabledelegates/keydelegate.cpp
   src/library/dlgcoverartfullsize.cpp
   src/library/dlgcoverartfullsize.ui
   src/library/dlgtagfetcher.cpp
@@ -674,6 +675,7 @@ add_library(mixxx-lib STATIC EXCLUDE_FROM_ALL
   src/library/parserm3u.cpp
   src/library/parserpls.cpp
   src/library/harmonicmatch.cpp
+  src/library/rx3browser.cpp
   src/library/playedtracks.cpp
   src/library/playlisttablemodel.cpp
   src/library/proxytrackmodel.cpp
@@ -1060,6 +1062,7 @@ add_library(mixxx-lib STATIC EXCLUDE_FROM_ALL
   src/widget/wrelatedsearch.cpp
   src/widget/wsamplerdrive.cpp
   src/widget/wthemepicker.cpp
+  src/widget/wrx3browse.cpp
   src/widget/wrx3panels.cpp
   src/widget/wusblist.cpp
   src/widget/wupdatestatus.cpp
@@ -1600,6 +1603,7 @@ if(BUILD_TESTING)
     #TODO: write useful tests for refactored effects system
     #src/test/effectchainslottest.cpp
     src/test/effectbeatperiod_test.cpp
+    src/test/rx3browser_test.cpp
     src/test/rx3fx_test.cpp
     src/test/effectmetaknobdefault_test.cpp
     src/test/enginebufferscalelineartest.cpp

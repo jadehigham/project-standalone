@@ -3,6 +3,7 @@
 #include <QKeyEvent>
 #include <QtDebug>
 
+#include "library/harmonicmatch.h"
 #include "library/libraryview.h"
 #include "moc_wlibrary.cpp"
 #include "skin/legacy/skincontext.h"
@@ -25,6 +26,8 @@ void WLibrary::setup(const QDomNode& node, const SkinContext& context) {
                     "ShowButtonText",
                     true);
     m_bLoadButtons = context.selectBool(node, "LoadButtons", false);
+    HarmonicMatch::setMarksKeyOnly(
+            context.selectBool(node, "KeyBoxes", false));
     m_trackTableBackgroundColorOpacity = math_clamp(
             context.selectDouble(
                     node,

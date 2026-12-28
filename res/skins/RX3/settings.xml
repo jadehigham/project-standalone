@@ -1049,8 +1049,8 @@
                     </Children>
                   </WidgetGroup>
 
-                  <!-- Harmonic match: while a deck holds a track, rows of
-                       tracks in a key that mixes with it turn green (the
+                  <!-- Harmonic match: while a deck holds a track, the keys
+                       of tracks that mix with it get a green box (the
                        audible deck, else a playing one, else the one loaded
                        last). KEY is the same key only; ±1 / ±2 widen it by
                        that many steps round the Camelot wheel (same mode), and

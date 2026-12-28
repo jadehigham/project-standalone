@@ -98,6 +98,16 @@ if [ ! -e "$CFG/.centre-playhead" ]; then
     sed -i 's/^PlayMarkerPosition .*/PlayMarkerPosition 0.5/' "$CFG/mixxx.cfg"
     touch "$CFG/.centre-playhead"
 fi
+# BROWSE shows matching keys in green since it works like a CDJ. Switch that on
+# once, unless it is on already.
+if [ ! -e "$CFG/.green-keys" ]; then
+    if grep -q '^key_match ' "$CFG/mixxx.cfg"; then
+        sed -i 's/^key_match 0$/key_match 2/' "$CFG/mixxx.cfg"
+    else
+        sed -i 's/^\[Library\]$/&\nkey_match 2/' "$CFG/mixxx.cfg"
+    fi
+    touch "$CFG/.green-keys"
+fi
 # New keys in BiteDJ 0.8: Insert, Pause and Scroll Lock open the SOURCE, BROWSE
 # and MENU pages; holding F9, F10 or F12 ejects a USB (F9 and F10 only set
 # the volume, F12 showed the key wheel, which this skin does not have).

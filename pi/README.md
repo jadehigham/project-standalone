@@ -48,6 +48,16 @@ Tap **MENU > SYSTEM > UPDATES**. If there is a newer version, tap **INSTALL**. I
 
 If the desktop pops up a "removable medium" window over the screen, open the File Manager's preferences, go to Volume Management, and turn off showing options for inserted media.
 
+## Browse
+
+**BROWSE** works like the browse menu of a CDJ: pick a category on the left, then go down the lists to the tracks. The arrow above the list goes back.
+
+- Several USBs: the buttons at the top right switch between them. Each USB keeps its own library, and the category stays open.
+- **KEY** lists every key with the keys that work with it. The ones that match the track on the deck are green, and **ALL** shows all tracks in those keys at once. In a list of tracks, the matching keys have a green box.
+- A key matches if it is the same, one step to either side on the Camelot wheel, or its relative major or minor. Change that in **MENU > LIBRARY** with **MATCH**.
+- **HISTORY** lists the sets played with BiteDJ, not those of other players.
+- A USB without a rekordbox library shows its folders.
+
 ## Artwork and waveforms in the track list
 
 They come from what rekordbox exported to the USB. Change or hide them in **MENU > LIBRARY**: **WAVE** sets the size of the waveform and **ARTWORK** turns the covers on or off.

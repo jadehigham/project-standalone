@@ -96,9 +96,9 @@ Qt::ItemFlags BaseExternalPlaylistModel::flags(const QModelIndex& index) const {
     return readOnlyFlags(index);
 }
 
-void BaseExternalPlaylistModel::setPlaylist(const QString& playlist_path) {
+int BaseExternalPlaylistModel::findPlaylist(const QString& playlist_path) const {
     VERIFY_OR_DEBUG_ASSERT(!playlist_path.isEmpty()) {
-        return;
+        return kInvalidPlaylistId;
     }
 
     QSqlQuery finder_query(m_database);
@@ -107,7 +107,7 @@ void BaseExternalPlaylistModel::setPlaylist(const QString& playlist_path) {
 
     if (!finder_query.exec()) {
         LOG_FAILED_QUERY(finder_query) << "Error getting id for playlist:" << playlist_path;
-        return;
+        return kInvalidPlaylistId;
     }
 
     // TODO(XXX): Why not last-insert id?
@@ -119,16 +119,65 @@ void BaseExternalPlaylistModel::setPlaylist(const QString& playlist_path) {
 
     if (playlistId == kInvalidPlaylistId) {
         qWarning() << "ERROR: Could not get the playlist ID for playlist:" << playlist_path;
+    }
+    return playlistId;
+}
+
+void BaseExternalPlaylistModel::setPlaylist(const QString& playlist_path) {
+    const int playlistId = findPlaylist(playlist_path);
+    if (playlistId != kInvalidPlaylistId) {
+        setPlaylistById(playlistId);
+    }
+}
+
+void BaseExternalPlaylistModel::setPlaylistPart(
+        const QString& playlist_path, const QString& condition) {
+    const int playlistId = findPlaylist(playlist_path);
+    if (playlistId == kInvalidPlaylistId) {
+        return;
+    }
+    if (condition.isEmpty()) {
+        setPlaylistById(playlistId);
+        setSearch(QString());
         return;
     }
 
-    setPlaylistById(playlistId);
+    // One view for all conditions, or they would pile up over a night.
+    const QString view = m_playlistTracksTable + QStringLiteral("_part");
+    QSqlQuery query(m_database);
+    if (!query.exec(QStringLiteral("DROP VIEW IF EXISTS temp.") + view) ||
+            !query.exec(QStringLiteral(
+                    "CREATE TEMPORARY VIEW %1 AS "
+                    "SELECT %2,%3,'' AS %4 FROM %5 WHERE playlist_id=%6 AND %2 IN (%7)")
+                                .arg(view,
+                                        PLAYLISTTRACKSTABLE_TRACKID,
+                                        PLAYLISTTRACKSTABLE_POSITION,
+                                        LIBRARYTABLE_PREVIEW,
+                                        m_playlistTracksTable,
+                                        QString::number(playlistId),
+                                        condition))) {
+        LOG_FAILED_QUERY(query) << "Error creating temporary view for part of a playlist.";
+        return;
+    }
+    query.finish();
+
+    m_currentPlaylistId = playlistId;
+    m_condition = condition;
+    setTable(view,
+            PLAYLISTTRACKSTABLE_TRACKID,
+            {PLAYLISTTRACKSTABLE_TRACKID,
+                    PLAYLISTTRACKSTABLE_POSITION,
+                    LIBRARYTABLE_PREVIEW},
+            m_trackSource);
+    setDefaultSort(fieldIndex(ColumnCache::COLUMN_PLAYLISTTRACKSTABLE_POSITION),
+            Qt::AscendingOrder);
+    setSearch(QString());
 }
 
 void BaseExternalPlaylistModel::setPlaylistById(int playlistId) {
     // Store search text
     QString currSearch = currentSearch();
-    if (m_currentPlaylistId != kInvalidPlaylistId) {
+    if (m_currentPlaylistId != kInvalidPlaylistId && m_condition.isEmpty()) {
         if (!currSearch.trimmed().isEmpty()) {
             m_searchTexts.insert(m_currentPlaylistId, currSearch);
         } else {
@@ -167,6 +216,7 @@ void BaseExternalPlaylistModel::setPlaylistById(int playlistId) {
     }
 
     m_currentPlaylistId = playlistId;
+    m_condition.clear();
     playlistViewColumns.last() = LIBRARYTABLE_PREVIEW;
     setTable(playlistViewTable, playlistViewColumns.first(), playlistViewColumns, m_trackSource);
     setDefaultSort(fieldIndex(ColumnCache::COLUMN_PLAYLISTTRACKSTABLE_POSITION),
@@ -226,12 +276,14 @@ TrackModel::Capabilities BaseExternalPlaylistModel::getCapabilities() const {
 }
 
 QString BaseExternalPlaylistModel::modelKey(bool noSearch) const {
-    if (noSearch) {
-        return kModelName +
-                QString::number(m_currentPlaylistId);
+    QString part = kModelName + QString::number(m_currentPlaylistId);
+    if (!m_condition.isEmpty()) {
+        part += QChar('/') + QString::number(qHash(m_condition), 16);
     }
-    return kModelName +
-            QString::number(m_currentPlaylistId) +
+    if (noSearch) {
+        return part;
+    }
+    return part +
             QStringLiteral("#") +
             currentSearch();
 }

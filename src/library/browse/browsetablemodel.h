@@ -133,6 +133,7 @@ class BrowseTableModel final : public QStandardItemModel, public virtual TrackMo
     void trackChanged(const QString& group, TrackPointer pNewTrack, TrackPointer pOldTrack);
 
   private:
+    bool keyMatches(const QModelIndex& index) const;
     TrackCollectionManager* const m_pTrackCollectionManager;
 
     QList<int> m_searchColumns;

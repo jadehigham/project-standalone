@@ -77,6 +77,24 @@ class HarmonicMatch : public QObject {
     /// dozen distinct key spellings, and this runs for every painted row.
     bool matchesKeyText(const QString& keyText) const;
 
+    /// Number of the deck the reference key comes from, 0 if none.
+    int referenceDeckNumber() const {
+        return referenceDeck() + 1;
+    }
+    /// Steps between two keys that work together, also while the highlighting
+    /// is off.
+    int matchingRange() const {
+        return m_mode == Mode::Off ? 1 : static_cast<int>(m_mode) - 1;
+    }
+    /// Show a match as a green box around the key instead of tinting the row.
+    /// Set by the skin; asked for in places that need no match.
+    static bool marksKeyOnly() {
+        return s_marksKeyOnly;
+    }
+    static void setMarksKeyOnly(bool marksKeyOnly) {
+        s_marksKeyOnly = marksKeyOnly;
+    }
+
   public slots:
     void setMode(HarmonicMatch::Mode mode);
     /// Override the reference key directly. Normally driven by the reference
@@ -86,6 +104,8 @@ class HarmonicMatch : public QObject {
   signals:
     /// The mode or the reference key changed; views should repaint rows.
     void matchChanged();
+    /// The reference key or the deck it comes from changed, in every mode.
+    void referenceKeyChanged();
 
   private slots:
     void slotCurrentPlayingDeckChanged(int deck);
@@ -100,6 +120,7 @@ class HarmonicMatch : public QObject {
     /// The deck the reference key is read from, see the class comment; -1 if
     /// none.
     int referenceDeck() const;
+    void readReferenceKey(int deck);
 
     struct DeckControls {
         ControlProxy* pPlay;
@@ -107,6 +128,7 @@ class HarmonicMatch : public QObject {
     };
 
     Mode m_mode;
+    int m_lastReferenceDeck;
     mixxx::track::io::key::ChromaticKey m_referenceKey;
     /// PlayerInfo's audible deck, -1 if none.
     int m_audibleDeck;
@@ -118,4 +140,5 @@ class HarmonicMatch : public QObject {
     mutable QHash<QString, mixxx::track::io::key::ChromaticKey> m_parsedKeyTexts;
 
     static HarmonicMatch* s_pInstance;
+    static bool s_marksKeyOnly;
 };

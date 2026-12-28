@@ -21,6 +21,9 @@ class BaseExternalPlaylistModel : public BaseSqlTableModel {
 
     void setPlaylist(const QString& path_name);
     void setPlaylistById(int playlistId);
+    /// Bite DJ: shows the tracks of a playlist that meet an SQL condition on the
+    /// track's id, without a search text. An empty condition is met by all.
+    void setPlaylistPart(const QString& path_name, const QString& condition);
 
     /// Bite DJ: record where the playlist that is about to be shown physically
     /// lives. Features backed by removable media (Rekordbox, Serato) set this
@@ -57,6 +60,7 @@ class BaseExternalPlaylistModel : public BaseSqlTableModel {
     void updateTrackIdLookup() override;
 
   private:
+    int findPlaylist(const QString& path_name) const;
     TrackId doGetTrackId(const TrackPointer& pTrack) const override;
 
     QString m_playlistsTable;
@@ -64,6 +68,7 @@ class BaseExternalPlaylistModel : public BaseSqlTableModel {
     QString m_backingLocation;
     QSharedPointer<BaseTrackCache> m_trackSource;
     int m_currentPlaylistId;
+    QString m_condition;
     QHash<int, QString> m_searchTexts;
     QHash<QString, TrackId> m_trackIdsByLocation;
 };

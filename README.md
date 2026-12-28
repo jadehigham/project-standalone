@@ -5,7 +5,7 @@ A touchscreen DJ player for the Raspberry Pi 3B, built on [BiteDJ](https://githu
 It reads USB drives exported from rekordbox, and is made for a 7 inch 1024x600 touchscreen and a Pioneer DDJ-FLX4 controller.
 
 ![Play screen](pi/screenshots/play.png)
-![Track list](pi/screenshots/browse.png)
+![Browse page](pi/screenshots/browse.png)
 
 ## What it adds to BiteDJ
 

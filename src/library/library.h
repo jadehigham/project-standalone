@@ -19,6 +19,7 @@
 #include "util/parented_ptr.h"
 
 class RekordboxFeature;
+class Rx3Browser;
 class AnalysisFeature;
 class BrowseFeature;
 class ControlObject;
@@ -120,6 +121,10 @@ class Library: public QObject {
 #ifdef __ENGINEPRIME__
     std::unique_ptr<mixxx::LibraryExporter> makeLibraryExporter(QWidget* parent);
 #endif
+
+    Rx3Browser* rx3Browser() const {
+        return m_pRx3Browser;
+    }
 
   public slots:
     // A drive was mounted or removed: look for its library right away.
@@ -248,6 +253,8 @@ class Library: public QObject {
     QScopedPointer<ControlPushButton> m_pKeyMatch;
     // Owned by this through QObject; null while the feature is disabled.
     RekordboxFeature* m_pRekordboxFeature = nullptr;
+    // The BROWSE page of the RX3 skin, unused by other skins.
+    Rx3Browser* m_pRx3Browser = nullptr;
     // [Library],show_all_tracks: every track of the drive in use.
     std::unique_ptr<ControlPushButton> m_pShowAllTracks;
     // A track list was opened and its drive, if any, is still there.
