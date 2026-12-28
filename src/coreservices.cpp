@@ -31,6 +31,7 @@
 #include "notifications/notifications.h"
 #include "preferences/audiodevicesettings.h"
 #include "preferences/controllersettings.h"
+#include "preferences/poweronstart.h"
 #include "preferences/softwareupdate.h"
 #include "preferences/systemsettings.h"
 #include "preferences/dialog/dlgpreferences.h"
@@ -598,6 +599,7 @@ void CoreServices::initialize(QApplication* pApp) {
             pConfig, m_pPlayerManager, m_pRecordingManager);
     // Listens to controls of SystemSettings
     m_pSoftwareUpdate = std::make_unique<SoftwareUpdate>(pConfig->getSettingsPath());
+    m_pPowerOnStart = std::make_unique<PowerOnStart>(pConfig->getSettingsPath());
 
     // Bite DJ: the samplers are filled from one USB drive the DJ picks on the
     // Samplers tab. Constructed after SystemSettings (which enumerates the
@@ -770,6 +772,7 @@ void CoreServices::finalize() {
     // Holds shared_ptrs to PlayerManager and RecordingManager (both deleted
     // further below); drop it here. Its destructor also stops a per-drive
     // recording, which needs both of them alive.
+    m_pPowerOnStart.reset();
     m_pSoftwareUpdate.reset();
     m_pSystemSettings.reset();
 

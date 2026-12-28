@@ -1045,6 +1045,46 @@
                         <Layout>horizontal</Layout>
                         <SizePolicy>me,me</SizePolicy>
                         <Children>
+                          <!-- Open at power-on, see PowerOnStart. Hidden when
+                               the program was not installed as the package. -->
+                          <WidgetGroup>
+                            <Layout>horizontal</Layout>
+                            <SizePolicy>f,me</SizePolicy>
+                            <Children>
+                              <Label>
+                                <ObjectName>SettingsRowLabel</ObjectName>
+                                <Text>Open at Power-On</Text>
+                                <Size>176f,0me</Size>
+                              </Label>
+                              <WidgetGroup>
+                                <ObjectName>PowerOnSegmented</ObjectName>
+                                <Layout>horizontal</Layout>
+                                <Size>132f,44f</Size>
+                                <Children>
+                                  <Template src="skin:templates/setting_segment_button.xml">
+                                    <SetVariable name="ObjectName">SettingsSegmentLeft</SetVariable>
+                                    <SetVariable name="Text">Off</SetVariable>
+                                    <SetVariable name="ConfigKey">[System],power_on_start</SetVariable>
+                                    <SetVariable name="Value">0</SetVariable>
+                                  </Template>
+                                  <Template src="skin:templates/setting_segment_button.xml">
+                                    <SetVariable name="ObjectName">SettingsSegmentRight</SetVariable>
+                                    <SetVariable name="Text">On</SetVariable>
+                                    <SetVariable name="ConfigKey">[System],power_on_start</SetVariable>
+                                    <SetVariable name="Value">1</SetVariable>
+                                  </Template>
+                                </Children>
+                              </WidgetGroup>
+                              <WidgetGroup>
+                                <Size>32f,0me</Size>
+                              </WidgetGroup>
+                            </Children>
+                            <Connection>
+                              <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                              <ConfigKey>[System],power_on_start_supported</ConfigKey>
+                              <BindProperty>visible</BindProperty>
+                            </Connection>
+                          </WidgetGroup>
                           <Label>
                             <ObjectName>SettingsRowLabel</ObjectName>
                             <Text>Screen</Text>
