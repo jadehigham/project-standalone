@@ -51,6 +51,10 @@ If the desktop pops up a "removable medium" window over the screen, open the Fil
 
 They come from what rekordbox exported to the USB. Change or hide them in **MENU > LIBRARY**: **WAVE** sets the size of the waveform and **ARTWORK** turns the covers on or off.
 
+## Playhead
+
+**MENU > GENERAL > PLAYHEAD** puts it on the left, in the middle or on the right of both waveforms. Left shows the most of what comes next.
+
 ## Keys
 
 | Key | What it does |
