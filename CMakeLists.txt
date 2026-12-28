@@ -796,6 +796,7 @@ add_library(mixxx-lib STATIC EXCLUDE_FROM_ALL
   src/preferences/effectmanifesttablemodel.cpp
   src/preferences/replaygainsettings.cpp
   src/preferences/settingsmanager.cpp
+  src/preferences/softwareupdate.cpp
   src/preferences/systemsettings.cpp
   src/preferences/upgrade.cpp
   src/recording/recordingmanager.cpp
@@ -1057,6 +1058,7 @@ add_library(mixxx-lib STATIC EXCLUDE_FROM_ALL
   src/widget/wthemepicker.cpp
   src/widget/wrx3panels.cpp
   src/widget/wusblist.cpp
+  src/widget/wupdatestatus.cpp
   src/widget/wversionlabel.cpp
   src/widget/wstatuslight.cpp
   src/widget/wtime.cpp
@@ -1685,6 +1687,7 @@ if(BUILD_TESTING)
     src/test/synccontroltest.cpp
     src/test/synctrackmetadatatest.cpp
     src/test/subpixelscroll_test.cpp
+    src/test/softwareupdate_test.cpp
     src/test/systemsettings_test.cpp
     src/test/tableview_test.cpp
     src/test/taglibtest.cpp

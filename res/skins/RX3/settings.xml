@@ -1218,6 +1218,28 @@
                             <NumberStates>1</NumberStates>
                             <State>
                               <Number>0</Number>
+                              <Text>Updates</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[System],factory_reset_arm</ConfigKey>
+                              <EmitOnDownPress>true</EmitOnDownPress>
+                              <Transform><IsEqual>2</IsEqual></Transform>
+                            </Connection>
+                            <Connection>
+                              <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                              <ConfigKey>[System],update_supported</ConfigKey>
+                              <BindProperty>visible</BindProperty>
+                            </Connection>
+                          </PushButton>
+                          <WidgetGroup>
+                            <Size>12f,0me</Size>
+                          </WidgetGroup>
+                          <PushButton>
+                            <ObjectName>SettingsActionButton</ObjectName>
+                            <Size>96f,44f</Size>
+                            <NumberStates>1</NumberStates>
+                            <State>
+                              <Number>0</Number>
                               <Text>Reset</Text>
                             </State>
                             <Connection>
@@ -1272,6 +1294,132 @@
                             <State>
                               <Number>0</Number>
                               <Text>Cancel</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[System],factory_reset_arm</ConfigKey>
+                              <EmitOnDownPress>true</EmitOnDownPress>
+                              <Transform><IsEqual>0</IsEqual></Transform>
+                            </Connection>
+                          </PushButton>
+                        </Children>
+                      </WidgetGroup>
+
+                      <!-- Updates, see SoftwareUpdate. Opening the page checks
+                           for a new version. update_stage: 0 = nothing to do,
+                           1 = can be installed, 2 = busy, 3 = go back? -->
+                      <WidgetGroup>
+                        <Layout>horizontal</Layout>
+                        <SizePolicy>me,me</SizePolicy>
+                        <Children>
+                          <UpdateStatus>
+                            <ObjectName>UpdateStatus</ObjectName>
+                            <Alignment>left</Alignment>
+                            <Size>0me,0me</Size>
+                          </UpdateStatus>
+                          <PushButton>
+                            <ObjectName>SettingsActionButton</ObjectName>
+                            <Size>120f,44f</Size>
+                            <NumberStates>1</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>Install</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[System],update_install</ConfigKey>
+                              <EmitOnDownPress>true</EmitOnDownPress>
+                              <Transform><IsEqual>1</IsEqual></Transform>
+                            </Connection>
+                            <Connection>
+                              <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                              <ConfigKey>[System],update_stage</ConfigKey>
+                              <Transform><IsEqual>1</IsEqual></Transform>
+                              <BindProperty>visible</BindProperty>
+                            </Connection>
+                          </PushButton>
+                          <PushButton>
+                            <ObjectName>SettingsActionButton</ObjectName>
+                            <Size>120f,44f</Size>
+                            <NumberStates>1</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>Check Again</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[System],update_check</ConfigKey>
+                              <EmitOnDownPress>true</EmitOnDownPress>
+                              <Transform><IsEqual>1</IsEqual></Transform>
+                            </Connection>
+                            <Connection>
+                              <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                              <ConfigKey>[System],update_stage</ConfigKey>
+                              <Transform><IsEqual>0</IsEqual></Transform>
+                              <BindProperty>visible</BindProperty>
+                            </Connection>
+                          </PushButton>
+                          <WidgetGroup>
+                            <Layout>horizontal</Layout>
+                            <SizePolicy>f,f</SizePolicy>
+                            <Children>
+                          <WidgetGroup>
+                            <Size>12f,0me</Size>
+                          </WidgetGroup>
+                          <PushButton>
+                            <ObjectName>SettingsActionButton</ObjectName>
+                            <Size>110f,44f</Size>
+                            <NumberStates>1</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>Go Back</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[System],update_back</ConfigKey>
+                              <EmitOnDownPress>true</EmitOnDownPress>
+                              <Transform><IsEqual>1</IsEqual></Transform>
+                            </Connection>
+                            <Connection>
+                              <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                              <ConfigKey>[System],update_stage</ConfigKey>
+                              <Transform><IsEqual>0</IsEqual></Transform>
+                              <BindProperty>visible</BindProperty>
+                            </Connection>
+                          </PushButton>
+                            </Children>
+                            <Connection>
+                              <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                              <ConfigKey>[System],update_back_available</ConfigKey>
+                              <BindProperty>visible</BindProperty>
+                            </Connection>
+                          </WidgetGroup>
+                          <PushButton>
+                            <ObjectName>SettingsActionButton</ObjectName>
+                            <Size>140f,44f</Size>
+                            <NumberStates>1</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>Yes, Go Back</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[System],update_back</ConfigKey>
+                              <EmitOnDownPress>true</EmitOnDownPress>
+                              <Transform><IsEqual>1</IsEqual></Transform>
+                            </Connection>
+                            <Connection>
+                              <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                              <ConfigKey>[System],update_stage</ConfigKey>
+                              <Transform><IsEqual>3</IsEqual></Transform>
+                              <BindProperty>visible</BindProperty>
+                            </Connection>
+                          </PushButton>
+                          <WidgetGroup>
+                            <Size>12f,0me</Size>
+                          </WidgetGroup>
+                          <PushButton>
+                            <ObjectName>SettingsActionButton</ObjectName>
+                            <Size>96f,44f</Size>
+                            <NumberStates>1</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>Close</Text>
                             </State>
                             <Connection>
                               <ConfigKey>[System],factory_reset_arm</ConfigKey>

@@ -757,6 +757,11 @@ WBeatSpinBox::up-button {
   font-size: 13px;
 }
 
+#UpdateStatus {
+  color: #e8e8e8;
+  font-size: 14px;
+}
+
 #SettingsFooterRow {
   padding: 4px 16px;
 }

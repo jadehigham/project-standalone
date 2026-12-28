@@ -89,6 +89,7 @@
 #include "widget/wthemepicker.h"
 #include "widget/wrx3panels.h"
 #include "widget/wusblist.h"
+#include "widget/wupdatestatus.h"
 #include "widget/wversionlabel.h"
 #include "widget/wnotificationstrip.h"
 #include "widget/wsofttakeoverindicator.h"
@@ -623,6 +624,8 @@ QList<QWidget*> LegacySkinParser::parseNode(const QDomElement& node) {
         result = wrapWidget(parseLabelWidget<WNumberDb>(node));
     } else if (nodeName == "Label") {
         result = wrapWidget(parseLabelWidget<WLabel>(node));
+    } else if (nodeName == "UpdateStatus") {
+        result = wrapWidget(parseLabelWidget<WUpdateStatus>(node));
     } else if (nodeName == "VersionLabel") {
         result = wrapWidget(parseLabelWidget<WVersionLabel>(node));
     } else if (nodeName == "Knob") {

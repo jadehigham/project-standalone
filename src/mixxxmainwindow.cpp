@@ -45,6 +45,7 @@
 #include "mixer/playerinfo.h"
 #include "mixer/playermanager.h"
 #include "notifications/notifications.h"
+#include "preferences/softwareupdate.h"
 #include "recording/recordingmanager.h"
 #include "skin/characterpriority.h"
 #include "skin/highcontrast.h"
@@ -74,6 +75,33 @@
 #endif
 
 namespace {
+
+/// Creates a file when a part of the skin is painted for the first time
+class FirstPaint : public QObject {
+  public:
+    FirstPaint(QWidget* pSkin, const QString& fileName)
+            : QObject(pSkin),
+              m_pSkin(pSkin),
+              m_fileName(fileName) {
+    }
+
+    bool eventFilter(QObject* pObject, QEvent* pEvent) override {
+        if (pEvent->type() == QEvent::Paint && pObject->isWidgetType() &&
+                m_pSkin->isAncestorOf(static_cast<QWidget*>(pObject))) {
+            qApp->removeEventFilter(this);
+            QFile file(m_fileName);
+            if (!file.open(QIODevice::WriteOnly)) {
+                qWarning() << "Cannot write" << m_fileName << file.errorString();
+            }
+            deleteLater();
+        }
+        return false;
+    }
+
+  private:
+    QWidget* const m_pSkin;
+    const QString m_fileName;
+};
 #ifdef __LINUX__
 // Detect if the desktop supports a global menu to decide whether we need to rebuild
 // and reconnect the menu bar when switching to/from fullscreen mode.
@@ -558,6 +586,16 @@ void MixxxMainWindow::initialize() {
             &MixxxMainWindow::slotUpdateWindowTitle);
 
     startRx3PerfLog(this);
+
+    // The start script goes back to the version from before an update if the
+    // new one never gets to this.
+    if (const QString readyFile = qEnvironmentVariable("RX3_READY_FILE");
+            !readyFile.isEmpty()) {
+        qApp->installEventFilter(new FirstPaint(m_pCentralWidget, readyFile));
+    }
+    if (SoftwareUpdate* pSoftwareUpdate = SoftwareUpdate::tryInstance()) {
+        pSoftwareUpdate->reportResult();
+    }
 
     // Start Auto DJ if the cmdline arg is passed.
     if (CmdlineArgs::Instance().getStartAutoDJ()) {

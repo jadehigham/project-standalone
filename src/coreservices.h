@@ -27,6 +27,7 @@ class RateRangeControl;
 class Notifications;
 class AudioDeviceSettings;
 class ControllerSettings;
+class SoftwareUpdate;
 class SystemSettings;
 class CharacterPriority;
 class CrossfaderAssignLock;
@@ -164,6 +165,7 @@ class CoreServices : public QObject {
     std::unique_ptr<DeckLayer> m_pDeckLayer;
     std::unique_ptr<ControllerSettings> m_pControllerSettings;
     std::unique_ptr<SystemSettings> m_pSystemSettings;
+    std::unique_ptr<SoftwareUpdate> m_pSoftwareUpdate;
     // Constructed after SystemSettings, which is what it enumerates and watches
     // removable drives through.
     std::unique_ptr<SamplerDrive> m_pSamplerDrive;

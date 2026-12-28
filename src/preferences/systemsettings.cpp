@@ -1587,7 +1587,8 @@ void SystemSettings::updateFactoryResetEnabled() {
     }
     // A deck started while the question was up: take the question down rather
     // than leave a greyed Confirm on screen.
-    if (!enabled && !m_factoryResetRequested && m_pCoFactoryResetArm->get() != 0.0) {
+    // Page 2 is not the question, but the updates.
+    if (!enabled && !m_factoryResetRequested && m_pCoFactoryResetArm->get() == 1.0) {
         m_pCoFactoryResetArm->set(0.0);
     }
 }
