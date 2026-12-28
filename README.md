@@ -4,6 +4,7 @@ The Pi gets its updates from here, see **MENU > SYSTEM > UPDATES**. For the firs
 
 | Version | Source |
 |---|---|
+| 0.12.3 | [2fe6c89c09](../../tree/2fe6c89c09a3191afa1cd6193a8c3cdb2aeac0ac) |
 | 0.12.2 | [a35f5968b4](../../tree/a35f5968b46d4d21f72fa59fd072a8d0fba97ab6) |
 | 0.12.1 | [9a5a39cf74](../../tree/9a5a39cf740fa3812f9887b63053622a10d28bce) |
 | 0.12 | [d0dfc62d10](../../tree/d0dfc62d1003f14dc67533d8f9a26dde6fc60f29) |

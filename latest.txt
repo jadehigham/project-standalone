@@ -1,4 +1,4 @@
-version=0.12.2
-size=7779928
-sha256=f9308aebe548abaa06cc7bd14a2f50d45e13a8e0c71ad2cc16d6157fc99ef00d
-notes=XDJ-RX3 effects, end warning length, key lock, quantize and power-on settings
+version=0.12.3
+size=7781136
+sha256=62524335828188748bc9b5040cca6cd4d89930042f67643ca59799448cc39311
+notes=Opens on the player screen; the end warning flashes on the beat
