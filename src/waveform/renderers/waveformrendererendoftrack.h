@@ -26,6 +26,7 @@ class WaveformRendererEndOfTrack : public WaveformRendererAbstract {
 
     ControlProxy* m_pEndOfTrackControl;
     ControlProxy* m_pTimeRemainingControl;
+    ControlProxy* m_pRateRatioControl;
 
     QColor m_color;
     PerformanceTimer m_timer;
