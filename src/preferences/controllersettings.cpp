@@ -17,7 +17,6 @@
 #include "controllers/legacycontrollermappingfilehandler.h"
 #include "moc_controllersettings.cpp"
 #include "notifications/notifications.h"
-#include "preferences/audiodevicesettings.h"
 
 namespace {
 const QString kGroup = QStringLiteral("[Controllers]");
@@ -35,21 +34,6 @@ constexpr int kRescanWatchdogMs = 5000;
 // device vanished or the thread wedged, and busy (which suppresses touch
 // input app-wide) must not stick.
 constexpr int kApplyWatchdogMs = 8000;
-
-// One-shot delay before the startup nav-to-Devices check. Long enough for
-// the controller thread to finish its initial slotInitialize and for the
-// skin parser to construct [Tab],settings / [SettingsTab],midi (both run
-// well under a second on a Pi); short enough that an empty-MIDI startup
-// doesn't sit on the wrong page for noticeably long.
-constexpr int kInitialNavWatchdogMs = 1500;
-
-// Child indices in the skin's two WidgetStacks, used to navigate to
-// Settings → Devices on an unconfigured startup.
-//   skin.xml top level: overview=0, library=1, samplers=2, levels=3, settings=4
-//   settings.xml:       general=0, midi=1, columns=2, system=3, audio=4
-// Reordering either stack means moving these with it.
-constexpr int kSettingsTabIndex = 4;
-constexpr int kDevicesSubtabIndex = 1;
 
 // PortMIDI on ALSA reports devices with a colon-prefixed port name and a
 // trailing port-number suffix, e.g. "DDJ-FLX4:DDJ-FLX4 MIDI 1". Strip both
@@ -81,8 +65,7 @@ ControllerSettings::ControllerSettings(UserSettingsPointer pConfig,
         std::shared_ptr<ControllerManager> pManager)
         : m_pConfig(pConfig),
           m_pControllerManager(std::move(pManager)),
-          m_pendingRescan(false),
-          m_initialNavDone(false) {
+          m_pendingRescan(false) {
     m_pCoCount = std::make_unique<ControlObject>(ConfigKey(kGroup, "count"));
     m_pCoCount->setReadOnly();
     m_pCoRescan = std::make_unique<ControlObject>(ConfigKey(kGroup, "rescan"));
@@ -165,27 +148,16 @@ ControllerSettings::ControllerSettings(UserSettingsPointer pConfig,
             this,
             &ControllerSettings::onApplyWatchdog);
 
-    m_initialNavWatchdog.setSingleShot(true);
-    m_initialNavWatchdog.setInterval(kInitialNavWatchdogMs);
-    connect(&m_initialNavWatchdog,
-            &QTimer::timeout,
-            this,
-            &ControllerSettings::onInitialNavWatchdog);
-    m_initialNavWatchdog.start();
-
-    // Pre-create the tab-position COs before the skin parses (we run during
-    // CoreServices::initialize, the skin parses after that returns). The
-    // skin's controlFromConfigKey() reuses any pre-existing CO, so seeding
-    // [Tab],current and [SettingsTab],current here lets the
-    // top-level WidgetStack's first showEvent paint Settings → Devices
-    // directly, with no flash of Overview while the post-show watchdog
-    // catches up.
+    // The tab positions, created here so that the skin's controlFromConfigKey()
+    // reuses them. Both start at 0, so every start opens on the play screen,
+    // also without a controller or a sound device: stock Bite DJ then opened
+    // Settings -> Devices instead, and moved there again once the devices were
+    // known.
     //
     // Neither persists, matching the skin: neither <WidgetStack> carries a
-    // persist attribute. Settings opens on its first page each boot unless we
-    // navigate below; the last page open is session state (see
-    // isSessionOnlyConfigKey), and remembering it cost a config save on every
-    // page change.
+    // persist attribute. Settings opens on its first page each boot; the last
+    // page open is session state (see isSessionOnlyConfigKey), and remembering
+    // it cost a config save on every page change.
     m_pCoTabCurrent = std::make_unique<ControlObject>(
             ConfigKey(QStringLiteral("[Tab]"), QStringLiteral("current")));
     m_pCoSettingsTabCurrent = std::make_unique<ControlObject>(
@@ -195,20 +167,6 @@ ControllerSettings::ControllerSettings(UserSettingsPointer pConfig,
             /* bTrack */ false,
             // Bite DJ: not persisted (see isSessionOnlyConfigKey).
             /* bPersist */ false);
-
-    // Synchronous startup nav decision. The audio-output device is the
-    // reliable sync proxy for "is this rig usable" — AudioDeviceSettings
-    // ran refreshDeviceList() in its ctor (constructed immediately before
-    // us in CoreServices::initialize) so selectedIndex() already reflects
-    // the persisted-and-currently-attached output. The controller side is
-    // async (PortMidi enumeration runs on the controller thread) so we
-    // don't gate the sync decision on it — the watchdog above still handles
-    // the "audio configured but controller never showed up" case after
-    AudioDeviceSettings* pAudio = AudioDeviceSettings::tryInstance();
-    if (!pAudio || pAudio->selectedIndex() < 0) {
-        m_pCoTabCurrent->set(kSettingsTabIndex);
-        m_pCoSettingsTabCurrent->set(kDevicesSubtabIndex);
-    }
 
     s_pInstance.storeRelease(this);
     refreshRows();
@@ -220,11 +178,6 @@ ControllerSettings::~ControllerSettings() {
 
 void ControllerSettings::onDevicesChanged() {
     refreshRows();
-    if (!m_initialNavDone) {
-        m_initialNavDone = true;
-        m_initialNavWatchdog.stop();
-        navigateToDevicesIfUnconfigured();
-    }
     if (m_pendingRescan) {
         m_pendingRescan = false;
         m_rescanWatchdog.stop();
@@ -283,65 +236,6 @@ void ControllerSettings::onRescanWatchdog() {
         pNotifications->setBusy(false);
         pNotifications->clear();
     }
-}
-
-void ControllerSettings::onInitialNavWatchdog() {
-    // Fired only if onDevicesChanged didn't already trip the nav check.
-    // ControllerManager::updateControllerList only emits devicesChanged
-    // when the device pointer list changes — an empty-on-startup system
-    // never sees that signal, so this timer is the fallback path.
-    if (m_initialNavDone) {
-        return;
-    }
-    m_initialNavDone = true;
-    navigateToDevicesIfUnconfigured();
-}
-
-void ControllerSettings::navigateToDevicesIfUnconfigured() {
-    // Treat "no MIDI controller" and "no audio output device configured" as
-    // the same precondition: the audio device and MIDI device are usually
-    // the same physical USB controller, and either gap is fixed from the
-    // same Devices page. AudioDeviceSettings is constructed before us in
-    // CoreServices::initialize() and runs refreshDeviceList() in its
-    // constructor, so its selected-index reflects the
-    // persisted-and-currently-attached output by the time we run here.
-    AudioDeviceSettings* pAudio = AudioDeviceSettings::tryInstance();
-    const bool audioConfigured = pAudio && pAudio->selectedIndex() >= 0;
-    if (!m_controllers.isEmpty() && audioConfigured) {
-        return;
-    }
-    // Force-switch to Settings → Devices. Order matters: the inner
-    // WWidgetStack's showEvent (fired when the Settings page first becomes
-    // visible) unconditionally resets every sub-tab trigger CO based on the
-    // persisted [SettingsTab],current value, so a [SettingsTab],midi=1 write
-    // issued AFTER the top-level switch is undone before it can land. Seed
-    // [SettingsTab],current first so showEvent reads the Devices index when
-    // the stack is reparented through WSingletonContainer, then trip the
-    // top-level trigger to actually navigate:
-    //
-    //  1. [SettingsTab],current — currentpage for the inner WidgetStack
-    //     (kDevicesSubtabIndex). Read by the inner showEvent and persisted,
-    //     so a subsequent restart-while-empty also lands here.
-    //  2. [Tab],current — currentpage for the top-level WidgetStack
-    //     (kSettingsTabIndex).
-    //  3. [Tab],settings = 1 — the trigger CO that the top-level
-    //     WidgetStack's WidgetStackControlListener watches. Same write the
-    //     topbar's Settings button performs on tap. Written last so the
-    //     show events that fire on Settings becoming visible see the
-    //     already-seeded [SettingsTab],current.
-    //
-    // ControlObject::set is used (rather than ControlProxy) so the write
-    // bypasses any per-proxy filtering and goes straight to the same path
-    // the skin's WPushButton uses on tap.
-    ControlObject::set(ConfigKey(QStringLiteral("[SettingsTab]"),
-                              QStringLiteral("current")),
-            kDevicesSubtabIndex);
-    ControlObject::set(ConfigKey(QStringLiteral("[Tab]"),
-                              QStringLiteral("current")),
-            kSettingsTabIndex);
-    ControlObject::set(ConfigKey(QStringLiteral("[Tab]"),
-                              QStringLiteral("settings")),
-            1.0);
 }
 
 void ControllerSettings::onMappingApplied(bool /*applied*/) {

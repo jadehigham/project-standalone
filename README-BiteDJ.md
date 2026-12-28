@@ -251,8 +251,7 @@ into the skin as dedicated pages backed by new settings objects
 (`AudioDeviceSettings`, `ControllerSettings`, `SystemSettings`).
 
 - **Devices** picker for MIDI and audio auto-route (`WControllerList`,
-  `WAudioDeviceList`), with the ability to hide virtual controllers. Startup lands on
-  Settings → Devices when no audio device or no MIDI controller is configured.
+  `WAudioDeviceList`), with the ability to hide virtual controllers.
 - **Audio** broken out into its own sub-page. Device selection is debounced with a
   3s cooldown and renders the "applying settings" message pre-emptively. A
   **Latency/Quality** preset moves sample rate and buffer size together

@@ -90,7 +90,6 @@ class ControllerSettings : public QObject {
     void onMappingApplied(bool applied);
     void onRescanWatchdog();
     void onApplyWatchdog();
-    void onInitialNavWatchdog();
 
   private:
     void refreshRows();
@@ -112,11 +111,6 @@ class ControllerSettings : public QObject {
     // mapping loaded.
     void autoApplyHiddenMapping(Controller* pController,
             const MappingInfo& mappingInfo);
-    // Switches the top-level Tab to Settings and the Settings sub-tab to
-    // Devices on startup when EITHER no MIDI controller is detected OR no
-    // audio output device is configured (no persisted output, or the
-    // persisted device isn't currently attached).
-    void navigateToDevicesIfUnconfigured();
     // Returns the index of the mapping that best matches `pController`, or
     // -1 if no candidate is found. Tries Controller::matchMapping first
     // (structured vendor/product-ID match per controller subclass) and then
@@ -176,13 +170,7 @@ class ControllerSettings : public QObject {
     std::unique_ptr<ControlObject> m_pCoDirty;
 
     // Pre-created so the skin parser's controlFromConfigKey() reuses these
-    // instead of creating them itself. That lets us seed an initial value
-    // before the skin's WidgetStack runs its first showEvent, so a startup
-    // with no audio device configured lands directly on Settings → Devices
-    // (no flash of Overview while the watchdog catches up later). Match
-    // the skin's persist semantics: [Tab],current is non-persistent
-    // (skin.xml), [SettingsTab],current is persistent (settings.xml,
-    // persist="true").
+    // instead of creating them itself. Neither persists.
     std::unique_ptr<ControlObject> m_pCoTabCurrent;
     std::unique_ptr<ControlObject> m_pCoSettingsTabCurrent;
 
@@ -200,17 +188,4 @@ class ControllerSettings : public QObject {
     // state — which now also suppresses touch input app-wide — must not
     // stick. Abandons the batch and clears busy after a safe upper bound.
     QTimer m_applyWatchdog;
-    // Fallback startup check for the case the sync ctor seed didn't catch:
-    // audio output configured (built-in HDMI or saved device still attached)
-    // but no MIDI controller plugged in. The sync seed only checks audio
-    // because the controller list is populated asynchronously on the
-    // controller thread, so we trust audio as a proxy at ctor time and let
-    // this timer fire 1.5s later — long enough for slotInitialize to finish
-    // (well under a second on a Pi) and short enough to feel responsive.
-    // We use the same trigger if onDevicesChanged arrives first. If no MIDI
-    // controllers were detected by then, snap the UI to Settings → Devices
-    // so the user sees the rescan/diagnostic affordance rather than landing
-    // on the (silent) play view.
-    QTimer m_initialNavWatchdog;
-    bool m_initialNavDone;
 };

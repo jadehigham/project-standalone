@@ -86,8 +86,8 @@
             <Template src="skin:topbar.xml"></Template>
           </Children>
         </WidgetGroup>
-        <!-- Page order matters: ControllerSettings opens settings as page 4
-             and the FLX4 mapping treats 0 as the play page, 1 as browse. -->
+        <!-- Page order matters: every start opens page 0, and the FLX4
+             mapping treats 0 as the play page, 1 as browse. -->
         <WidgetStack currentpage="[Tab],current"
             pagestate="[Sidebar],sidebar_visible [Skin],show_keyboard [Skin],show_info [Skin],rx_strip [Skin],rx_fx_page">
           <ObjectName>TabStack</ObjectName>
