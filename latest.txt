@@ -1,4 +1,4 @@
-version=0.11
-size=7769032
-sha256=d014f0df4fced34de92877637167dd4e29d5ccfa1f96e1781b2d201596ffca43
-notes=Updates over Wi-Fi from MENU > SYSTEM
+version=0.12
+size=7773696
+sha256=6ab6240fe0e0439513beb2b7617e3c41080ae05db8ff78208e16a0632b811d57
+notes=The playhead is in the centre of the waveforms
