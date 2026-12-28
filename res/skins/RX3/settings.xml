@@ -412,6 +412,47 @@
                     </Children>
                   </WidgetGroup>
 
+                  <!-- Where the playhead sits in the scrolling waveforms of
+                       both decks. More of what comes next on the left, more
+                       of what just played on the right. -->
+                  <WidgetGroup>
+                    <ObjectName>SettingsRow</ObjectName>
+                    <Layout>horizontal</Layout>
+                    <Size>0me,52f</Size>
+                    <Children>
+                      <Label>
+                        <ObjectName>SettingsRowLabel</ObjectName>
+                        <Text>Playhead</Text>
+                        <Size>0me,0me</Size>
+                      </Label>
+                      <WidgetGroup>
+                        <ObjectName>SettingsSegmented</ObjectName>
+                        <Layout>horizontal</Layout>
+                        <Size>228f,40f</Size>
+                        <Children>
+                          <Template src="skin:templates/setting_segment_button.xml">
+                            <SetVariable name="ObjectName">SettingsSegmentLeft</SetVariable>
+                            <SetVariable name="Text">Left</SetVariable>
+                            <SetVariable name="ConfigKey">[Waveform],playhead_position</SetVariable>
+                            <SetVariable name="Value">0</SetVariable>
+                          </Template>
+                          <Template src="skin:templates/setting_segment_button.xml">
+                            <SetVariable name="ObjectName">SettingsSegmentMid</SetVariable>
+                            <SetVariable name="Text">Middle</SetVariable>
+                            <SetVariable name="ConfigKey">[Waveform],playhead_position</SetVariable>
+                            <SetVariable name="Value">1</SetVariable>
+                          </Template>
+                          <Template src="skin:templates/setting_segment_button.xml">
+                            <SetVariable name="ObjectName">SettingsSegmentRight</SetVariable>
+                            <SetVariable name="Text">Right</SetVariable>
+                            <SetVariable name="ConfigKey">[Waveform],playhead_position</SetVariable>
+                            <SetVariable name="Value">2</SetVariable>
+                          </Template>
+                        </Children>
+                      </WidgetGroup>
+                    </Children>
+                  </WidgetGroup>
+
                   <!-- All three destructive actions share one row: the column
                        is at its five-row height budget at the 420px floor, and
                        they read as one group anyway — each throws away

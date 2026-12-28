@@ -239,6 +239,7 @@ class WaveformWidgetFactory : public QObject, public Singleton<WaveformWidgetFac
     QScopedPointer<ControlObject> m_pCOWaveformType;
     QScopedPointer<ControlPushButton> m_pCOApplyEqToWaveform;
     QScopedPointer<ControlPushButton> m_pCOApplyTrimToWaveform;
+    QScopedPointer<ControlObject> m_pCOPlayheadPosition;
 
     bool m_skipRender;
     int m_frameRate;

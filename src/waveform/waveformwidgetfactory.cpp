@@ -22,6 +22,7 @@
 #include "util/performancetimer.h"
 #include "util/timer.h"
 #include "waveform/guitick.h"
+#include "waveform/playheadposition.h"
 #include "waveform/sharedglcontext.h"
 #include "waveform/visualsmanager.h"
 #include "waveform/vsyncthread.h"
@@ -494,6 +495,18 @@ bool WaveformWidgetFactory::setConfig(UserSettingsPointer config) {
 
     m_playMarkerPosition = m_config->getValue(ConfigKey("[Waveform]","PlayMarkerPosition"),
             WaveformWidgetRenderer::s_defaultPlayMarkerPosition);
+    if (!m_pCOPlayheadPosition) {
+        m_pCOPlayheadPosition.reset(new ControlObject(
+                ConfigKey(QStringLiteral("[Waveform]"),
+                        QStringLiteral("playhead_position"))));
+        connect(m_pCOPlayheadPosition.data(),
+                &ControlObject::valueChanged,
+                this,
+                [this](double value) {
+                    setPlayMarkerPosition(
+                            mixxx::playheadposition::fractionFromChoice(value));
+                });
+    }
     setPlayMarkerPosition(m_playMarkerPosition);
 
     int untilMarkShowBeats =
@@ -841,6 +854,10 @@ void WaveformWidgetFactory::setPlayMarkerPosition(double position) {
     m_playMarkerPosition = position;
     if (m_config) {
         m_config->setValue(ConfigKey("[Waveform]", "PlayMarkerPosition"), m_playMarkerPosition);
+    }
+    if (m_pCOPlayheadPosition) {
+        m_pCOPlayheadPosition->set(
+                mixxx::playheadposition::choiceFromFraction(m_playMarkerPosition));
     }
 
     for (const auto& holder : std::as_const(m_waveformWidgetHolders)) {

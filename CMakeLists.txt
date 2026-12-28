@@ -1655,6 +1655,7 @@ if(BUILD_TESTING)
     src/test/levelspersistence_test.cpp
     src/test/recordbypassesmastereq_test.cpp
     src/test/playedtracks_test.cpp
+    src/test/playheadposition_test.cpp
     src/test/playermanagertest.cpp
     src/test/playlisttest.cpp
     src/test/portmidicontroller_test.cpp
