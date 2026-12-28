@@ -28,7 +28,7 @@ It opens by itself when the Pi turns on and logs in to the desktop.
 - Turn that off or on: **MENU > SYSTEM > OPEN AT POWER-ON**
 - The same in Terminal: `rx3-bitedj autostart off` or `rx3-bitedj autostart on`
 - Go to the desktop: **MENU > SYSTEM > POWER > DESKTOP**, or **Alt+F4** on a keyboard. **SHUT DOWN** in that menu turns the whole Pi off.
-- Start it by hand: `rx3-bitedj`
+- Start it by hand: `rx3-bitedj`. From another computer over SSH this opens it on the screen of the Pi, and it closes when you disconnect.
 - See the version: `rx3-bitedj version`, or **MENU > SYSTEM**
 
 ## Updates over Wi-Fi
@@ -37,6 +37,7 @@ Tap **MENU > SYSTEM > UPDATES**. If there is a newer version, tap **INSTALL**. I
 
 - It does not install while a track plays or a recording runs.
 - **GO BACK** in the same place returns to the version from before the last update. If an update does not start properly, that happens by itself after a few minutes.
+- If the Pi has no screen to open on, such as before the desktop is up, it says so and the update stays.
 - From the terminal: `rx3-bitedj go-back`
 
 ## First start
