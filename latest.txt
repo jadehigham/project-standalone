@@ -1,0 +1,4 @@
+version=0.11
+size=7769032
+sha256=d014f0df4fced34de92877637167dd4e29d5ccfa1f96e1781b2d201596ffca43
+notes=Updates over Wi-Fi from MENU > SYSTEM
