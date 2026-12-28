@@ -269,7 +269,7 @@ QString rotateLogFilesAndGetFilePath(const QString& logDirPath, int keepFileCoun
     }
 
     // The highest .N suffix still covered by the retention count. With the
-    // default count of 1 this is 0, i.e. nothing is rotated and the single
+    // count at 1 this is 0, i.e. nothing is rotated and the single
     // mixxx.log is truncated when it is opened.
     const int lastKeptIndex = (keepFileCount > 1 ? keepFileCount : 1) - 1;
     removeLogFilesBeyondKeepCount(logDir, lastKeptIndex);

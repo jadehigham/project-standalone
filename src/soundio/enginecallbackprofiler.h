@@ -44,7 +44,8 @@ namespace mixxx {
 /// single-producer ring when the output was at risk: the callback started
 /// late, started with little audio queued, or ran past what was queued. The
 /// ring is drained and logged from the main thread by drainAndLog(), every
-/// 5 s, next to the underrun count, with a summary line. A callback that only
+/// 5 s, next to the underrun count, with a summary line (outside of debug mode
+/// only the first few, to keep the log small). A callback that only
 /// ran long, with enough queued to absorb it, is just counted; those counts
 /// are logged with the next callback at risk, or once a minute.
 ///
