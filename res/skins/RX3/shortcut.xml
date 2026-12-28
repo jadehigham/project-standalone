@@ -2,12 +2,12 @@
 <Template>
   <WidgetGroup>
     <ObjectName>RxShortcut</ObjectName>
-    <Size>1024f,556f</Size>
+    <Size>1024f,536f</Size>
     <Children>
       <WidgetGroup>
         <ObjectName>RxPanel</ObjectName>
         <Pos>4,2</Pos>
-        <Size>506f,304f</Size>
+        <Size>506f,298f</Size>
         <Children>
           <Template src="skin:t/label.xml">
             <SetVariable name="name">RxPanelHead</SetVariable>
@@ -40,21 +40,21 @@
           </Template>
           <Template src="skin:t/label.xml">
             <SetVariable name="name">RxPanelLabel</SetVariable>
-            <SetVariable name="pos">10,72</SetVariable>
+            <SetVariable name="pos">10,71</SetVariable>
             <SetVariable name="size">124f,44f</SetVariable>
             <SetVariable name="text">KEY LOCK</SetVariable>
             <SetVariable name="align">left</SetVariable>
           </Template>
           <Template src="skin:t/pick_off.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">134,72</SetVariable>
+            <SetVariable name="pos">134,71</SetVariable>
             <SetVariable name="size">184f,44f</SetVariable>
             <SetVariable name="text">OFF</SetVariable>
             <SetVariable name="key">[Channel1],keylock</SetVariable>
           </Template>
           <Template src="skin:t/pick.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">318,72</SetVariable>
+            <SetVariable name="pos">318,71</SetVariable>
             <SetVariable name="size">184f,44f</SetVariable>
             <SetVariable name="text">ON</SetVariable>
             <SetVariable name="key">[Channel1],keylock</SetVariable>
@@ -62,21 +62,21 @@
           </Template>
           <Template src="skin:t/label.xml">
             <SetVariable name="name">RxPanelLabel</SetVariable>
-            <SetVariable name="pos">10,118</SetVariable>
+            <SetVariable name="pos">10,116</SetVariable>
             <SetVariable name="size">124f,44f</SetVariable>
             <SetVariable name="text">SLIP</SetVariable>
             <SetVariable name="align">left</SetVariable>
           </Template>
           <Template src="skin:t/pick_off.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">134,118</SetVariable>
+            <SetVariable name="pos">134,116</SetVariable>
             <SetVariable name="size">184f,44f</SetVariable>
             <SetVariable name="text">OFF</SetVariable>
             <SetVariable name="key">[Channel1],slip_enabled</SetVariable>
           </Template>
           <Template src="skin:t/pick.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">318,118</SetVariable>
+            <SetVariable name="pos">318,116</SetVariable>
             <SetVariable name="size">184f,44f</SetVariable>
             <SetVariable name="text">ON</SetVariable>
             <SetVariable name="key">[Channel1],slip_enabled</SetVariable>
@@ -84,21 +84,21 @@
           </Template>
           <Template src="skin:t/label.xml">
             <SetVariable name="name">RxPanelLabel</SetVariable>
-            <SetVariable name="pos">10,164</SetVariable>
+            <SetVariable name="pos">10,161</SetVariable>
             <SetVariable name="size">124f,44f</SetVariable>
             <SetVariable name="text">PLAY MODE</SetVariable>
             <SetVariable name="align">left</SetVariable>
           </Template>
           <Template src="skin:t/pick_off.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">134,164</SetVariable>
+            <SetVariable name="pos">134,161</SetVariable>
             <SetVariable name="size">184f,44f</SetVariable>
             <SetVariable name="text">SINGLE</SetVariable>
             <SetVariable name="key">[Channel1],repeat</SetVariable>
           </Template>
           <Template src="skin:t/pick.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">318,164</SetVariable>
+            <SetVariable name="pos">318,161</SetVariable>
             <SetVariable name="size">184f,44f</SetVariable>
             <SetVariable name="text">REPEAT</SetVariable>
             <SetVariable name="key">[Channel1],repeat</SetVariable>
@@ -106,21 +106,21 @@
           </Template>
           <Template src="skin:t/label.xml">
             <SetVariable name="name">RxPanelLabel</SetVariable>
-            <SetVariable name="pos">10,210</SetVariable>
+            <SetVariable name="pos">10,206</SetVariable>
             <SetVariable name="size">124f,44f</SetVariable>
             <SetVariable name="text">TIME</SetVariable>
             <SetVariable name="align">left</SetVariable>
           </Template>
           <Template src="skin:t/pick_off.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">134,210</SetVariable>
+            <SetVariable name="pos">134,206</SetVariable>
             <SetVariable name="size">184f,44f</SetVariable>
             <SetVariable name="text">ELAPSED</SetVariable>
             <SetVariable name="key">[Channel1],show_duration_remaining</SetVariable>
           </Template>
           <Template src="skin:t/pick.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">318,210</SetVariable>
+            <SetVariable name="pos">318,206</SetVariable>
             <SetVariable name="size">184f,44f</SetVariable>
             <SetVariable name="text">REMAIN</SetVariable>
             <SetVariable name="key">[Channel1],show_duration_remaining</SetVariable>
@@ -128,21 +128,21 @@
           </Template>
           <Template src="skin:t/label.xml">
             <SetVariable name="name">RxPanelLabel</SetVariable>
-            <SetVariable name="pos">10,256</SetVariable>
+            <SetVariable name="pos">10,251</SetVariable>
             <SetVariable name="size">124f,44f</SetVariable>
             <SetVariable name="text">X-FADER</SetVariable>
             <SetVariable name="align">left</SetVariable>
           </Template>
           <Template src="skin:t/pick_off.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">134,256</SetVariable>
+            <SetVariable name="pos">134,251</SetVariable>
             <SetVariable name="size">122f,44f</SetVariable>
             <SetVariable name="text">A</SetVariable>
             <SetVariable name="key">[Channel1],orientation</SetVariable>
           </Template>
           <Template src="skin:t/pick.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">256,256</SetVariable>
+            <SetVariable name="pos">256,251</SetVariable>
             <SetVariable name="size">122f,44f</SetVariable>
             <SetVariable name="text">THRU</SetVariable>
             <SetVariable name="key">[Channel1],orientation</SetVariable>
@@ -150,7 +150,7 @@
           </Template>
           <Template src="skin:t/pick.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">378,256</SetVariable>
+            <SetVariable name="pos">378,251</SetVariable>
             <SetVariable name="size">122f,44f</SetVariable>
             <SetVariable name="text">B</SetVariable>
             <SetVariable name="key">[Channel1],orientation</SetVariable>
@@ -161,7 +161,7 @@
       <WidgetGroup>
         <ObjectName>RxPanel</ObjectName>
         <Pos>514,2</Pos>
-        <Size>506f,304f</Size>
+        <Size>506f,298f</Size>
         <Children>
           <Template src="skin:t/label.xml">
             <SetVariable name="name">RxPanelHead</SetVariable>
@@ -194,21 +194,21 @@
           </Template>
           <Template src="skin:t/label.xml">
             <SetVariable name="name">RxPanelLabel</SetVariable>
-            <SetVariable name="pos">10,72</SetVariable>
+            <SetVariable name="pos">10,71</SetVariable>
             <SetVariable name="size">124f,44f</SetVariable>
             <SetVariable name="text">KEY LOCK</SetVariable>
             <SetVariable name="align">left</SetVariable>
           </Template>
           <Template src="skin:t/pick_off.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">134,72</SetVariable>
+            <SetVariable name="pos">134,71</SetVariable>
             <SetVariable name="size">184f,44f</SetVariable>
             <SetVariable name="text">OFF</SetVariable>
             <SetVariable name="key">[Channel2],keylock</SetVariable>
           </Template>
           <Template src="skin:t/pick.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">318,72</SetVariable>
+            <SetVariable name="pos">318,71</SetVariable>
             <SetVariable name="size">184f,44f</SetVariable>
             <SetVariable name="text">ON</SetVariable>
             <SetVariable name="key">[Channel2],keylock</SetVariable>
@@ -216,21 +216,21 @@
           </Template>
           <Template src="skin:t/label.xml">
             <SetVariable name="name">RxPanelLabel</SetVariable>
-            <SetVariable name="pos">10,118</SetVariable>
+            <SetVariable name="pos">10,116</SetVariable>
             <SetVariable name="size">124f,44f</SetVariable>
             <SetVariable name="text">SLIP</SetVariable>
             <SetVariable name="align">left</SetVariable>
           </Template>
           <Template src="skin:t/pick_off.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">134,118</SetVariable>
+            <SetVariable name="pos">134,116</SetVariable>
             <SetVariable name="size">184f,44f</SetVariable>
             <SetVariable name="text">OFF</SetVariable>
             <SetVariable name="key">[Channel2],slip_enabled</SetVariable>
           </Template>
           <Template src="skin:t/pick.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">318,118</SetVariable>
+            <SetVariable name="pos">318,116</SetVariable>
             <SetVariable name="size">184f,44f</SetVariable>
             <SetVariable name="text">ON</SetVariable>
             <SetVariable name="key">[Channel2],slip_enabled</SetVariable>
@@ -238,21 +238,21 @@
           </Template>
           <Template src="skin:t/label.xml">
             <SetVariable name="name">RxPanelLabel</SetVariable>
-            <SetVariable name="pos">10,164</SetVariable>
+            <SetVariable name="pos">10,161</SetVariable>
             <SetVariable name="size">124f,44f</SetVariable>
             <SetVariable name="text">PLAY MODE</SetVariable>
             <SetVariable name="align">left</SetVariable>
           </Template>
           <Template src="skin:t/pick_off.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">134,164</SetVariable>
+            <SetVariable name="pos">134,161</SetVariable>
             <SetVariable name="size">184f,44f</SetVariable>
             <SetVariable name="text">SINGLE</SetVariable>
             <SetVariable name="key">[Channel2],repeat</SetVariable>
           </Template>
           <Template src="skin:t/pick.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">318,164</SetVariable>
+            <SetVariable name="pos">318,161</SetVariable>
             <SetVariable name="size">184f,44f</SetVariable>
             <SetVariable name="text">REPEAT</SetVariable>
             <SetVariable name="key">[Channel2],repeat</SetVariable>
@@ -260,21 +260,21 @@
           </Template>
           <Template src="skin:t/label.xml">
             <SetVariable name="name">RxPanelLabel</SetVariable>
-            <SetVariable name="pos">10,210</SetVariable>
+            <SetVariable name="pos">10,206</SetVariable>
             <SetVariable name="size">124f,44f</SetVariable>
             <SetVariable name="text">TIME</SetVariable>
             <SetVariable name="align">left</SetVariable>
           </Template>
           <Template src="skin:t/pick_off.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">134,210</SetVariable>
+            <SetVariable name="pos">134,206</SetVariable>
             <SetVariable name="size">184f,44f</SetVariable>
             <SetVariable name="text">ELAPSED</SetVariable>
             <SetVariable name="key">[Channel2],show_duration_remaining</SetVariable>
           </Template>
           <Template src="skin:t/pick.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">318,210</SetVariable>
+            <SetVariable name="pos">318,206</SetVariable>
             <SetVariable name="size">184f,44f</SetVariable>
             <SetVariable name="text">REMAIN</SetVariable>
             <SetVariable name="key">[Channel2],show_duration_remaining</SetVariable>
@@ -282,21 +282,21 @@
           </Template>
           <Template src="skin:t/label.xml">
             <SetVariable name="name">RxPanelLabel</SetVariable>
-            <SetVariable name="pos">10,256</SetVariable>
+            <SetVariable name="pos">10,251</SetVariable>
             <SetVariable name="size">124f,44f</SetVariable>
             <SetVariable name="text">X-FADER</SetVariable>
             <SetVariable name="align">left</SetVariable>
           </Template>
           <Template src="skin:t/pick_off.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">134,256</SetVariable>
+            <SetVariable name="pos">134,251</SetVariable>
             <SetVariable name="size">122f,44f</SetVariable>
             <SetVariable name="text">A</SetVariable>
             <SetVariable name="key">[Channel2],orientation</SetVariable>
           </Template>
           <Template src="skin:t/pick.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">256,256</SetVariable>
+            <SetVariable name="pos">256,251</SetVariable>
             <SetVariable name="size">122f,44f</SetVariable>
             <SetVariable name="text">THRU</SetVariable>
             <SetVariable name="key">[Channel2],orientation</SetVariable>
@@ -304,7 +304,7 @@
           </Template>
           <Template src="skin:t/pick.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">378,256</SetVariable>
+            <SetVariable name="pos">378,251</SetVariable>
             <SetVariable name="size">122f,44f</SetVariable>
             <SetVariable name="text">B</SetVariable>
             <SetVariable name="key">[Channel2],orientation</SetVariable>
@@ -314,8 +314,8 @@
       </WidgetGroup>
       <WidgetGroup>
         <ObjectName>RxPanel</ObjectName>
-        <Pos>4,310</Pos>
-        <Size>340f,176f</Size>
+        <Pos>4,304</Pos>
+        <Size>340f,164f</Size>
         <Children>
           <Template src="skin:t/label.xml">
             <SetVariable name="name">RxPanelHead</SetVariable>
@@ -365,21 +365,21 @@
           </Template>
           <Template src="skin:t/label.xml">
             <SetVariable name="name">RxPanelLabel</SetVariable>
-            <SetVariable name="pos">10,72</SetVariable>
+            <SetVariable name="pos">10,71</SetVariable>
             <SetVariable name="size">74f,44f</SetVariable>
             <SetVariable name="text">HOT CUE</SetVariable>
             <SetVariable name="align">left</SetVariable>
           </Template>
           <Template src="skin:t/pick_off.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">84,72</SetVariable>
+            <SetVariable name="pos">84,71</SetVariable>
             <SetVariable name="size">126f,44f</SetVariable>
             <SetVariable name="text">HOLD</SetVariable>
             <SetVariable name="key">[Controls],HotcueActivatePlays</SetVariable>
           </Template>
           <Template src="skin:t/pick.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">210,72</SetVariable>
+            <SetVariable name="pos">210,71</SetVariable>
             <SetVariable name="size">126f,44f</SetVariable>
             <SetVariable name="text">PLAY ON</SetVariable>
             <SetVariable name="key">[Controls],HotcueActivatePlays</SetVariable>
@@ -387,21 +387,21 @@
           </Template>
           <Template src="skin:t/label.xml">
             <SetVariable name="name">RxPanelLabel</SetVariable>
-            <SetVariable name="pos">10,118</SetVariable>
+            <SetVariable name="pos">10,116</SetVariable>
             <SetVariable name="size">74f,44f</SetVariable>
             <SetVariable name="text">JOG</SetVariable>
             <SetVariable name="align">left</SetVariable>
           </Template>
           <Template src="skin:t/pick_off.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">84,118</SetVariable>
+            <SetVariable name="pos">84,116</SetVariable>
             <SetVariable name="size">126f,44f</SetVariable>
             <SetVariable name="text">CDJ</SetVariable>
             <SetVariable name="key">[BiteDJ],vinyl_mode</SetVariable>
           </Template>
           <Template src="skin:t/pick.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">210,118</SetVariable>
+            <SetVariable name="pos">210,116</SetVariable>
             <SetVariable name="size">126f,44f</SetVariable>
             <SetVariable name="text">VINYL</SetVariable>
             <SetVariable name="key">[BiteDJ],vinyl_mode</SetVariable>
@@ -411,8 +411,8 @@
       </WidgetGroup>
       <WidgetGroup>
         <ObjectName>RxPanel</ObjectName>
-        <Pos>348,310</Pos>
-        <Size>330f,176f</Size>
+        <Pos>348,304</Pos>
+        <Size>330f,164f</Size>
         <Children>
           <Template src="skin:t/label.xml">
             <SetVariable name="name">RxPanelHead</SetVariable>
@@ -445,21 +445,21 @@
           </Template>
           <Template src="skin:t/label.xml">
             <SetVariable name="name">RxPanelLabel</SetVariable>
-            <SetVariable name="pos">10,72</SetVariable>
+            <SetVariable name="pos">10,71</SetVariable>
             <SetVariable name="size">74f,44f</SetVariable>
             <SetVariable name="text">REVERSE</SetVariable>
             <SetVariable name="align">left</SetVariable>
           </Template>
           <Template src="skin:t/pick_off.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">84,72</SetVariable>
+            <SetVariable name="pos">84,71</SetVariable>
             <SetVariable name="size">121f,44f</SetVariable>
             <SetVariable name="text">OFF</SetVariable>
             <SetVariable name="key">[Mixer Profile],xFaderReverse</SetVariable>
           </Template>
           <Template src="skin:t/pick.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">205,72</SetVariable>
+            <SetVariable name="pos">205,71</SetVariable>
             <SetVariable name="size">121f,44f</SetVariable>
             <SetVariable name="text">ON</SetVariable>
             <SetVariable name="key">[Mixer Profile],xFaderReverse</SetVariable>
@@ -467,21 +467,21 @@
           </Template>
           <Template src="skin:t/label.xml">
             <SetVariable name="name">RxPanelLabel</SetVariable>
-            <SetVariable name="pos">10,118</SetVariable>
+            <SetVariable name="pos">10,116</SetVariable>
             <SetVariable name="size">74f,44f</SetVariable>
             <SetVariable name="text">LOAD</SetVariable>
             <SetVariable name="align">left</SetVariable>
           </Template>
           <Template src="skin:t/pick_off.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">84,118</SetVariable>
+            <SetVariable name="pos">84,116</SetVariable>
             <SetVariable name="size">80f,44f</SetVariable>
             <SetVariable name="text">ALLOW</SetVariable>
             <SetVariable name="key">[BiteDJ],load_into_playing</SetVariable>
           </Template>
           <Template src="skin:t/pick.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">164,118</SetVariable>
+            <SetVariable name="pos">164,116</SetVariable>
             <SetVariable name="size">80f,44f</SetVariable>
             <SetVariable name="text">WARN</SetVariable>
             <SetVariable name="key">[BiteDJ],load_into_playing</SetVariable>
@@ -489,7 +489,7 @@
           </Template>
           <Template src="skin:t/pick.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">244,118</SetVariable>
+            <SetVariable name="pos">244,116</SetVariable>
             <SetVariable name="size">80f,44f</SetVariable>
             <SetVariable name="text">BLOCK</SetVariable>
             <SetVariable name="key">[BiteDJ],load_into_playing</SetVariable>
@@ -499,8 +499,8 @@
       </WidgetGroup>
       <WidgetGroup>
         <ObjectName>RxPanel</ObjectName>
-        <Pos>682,310</Pos>
-        <Size>338f,176f</Size>
+        <Pos>682,304</Pos>
+        <Size>338f,164f</Size>
         <Children>
           <Template src="skin:t/label.xml">
             <SetVariable name="name">RxPanelHead</SetVariable>
@@ -533,21 +533,21 @@
           </Template>
           <Template src="skin:t/label.xml">
             <SetVariable name="name">RxPanelLabel</SetVariable>
-            <SetVariable name="pos">10,72</SetVariable>
+            <SetVariable name="pos">10,71</SetVariable>
             <SetVariable name="size">74f,44f</SetVariable>
             <SetVariable name="text">MAIN</SetVariable>
             <SetVariable name="align">left</SetVariable>
           </Template>
           <Template src="skin:t/pick_off.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">84,72</SetVariable>
+            <SetVariable name="pos">84,71</SetVariable>
             <SetVariable name="size">125f,44f</SetVariable>
             <SetVariable name="text">STEREO</SetVariable>
             <SetVariable name="key">[Master],mono_mixdown</SetVariable>
           </Template>
           <Template src="skin:t/pick.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">209,72</SetVariable>
+            <SetVariable name="pos">209,71</SetVariable>
             <SetVariable name="size">125f,44f</SetVariable>
             <SetVariable name="text">MONO</SetVariable>
             <SetVariable name="key">[Master],mono_mixdown</SetVariable>
@@ -555,21 +555,21 @@
           </Template>
           <Template src="skin:t/label.xml">
             <SetVariable name="name">RxPanelLabel</SetVariable>
-            <SetVariable name="pos">10,118</SetVariable>
+            <SetVariable name="pos">10,116</SetVariable>
             <SetVariable name="size">74f,44f</SetVariable>
             <SetVariable name="text">TRIM</SetVariable>
             <SetVariable name="align">left</SetVariable>
           </Template>
           <Template src="skin:t/pick_off.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">84,118</SetVariable>
+            <SetVariable name="pos">84,116</SetVariable>
             <SetVariable name="size">125f,44f</SetVariable>
             <SetVariable name="text">WAVE 1X</SetVariable>
             <SetVariable name="key">[Waveform],apply_trim_to_waveform</SetVariable>
           </Template>
           <Template src="skin:t/pick.xml">
             <SetVariable name="name">RxSeg</SetVariable>
-            <SetVariable name="pos">209,118</SetVariable>
+            <SetVariable name="pos">209,116</SetVariable>
             <SetVariable name="size">125f,44f</SetVariable>
             <SetVariable name="text">WAVE TRIM</SetVariable>
             <SetVariable name="key">[Waveform],apply_trim_to_waveform</SetVariable>
@@ -578,7 +578,7 @@
         </Children>
       </WidgetGroup>
       <WidgetGroup>
-        <Pos>0,490</Pos>
+        <Pos>0,470</Pos>
         <Size>1024f,66f</Size>
         <Children>
           <Template src="skin:mini.xml"></Template>

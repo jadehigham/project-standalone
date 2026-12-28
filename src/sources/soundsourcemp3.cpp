@@ -228,12 +228,18 @@ SoundSource::OpenResult SoundSourceMp3::tryOpen(
     // Get a pointer to the file using memory mapped IO
     m_fileSize = m_file.size();
     m_pFileData = m_file.map(0, m_fileSize);
+    if (!m_pFileData) {
+        kLogger.warning() << "Failed to map file:" << m_file.fileName();
+        return OpenResult::Failed;
+    }
     // NOTE(uklotzde): If the file disappears unexpectedly while mapped
-    // a SIGBUS error might occur that is not handled and will terminate
-    // Mixxx immediately. This behavior is documented in the manpage of
-    // mmap(). It has already appeared due to hardware errors and is
-    // described in the following bug report:
+    // a SIGBUS error might occur. This behavior is documented in the
+    // manpage of mmap(). It has already appeared due to hardware errors
+    // and is described in the following bug report:
     // https://github.com/mixxxdj/mixxx/issues/8011
+    // Bite DJ: it terminated the whole program when a USB drive dropped out.
+    // With the guard it is a failed read, like for the other file types.
+    m_pFileDataGuard = std::make_unique<MappedFileGuard>(m_pFileData, m_fileSize);
 
     // Transfer it to the mad stream-buffer:
     mad_stream_options(&m_madStream, MAD_OPTION_IGNORECRC);
@@ -390,6 +396,11 @@ SoundSource::OpenResult SoundSourceMp3::tryOpen(
 
     mad_header_finish(&madHeader);
 
+    if (m_pFileDataGuard->failed()) {
+        kLogger.warning() << "Failed to read file:" << m_file.fileName();
+        return OpenResult::Failed;
+    }
+
     if (MAD_ERROR_NONE != m_madStream.error) {
         // Unreachable code for recoverable errors
         DEBUG_ASSERT(!MAD_RECOVERABLE(m_madStream.error));
@@ -486,6 +497,7 @@ SoundSource::OpenResult SoundSourceMp3::tryOpen(
 void SoundSourceMp3::close() {
     finishDecoding();
 
+    m_pFileDataGuard.reset();
     if (m_pFileData) {
         m_file.unmap(m_pFileData);
         m_pFileData = nullptr;
@@ -598,6 +610,21 @@ SINT SoundSourceMp3::findSeekFrameIndex(
 
 ReadableSampleFrames SoundSourceMp3::readSampleFramesClamped(
         const WritableSampleFrames& writableSampleFrames) {
+    if (!m_pFileDataGuard->failed()) {
+        const auto readableSampleFrames = readMappedSampleFrames(writableSampleFrames);
+        if (!m_pFileDataGuard->failed()) {
+            return readableSampleFrames;
+        }
+        kLogger.warning() << "Failed to read file:" << m_file.fileName();
+    }
+    // Nothing at all, because it is unknown how much of what was decoded is
+    // music. CachingReaderWorker opens the file again and repeats the read.
+    return ReadableSampleFrames(
+            IndexRange::forward(writableSampleFrames.frameIndexRange().start(), 0));
+}
+
+ReadableSampleFrames SoundSourceMp3::readMappedSampleFrames(
+        const WritableSampleFrames& writableSampleFrames) {
     const SINT firstFrameIndex = writableSampleFrames.frameIndexRange().start();
 
     if ((m_curFrameIndex != firstFrameIndex)) {
@@ -631,7 +658,7 @@ ReadableSampleFrames SoundSourceMp3::readSampleFramesClamped(
         DEBUG_ASSERT(m_curFrameIndex <= firstFrameIndex);
         const auto precedingFrames =
                 IndexRange::between(m_curFrameIndex, firstFrameIndex);
-        if (!precedingFrames.empty() && (precedingFrames != readSampleFramesClamped(WritableSampleFrames(precedingFrames)).frameIndexRange())) {
+        if (!precedingFrames.empty() && (precedingFrames != readMappedSampleFrames(WritableSampleFrames(precedingFrames)).frameIndexRange())) {
             kLogger.warning()
                     << "Failed to skip preceding frames"
                     << precedingFrames;

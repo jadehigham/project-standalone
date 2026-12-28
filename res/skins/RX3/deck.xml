@@ -3,7 +3,7 @@
   <WidgetGroup>
     <ObjectName>RxDeck</ObjectName>
     <Pos><Variable name="pos"/></Pos>
-    <Size>499f,220f</Size>
+    <Size>499f,200f</Size>
     <Children>
       <PushButton>
         <ObjectName>RxDeckNo</ObjectName>
@@ -44,7 +44,7 @@
       <Template src="skin:t/toggle.xml">
         <SetVariable name="name">RxQuantize</SetVariable>
         <SetVariable name="pos">1,148</SetVariable>
-        <SetVariable name="size">76f,68f</SetVariable>
+        <SetVariable name="size">76f,48f</SetVariable>
         <SetVariable name="text">QUANTIZE</SetVariable>
         <SetVariable name="key">[Channel<Variable name="channel"/>],quantize</SetVariable>
       </Template>
@@ -185,7 +185,7 @@
         <SetVariable name="key">[Channel<Variable name="channel"/>],sync_leader</SetVariable>
       </Template>
       <Template src="skin:overview.xml">
-        <SetVariable name="pos">80,144</SetVariable>
+        <SetVariable name="pos">80,140</SetVariable>
       </Template>
     </Children>
     <Connection>

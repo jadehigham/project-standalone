@@ -1,6 +1,7 @@
 /* Shows a picture on a black full screen until it is told to stop.
  *
  *   rx3-splash picture.ppm [seconds]
+ *   rx3-splash --check     only say if there is a screen: ends with 2 if not
  *
  * The DJ program needs several seconds to load its libraries from an SD card
  * before it can draw anything. This needs nothing but Xlib, so it is on the
@@ -12,6 +13,7 @@
 #include <X11/Xutil.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 
 static unsigned char *read_ppm(const char *path, int *w, int *h) {
@@ -35,6 +37,22 @@ static unsigned char *read_ppm(const char *path, int *w, int *h) {
 
 int main(int argc, char **argv) {
     int w, h;
+    if (argc == 2 && strcmp(argv[1], "--check") == 0) {
+        alarm(20);
+        for (int i = 0; i < 4; i++) {
+            if (XOpenDisplay(NULL)) {
+                /* Xwayland can end or start over when its last program leaves.
+                 * Stay connected in the background until the logo is there. */
+                if (fork() == 0) {
+                    close(0), close(1), close(2);
+                    sleep(5);
+                }
+                return 0;
+            }
+            usleep(400000);
+        }
+        return 2;
+    }
     unsigned char *rgb = argc >= 2 ? read_ppm(argv[1], &w, &h) : NULL;
     Display *d = rgb ? XOpenDisplay(NULL) : NULL;
     if (!d) return 1;

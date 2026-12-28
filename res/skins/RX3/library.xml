@@ -9,7 +9,7 @@
   <WidgetGroup>
     <ObjectName>RxLibrary</ObjectName>
     <Layout>vertical</Layout>
-    <Size>1024f,556f</Size>
+    <Size>1024f,536f</Size>
     <Children>
       <WidgetGroup>
         <Layout>horizontal</Layout>

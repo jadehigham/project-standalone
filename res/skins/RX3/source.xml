@@ -1,14 +1,14 @@
 <Template>
   <WidgetGroup>
-    <Size>1024f,556f</Size>
+    <Size>1024f,536f</Size>
     <Children>
       <Rx3Source>
         <ObjectName>Rx3Source</ObjectName>
         <Pos>0,0</Pos>
-        <Size>1024f,490f</Size>
+        <Size>1024f,470f</Size>
       </Rx3Source>
       <WidgetGroup>
-        <Pos>0,490</Pos>
+        <Pos>0,470</Pos>
         <Size>1024f,66f</Size>
         <Children>
           <Template src="skin:mini.xml"></Template>

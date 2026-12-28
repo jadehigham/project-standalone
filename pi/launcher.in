@@ -21,6 +21,7 @@ go-back)
     echo "Closing it and going back to $OLD. Keep the power on."
     pkill -u "$(id -u)" -f "^/opt/rx3-@V@/bin/mixxx" 2>/dev/null && sleep 5
     if update_step back; then
+        rm -f "$CFG/.update-trying"
         echo "Done. This is Project Standalone $OLD again."
         exit
     fi
@@ -46,6 +47,28 @@ esac
 if pgrep -u "$(id -u)" -f "^/opt/rx3-@V@/bin/mixxx" >/dev/null 2>&1; then
     echo "It is already open, or still loading."
     exit 0
+fi
+export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-xcb}"
+# Says no only when it is certain that there is no screen to draw on.
+have_screen() {
+    [ "$QT_QPA_PLATFORM" = xcb ] || return 0
+    /opt/rx3-@V@/bin/rx3-splash --check 2>/dev/null
+    [ $? != 2 ]
+}
+# Started from another computer (SSH) it does not know which screen to use. Take
+# the one of the Pi, if this user is signed in there.
+if ! have_screen; then
+    for SOCKET in /tmp/.X11-unix/X*; do
+        [ -S "$SOCKET" ] || continue
+        export DISPLAY=":${SOCKET##*/X}"
+        have_screen && break
+    done
+    if ! have_screen; then
+        echo "There is no screen to open on. Turn on the Pi with its touchscreen and wait"
+        echo "for the desktop, then try again. Nothing was changed."
+        exit 1
+    fi
+    echo "Opening on the screen of the Pi."
 fi
 echo "Starting Project Standalone $RX3_VERSION. The first start after an update is slower."
 SPLASH=
@@ -93,7 +116,6 @@ if [ "@NAME@" = bitedj ] && ! grep -q '^page_source' "$CFG/Custom.kbd.cfg"; then
     sed -i 's/^\[KeyboardShortcuts\]$/&\nViewMenu_ShowKeywheel Ctrl+F12/' "$CFG/Custom.kbd.cfg"
     sed -i '/^volume_set_one F\(9\|10\)$/d' "$CFG/Custom.kbd.cfg"
 fi
-export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-xcb}"
 if [ -n "$AUTOSTART" ] && command -v pactl >/dev/null 2>&1; then
     # Right after power-on the sound system may still be looking for outputs.
     n=0
@@ -113,8 +135,9 @@ if command -v udiskie >/dev/null 2>&1; then
     UDISKIE=$!
 fi
 # After an update, make sure that the new version works: it has to show its
-# screen within four minutes, and may not break down in the first minute. If it
-# does not, the version from before comes back.
+# screen within four minutes, and may not break down in the minute after that. If
+# it does not, the version from before comes back. After that minute the update
+# counts as good, also when the Pi is then switched off without closing this.
 ACTION="$CFG/.update-action"
 TRYING="$CFG/.update-trying"
 export RX3_READY_FILE="$CFG/.ready"
@@ -125,25 +148,36 @@ if [ -e "$TRYING" ]; then
         n=0
         while [ $n -lt ${RX3_READY_SECONDS:-240} ]; do
             sleep 2
-            [ ! -e "$RX3_READY_FILE" ] || exit 0
+            if [ -e "$RX3_READY_FILE" ]; then
+                sleep ${RX3_TRIAL_SECONDS:-60}
+                rm -f "$TRYING"
+                exit
+            fi
             n=$((n + 2))
         done
         pkill -9 -u "$(id -u)" -f "^/opt/rx3-@V@/bin/mixxx"
     ) >/dev/null 2>&1 &
     WATCH=$!
 fi
-BEGAN=$(date +%s)
 /opt/rx3-@V@/bin/mixxx --settings-path "$CFG" "$@"
 CODE=$?
 [ -z "$WATCH" ] || kill $WATCH 2>/dev/null
+# The program can not log its own crash. 135 is a file that could not be read, 137
+# out of memory or stopped by force, 139 a bug. The last five logs are kept.
+[ $CODE = 0 ] || echo "$(date +%T) The program ended with code $CODE" >> "$CFG/mixxx.log"
 kill $SPLASH $UDISKIE 2>/dev/null
 unset RX3_UPDATE_RESULT
 STEP=$(cat "$ACTION" 2>/dev/null)
 rm -f "$ACTION"
 if [ -e "$TRYING" ]; then
-    rm -f "$TRYING"
-    # The clock can jump right after power-on, so the screen counts more
-    if [ ! -e "$RX3_READY_FILE" ] || { [ $CODE != 0 ] && [ $(($(date +%s) - BEGAN)) -lt 60 ]; }; then
+    if [ -e "$RX3_READY_FILE" ] && [ $CODE = 0 ]; then
+        rm -f "$TRYING"
+    elif [ $CODE = 0 ] || [ $CODE = 129 ] || [ $CODE = 130 ] || [ $CODE = 143 ] || ! have_screen; then
+        # It was closed while it was loading, or the desktop closed, such as when
+        # the Pi is switched off. That says nothing about the update: try again next time.
+        [ -n "$STEP" ] || exit $CODE
+    else
+        rm -f "$TRYING"
         [ -n "$STEP" ] || { ! $UPDATER previous >/dev/null || STEP=broken; }
     fi
 fi

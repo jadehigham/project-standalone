@@ -602,6 +602,12 @@ void MixxxMainWindow::initialize() {
         qDebug("Enabling Auto DJ from CLI flag.");
         ControlObject::set(ConfigKey("[AutoDJ]", "enabled"), 1.0);
     }
+
+    m_isInitialized = true;
+    if (m_closeWhenInitialized) {
+        // From the event loop, which has to run for this to end the program
+        QTimer::singleShot(0, this, &QWidget::close);
+    }
 }
 
 MixxxMainWindow::~MixxxMainWindow() {
@@ -1569,6 +1575,12 @@ void MixxxMainWindow::closeEvent(QCloseEvent *event) {
     // WARNING: We can receive a CloseEvent while only partially
     // initialized. This is because we call QApplication::processEvents to
     // render LaunchImage progress in the constructor.
+    // Taking everything down half way crashes, so finish loading first.
+    if (!m_isInitialized) {
+        m_closeWhenInitialized = true;
+        event->ignore();
+        return;
+    }
     if (!confirmExit()) {
         event->ignore();
         return;
