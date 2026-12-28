@@ -25,8 +25,8 @@ The last lines must say **INSTALLED: Project Standalone @VERSION@**. Anything el
 
 It opens by itself when the Pi turns on and logs in to the desktop.
 
-- Stop that: `rx3-bitedj autostart off`
-- Turn it on again: `rx3-bitedj autostart on`
+- Turn that off or on: **MENU > SYSTEM > OPEN AT POWER-ON**
+- The same in Terminal: `rx3-bitedj autostart off` or `rx3-bitedj autostart on`
 - Go to the desktop: **MENU > SYSTEM > POWER > DESKTOP**, or **Alt+F4** on a keyboard. **SHUT DOWN** in that menu turns the whole Pi off.
 - Start it by hand: `rx3-bitedj`
 - See the version: `rx3-bitedj version`, or **MENU > SYSTEM**

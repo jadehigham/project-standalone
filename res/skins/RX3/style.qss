@@ -383,11 +383,14 @@ WBeatSpinBox::up-button {
   text-transform: uppercase;
 }
 
+#PowerOnSegmented,
 #ScreenRotSegmented,
 #ScreenModeSegmented {
   qproperty-layoutAlignment: 'AlignRight | AlignVCenter';
 }
 
+#PowerOnSegmented #SettingsSegmentLeft,
+#PowerOnSegmented #SettingsSegmentRight,
 #ScreenRotSegmented #SettingsSegmentLeft,
 #ScreenRotSegmented #SettingsSegmentRight,
 #ScreenModeSegmented #SettingsSegmentLeft,
