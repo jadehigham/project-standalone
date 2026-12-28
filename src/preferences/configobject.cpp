@@ -78,7 +78,7 @@ bool isSessionOnlyConfigKey(const ConfigKey& key) {
     const QString& item = key.item;
     if (isPlayerGroup(group)) {
         // The deck's own buttons. Stock Mixxx persists them; here every boot
-        // starts from the same decks (see EngineBuffer, QuantizeControl and
+        // starts from the same decks (see deckstartsettings.h and
         // LoopingControl for the defaults).
         return item == QLatin1String("keylock") ||
                 item == QLatin1String("quantize") ||
