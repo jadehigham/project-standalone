@@ -159,9 +159,9 @@ rm -f "$ACTION"
 if [ -e "$TRYING" ]; then
     if [ -e "$RX3_READY_FILE" ] && [ $CODE = 0 ]; then
         rm -f "$TRYING"
-    elif [ $CODE = 129 ] || [ $CODE = 130 ] || [ $CODE = 143 ] || ! have_screen; then
-        # It was told to stop, or the desktop closed, such as when the Pi is
-        # switched off. That says nothing about the update: try again next time.
+    elif [ $CODE = 0 ] || [ $CODE = 129 ] || [ $CODE = 130 ] || [ $CODE = 143 ] || ! have_screen; then
+        # It was closed while it was loading, or the desktop closed, such as when
+        # the Pi is switched off. That says nothing about the update: try again next time.
         [ -n "$STEP" ] || exit $CODE
     else
         rm -f "$TRYING"

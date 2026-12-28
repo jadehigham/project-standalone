@@ -163,6 +163,9 @@ class MixxxMainWindow : public QMainWindow {
     const bool m_supportsGlobalMenuBar;
 #endif
     bool m_inRebootMixxxView;
+    bool m_isInitialized{false};
+    /// The window was asked to close while it was still loading
+    bool m_closeWhenInitialized{false};
 
     DlgDeveloperTools* m_pDeveloperToolsDlg;
 
