@@ -11,6 +11,7 @@
       <Number>1</Number>
       <Text><Variable name="Text"/></Text>
     </State>
+    <LeftClickIsPushButton>true</LeftClickIsPushButton>
     <Connection>
       <ConfigKey><Variable name="ConfigKey"/></ConfigKey>
       <EmitOnDownPress>true</EmitOnDownPress>
