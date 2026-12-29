@@ -35,8 +35,10 @@ unsigned char lerp(unsigned char a, unsigned char b, double f) {
 /// Fills visual samples [from, to) of `pWaveform` from rekordbox's columns.
 /// Where a visual sample is narrower than a column (the scrolling waveform,
 /// 441 a second against 150) it is interpolated; where it is wider (the
-/// overview) it takes the loudest column it covers, as the analyzer's
-/// overview takes the loudest audio.
+/// overview) its height is the average of the columns it covers, as in the
+/// analyzer's overview. The loudest one would nearly always be a kick, and the
+/// whole track a solid block. The bands only set the color there, and keep the
+/// loudest.
 void fill(Waveform* pWaveform,
         double audioSampleRate,
         const std::vector<WaveformColumn>& columns,
@@ -72,11 +74,16 @@ void fill(Waveform* pWaveform,
         } else {
             const int i0 = std::max(0, static_cast<int>(std::floor(p0)));
             const int i1 = std::min(count, static_cast<int>(std::ceil(p1)));
+            int sum = 0;
             for (int i = i0; i < i1; ++i) {
                 column.low = std::max(column.low, columns[i].low);
                 column.mid = std::max(column.mid, columns[i].mid);
                 column.high = std::max(column.high, columns[i].high);
-                column.all = std::max(column.all, columns[i].all);
+                sum += columns[i].all;
+            }
+            if (i1 > i0) {
+                const int covered = i1 - i0;
+                column.all = static_cast<unsigned char>((sum + covered / 2) / covered);
             }
         }
         // Rekordbox's waveform is mono; Bite DJ's is left/right interleaved.

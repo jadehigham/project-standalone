@@ -4,9 +4,11 @@
 
 #include <QByteArray>
 #include <QTemporaryDir>
+#include <QTest>
 
 #include "library/rekordbox/rekordboxconstants.h"
 #include "library/rekordbox/rekordboxpagechain.h"
+#include "library/rekordbox/rekordboxwaveform.h"
 #include "test/mixxxtest.h"
 #include "track/beats.h"
 #include "track/cue.h"
@@ -780,6 +782,30 @@ TEST_F(RekordboxAnlzTest, NoWaveformWithoutExt) {
     builder.addBeatGridTag({500, 1000});
     const QString datPath = writeFile(QStringLiteral("ANLZ0003.DAT"), builder.build());
     EXPECT_TRUE(mixxx::rekordbox::readScrollWaveform(datPath).empty());
+}
+
+// The overview's height is the average of the columns behind a pixel. With the
+// loudest one, a kick on every beat drew the whole track at full height.
+TEST_F(RekordboxAnlzTest, OverviewTakesAverageHeight) {
+    AnlzBuilder builder;
+    QList<uint16_t> entries;
+    for (int i = 0; i < 180 * mixxx::rekordbox::kWaveformColumnsPerSecond; ++i) {
+        entries.append(colorColumn(7, 0, 0, i % 2 == 0 ? 31 : 0));
+    }
+    builder.addWaveColorScrollTag(entries);
+    writeFile(QStringLiteral("ANLZ0004.EXT"), builder.build());
+    const auto pTrack = createTrack();
+    ASSERT_TRUE(RekordboxWaveform::attach(
+            pTrack, m_tempDir.filePath(QStringLiteral("ANLZ0004.DAT"))));
+    // No deck reads the file, so the waveform shows after a few seconds.
+    const auto pSummary = pTrack->getWaveformSummary();
+    ASSERT_TRUE(pSummary);
+    ASSERT_TRUE(QTest::qWaitFor(
+            [&] { return pSummary->getCompletion() == pSummary->getDataSize(); },
+            15000));
+    const int middle = pSummary->getDataSize() / 4 * 2;
+    EXPECT_NEAR(127, pSummary->getAll(middle), 10);
+    EXPECT_EQ(255, pSummary->getLow(middle));
 }
 
 } // namespace
