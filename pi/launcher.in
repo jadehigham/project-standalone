@@ -183,6 +183,16 @@ if [ -e "$TRYING" ]; then
 fi
 case "$STEP" in
 install | back | broken) ;;
+reset)
+    # RESET in the menu: start like a new installation. The settings from before
+    # stay in one folder next to it, without the waveforms, until the next reset.
+    if rm -rf "$CFG.before-reset" && mv "$CFG" "$CFG.before-reset"; then
+        rm -rf "$CFG.before-reset/analysis"
+    else
+        echo "$(date +%T) The reset did not work" >> "$CFG/mixxx.log"
+    fi
+    trap - EXIT
+    exec /usr/bin/rx3-@NAME@ ;;
 *) exit $CODE ;;
 esac
 

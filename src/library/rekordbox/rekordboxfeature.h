@@ -238,6 +238,8 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     bool m_bgParseInFlight = false;
     // Label of the staged device the in-flight parse is writing into.
     QString m_bgParseLabel;
+    /// Mount points of the drives whose library could not be read to the end.
+    QSet<QString> m_damagedLibraries;
     // Set when that device is unmounted mid-parse: the item can't be freed
     // while the worker thread writes into it, so it is discarded once the
     // future completes rather than being inserted into the sidebar.

@@ -86,6 +86,7 @@ class WRx3Source : public WRx3Panel {
         int playlists;
         qint64 bytesTotal;
         qint64 bytesFree;
+        bool isLibraryDamaged;
     };
     QList<Row> m_rows;
     int m_selected;

@@ -406,12 +406,15 @@ void WRx3BrowseList::paintPanel(QPainter* pPainter) {
     pPainter->fillRect(rect(), Qt::black);
     const QList<Rx3Browser::Entry>& entries = m_pBrowser->entries();
     if (entries.isEmpty()) {
+        const SystemSettings* pSettings = SystemSettings::tryInstance();
         text(pPainter,
                 QRect(18, 24, width() - 36, 30),
                 Qt::AlignLeft,
                 m_pBrowser->mountPoint().isEmpty() ? tr("Plug in a USB stick")
                         : m_pBrowser->isReading()  ? tr("Reading this USB stick...")
-                                                   : tr("Nothing here on this USB stick"),
+                        : pSettings && pSettings->hasUnreadableLibrary(m_pBrowser->mountPoint())
+                        ? SystemSettings::unreadableLibraryText()
+                        : tr("Nothing here on this USB stick"),
                 listFont(19),
                 kDim);
         return;
