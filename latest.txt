@@ -1,4 +1,4 @@
-version=0.12.5
-size=7850244
-sha256=f32b1fdf923e1f6f8db56ec1b8da45e35da973f6d571c9ec9e47bb80eacf13db
-notes=New CDJ style browse menu with a USB switcher and green matching keys
+version=0.12.6
+size=7856120
+sha256=0f736ee2a0932b6d5aa2d49243510f40ce5214c073ff87bc33c7e4db2fef0cfd
+notes=Calmer mini waveforms, crash and freeze fixes, and RESET works
