@@ -92,6 +92,11 @@ class LoopingControlTest : public MockedEngineBackendTest {
         return m_pChannel1->getEngineBuffer()->m_pLoopingControl->frameInfo().currentPosition;
     }
 
+    void setPositionOfLoadingTrack() {
+        m_pChannel1->getEngineBuffer()->m_pLoopingControl->setFrameInfo(
+                kInitialPlayPosition, kTrackEndPosition, mixxx::audio::SampleRate(44100));
+    }
+
     bool isLoopEnabled() {
         return m_pLoopEnabled->get() > 0.0;
     }
@@ -238,6 +243,23 @@ TEST_F(LoopingControlTest, LoopOutSetBeforeLoopInIgnored) {
     EXPECT_TRUE(isLoopEnabled());
     EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::FramePos{10}, m_pLoopStartPoint);
     EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::FramePos{100}, m_pLoopEndPoint);
+}
+
+// Used to hang: a loop saved with the track is there before the track has a
+// play position.
+TEST_F(LoopingControlTest, LoopInButton_IgnoredWhileTrackLoads) {
+    m_pTrack1->trySetBpm(120.0);
+    m_pQuantizeEnabled->set(1);
+    m_pLoopStartPoint->set(mixxx::audio::FramePos{44100}.toEngineSamplePos());
+    m_pLoopEndPoint->set(mixxx::audio::FramePos{88200}.toEngineSamplePos());
+    setPositionOfLoadingTrack();
+
+    m_pButtonLoopIn->set(1);
+    m_pButtonLoopIn->set(0);
+
+    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::FramePos{44100}, m_pLoopStartPoint);
+    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::FramePos{88200}, m_pLoopEndPoint);
+    EXPECT_FALSE(isLoopEnabled());
 }
 
 TEST_F(LoopingControlTest, LoopInButton_QuantizeDisabled) {

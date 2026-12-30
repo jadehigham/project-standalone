@@ -878,6 +878,12 @@ void LoopingControl::setLoopInToCurrentPosition() {
     LoopInfo loopInfo = m_loopInfo.getValue();
     mixxx::audio::FramePos quantizedBeatPosition;
     const FrameInfo info = frameInfo();
+    // A track that is still loading has no play position yet, only a
+    // placeholder far before the track. Counting the beats from there to the
+    // end of a loop that came with the track froze the program for good.
+    if (info.currentPosition == kInitialPlayPosition) {
+        return;
+    }
     // Note: currentPos can be past the end of the track, in the padded
     // silence of the last buffer. This position might be not reachable in
     // a future runs, depending on the buffering.
