@@ -41,6 +41,7 @@ class WTrackTableView : public WLibraryTableView {
     void pasteFromSidebar() override;
     void keyPressEvent(QKeyEvent* event) override;
     void resizeEvent(QResizeEvent* event) override;
+    void paintEvent(QPaintEvent* pEvent) override;
     void activateSelectedTrack();
     void loadSelectedTrackToGroup(const QString& group, bool play);
     void assignNextTrackColor() override;

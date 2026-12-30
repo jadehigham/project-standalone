@@ -128,7 +128,9 @@ constexpr int kRecordingStartTimeoutMs = 5000;
 // while it runs: it holds mixxxdb.sqlite open and rewrites mixxx.cfg (and
 // samplers.xml, effects.xml, ...) on its way out, which would put back most of
 // what a wipe just removed.
-const QString kFactoryResetRequestPath = QStringLiteral("/run/bitedj-factory-reset");
+// So the start script does the wipe once this program has ended, and starts it
+// again. It reads the same file for an update (see SoftwareUpdate).
+const QString kStartScriptActionFile = QStringLiteral(".update-action");
 
 // True when the block device (e.g. "/dev/sda1") sits on the USB device with
 // the given sysfs topology name (e.g. "1-1.5"). Resolved through
@@ -1224,6 +1226,7 @@ SystemSettings::DriveInfo SystemSettings::driveInfo(int index) const {
     if (it != m_driveLibraries.constEnd()) {
         info.songs = it->songs;
         info.playlists = it->playlists;
+        info.isLibraryDamaged = it->isDamaged;
     }
     const QStorageInfo storage(info.mountPoint);
     info.bytesTotal = storage.bytesTotal();
@@ -1231,9 +1234,21 @@ SystemSettings::DriveInfo SystemSettings::driveInfo(int index) const {
     return info;
 }
 
-void SystemSettings::setDriveLibrary(const QString& mountPoint, int songs, int playlists) {
-    m_driveLibraries.insert(mountPoint, DriveLibrary{songs, playlists});
+void SystemSettings::setDriveLibrary(
+        const QString& mountPoint, int songs, int playlists, bool isDamaged) {
+    m_driveLibraries.insert(mountPoint, DriveLibrary{songs, playlists, isDamaged});
     emit driveInfoChanged();
+}
+
+bool SystemSettings::hasUnreadableLibrary(const QString& mountPoint) const {
+    const auto it = m_driveLibraries.constFind(mountPoint);
+    return it != m_driveLibraries.constEnd() && it->isDamaged && it->songs == 0;
+}
+
+// static
+QString SystemSettings::unreadableLibraryText() {
+    return tr("The rekordbox library on this USB stick is damaged. "
+              "Export it again from rekordbox.");
 }
 
 void SystemSettings::openRow(int index) {
@@ -1639,10 +1654,10 @@ void SystemSettings::onFactoryResetRequested(double value) {
         return;
     }
 
-    QFile request(kFactoryResetRequestPath);
+    QFile request(QDir(m_pConfig->getSettingsPath()).filePath(kStartScriptActionFile));
     if (!request.open(QIODevice::WriteOnly | QIODevice::Truncate) ||
-            request.write(QByteArrayLiteral("requested-by=settings\n")) < 0) {
-        qWarning() << "SystemSettings: cannot write" << kFactoryResetRequestPath
+            request.write(QByteArrayLiteral("reset")) < 0) {
+        qWarning() << "SystemSettings: cannot write" << request.fileName()
                    << ":" << request.errorString();
         m_pCoFactoryResetArm->set(0.0);
         notify(tr("Reset failed: %1").arg(request.errorString()),

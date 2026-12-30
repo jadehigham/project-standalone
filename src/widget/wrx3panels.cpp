@@ -211,7 +211,8 @@ void WRx3Source::refreshDrives() {
                     info.songs,
                     info.playlists,
                     info.bytesTotal,
-                    info.bytesFree});
+                    info.bytesFree,
+                    info.isLibraryDamaged});
             if (info.mountPoint == selected) {
                 m_selected = i;
             }
@@ -287,7 +288,10 @@ void WRx3Source::paintPanel(QPainter* pPainter) {
     const Row& drive = m_rows.at(m_selected);
     const QString pending = tr("Reading");
     const QList<QPair<QString, QString>> lines{
-            {tr("Library"), drive.hasRekordbox ? QStringLiteral("rekordbox") : tr("Files only")},
+            {tr("Library"),
+                    drive.isLibraryDamaged   ? tr("Damaged")
+                            : drive.hasRekordbox ? QStringLiteral("rekordbox")
+                                                 : tr("Files only")},
             {tr("Songs"),
                     !drive.hasRekordbox       ? QStringLiteral("-")
                             : drive.songs < 0 ? pending

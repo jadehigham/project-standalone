@@ -292,9 +292,9 @@ into the skin as dedicated pages backed by new settings objects
 - **System** page with firmware release info and logging configuration.
 - **Reset** (factory reset) in the System page's footer, next to the version label.
   It arms `[System],factory_reset_arm`, and the footer turns into "Reset All?" with
-  Confirm / Cancel, as Power does. Confirm (`[System],factory_reset`) writes
-  `/run/bitedj-factory-reset` and exits with code 0, so whatever relaunches Bite DJ
-  can do the wipe while Bite DJ is not running (it holds the database open and would
+  Confirm / Cancel, as Power does. Confirm (`[System],factory_reset`) writes `reset`
+  to `.update-action` in the settings folder and exits with code 0, so the start
+  script can do the wipe while Bite DJ is not running (it holds the database open and would
   rewrite `mixxx.cfg` on exit). The read-only `[System],factory_reset_enabled` is 0
   while any deck, sampler or preview deck plays or a recording runs; Reset and
   Confirm follow it, the handler checks it again, and a pending question is dropped if

@@ -75,6 +75,8 @@ class SystemSettings : public QObject {
         // -1 until its library has been read.
         int songs = -1;
         int playlists = -1;
+        // Its library could not be read, or not all of it.
+        bool isLibraryDamaged = false;
         qint64 bytesTotal = 0;
         qint64 bytesFree = 0;
     };
@@ -82,7 +84,13 @@ class SystemSettings : public QObject {
     DriveInfo driveInfo(int index) const;
 
     // Published by the Rekordbox feature once a drive's library is read.
-    void setDriveLibrary(const QString& mountPoint, int songs, int playlists);
+    void setDriveLibrary(const QString& mountPoint,
+            int songs,
+            int playlists,
+            bool isDamaged = false);
+    // The library on the drive is damaged, and no song of it could be read.
+    bool hasUnreadableLibrary(const QString& mountPoint) const;
+    static QString unreadableLibraryText();
 
     // Asks the library to show the drive in this row.
     void openRow(int index);
@@ -366,6 +374,7 @@ class SystemSettings : public QObject {
     struct DriveLibrary {
         int songs;
         int playlists;
+        bool isDamaged;
     };
     // By mount point; an entry goes when its drive does.
     QHash<QString, DriveLibrary> m_driveLibraries;

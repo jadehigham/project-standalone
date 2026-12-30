@@ -677,6 +677,10 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
     kaitai::kstream ks(&ifs);
 
     rekordbox_pdb_t rekordboxDB = rekordbox_pdb_t(&ks);
+    if (rekordboxDB.tables()->empty()) {
+        // Even an export without songs has its tables.
+        throw std::runtime_error("no tables in the Rekordbox database");
+    }
 
     // There are other types of tables (eg. COLOR), these are the only ones we are
     // interested at the moment. Perhaps when/if
@@ -2681,7 +2685,10 @@ void RekordboxFeature::publishDriveLibrary(const QString& mountPoint) {
             }
         }
     }
-    pSettings->setDriveLibrary(mountPoint, songs, qMax(0, playlists - 1));
+    pSettings->setDriveLibrary(mountPoint,
+            songs,
+            qMax(0, playlists - 1),
+            m_damagedLibraries.contains(mountPoint));
 }
 
 void RekordboxFeature::scanDevicesNow() {
@@ -2969,6 +2976,7 @@ void RekordboxFeature::onBackgroundRekordboxDevicesFound() {
 }
 
 void RekordboxFeature::onBackgroundTracksFound() {
+    m_damagedLibraries.remove(m_bgParseLabel);
     try {
         (void)m_bgTracksFuture.result();
     } catch (const std::exception& e) {
@@ -2976,6 +2984,7 @@ void RekordboxFeature::onBackgroundTracksFound() {
         // through: discarding it here would only have the next poll tick
         // rediscover it and fail again, forever.
         qWarning() << "Background Rekordbox parse failed:" << e.what();
+        m_damagedLibraries.insert(m_bgParseLabel);
     }
     m_bgParseInFlight = false;
 

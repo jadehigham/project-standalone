@@ -1,6 +1,7 @@
 #include "widget/wtracktableview.h"
 
 #include <QModelIndex>
+#include <QPainter>
 #include <QScrollBar>
 #include <QShortcut>
 #include <QUrl>
@@ -19,6 +20,7 @@
 #include "preferences/colorpalettesettings.h"
 #include "preferences/dialog/dlgprefdeck.h"
 #include "preferences/dialog/dlgpreflibrary.h"
+#include "preferences/systemsettings.h"
 #include "sources/soundsourceproxy.h"
 #include "track/globaltrackcache.h"
 #include "track/track.h"
@@ -1245,6 +1247,26 @@ void WTrackTableView::keyPressEvent(QKeyEvent* event) {
         }
     }
     QTableView::keyPressEvent(event);
+}
+
+void WTrackTableView::paintEvent(QPaintEvent* pEvent) {
+    WLibraryTableView::paintEvent(pEvent);
+    if (!model() || model()->rowCount() > 0) {
+        return;
+    }
+    const SystemSettings* pSettings = SystemSettings::tryInstance();
+    const TrackModel* pTrackModel = getTrackModel();
+    if (!pSettings || !pTrackModel ||
+            !pSettings->hasUnreadableLibrary(pTrackModel->backingLocation())) {
+        return;
+    }
+    // An empty list alone looks as if there were no songs.
+    QPainter painter(viewport());
+    painter.setFont(font());
+    painter.setPen(palette().color(QPalette::Text));
+    painter.drawText(viewport()->rect().adjusted(18, 24, -18, 0),
+            Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap,
+            SystemSettings::unreadableLibraryText());
 }
 
 void WTrackTableView::resizeEvent(QResizeEvent* event) {
