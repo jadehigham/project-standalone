@@ -50,11 +50,11 @@
         <Children>
           <Template src="skin:strip_cue.xml">
             <SetVariable name="channel">1</SetVariable>
-            <SetVariable name="pos">6,0</SetVariable>
+            <SetVariable name="pos">0,0</SetVariable>
           </Template>
           <Template src="skin:strip_cue.xml">
             <SetVariable name="channel">2</SetVariable>
-            <SetVariable name="pos">519,0</SetVariable>
+            <SetVariable name="pos">513,0</SetVariable>
           </Template>
         </Children>
         <Connection>
@@ -69,11 +69,11 @@
         <Children>
           <Template src="skin:strip_loop.xml">
             <SetVariable name="channel">1</SetVariable>
-            <SetVariable name="pos">6,0</SetVariable>
+            <SetVariable name="pos">0,0</SetVariable>
           </Template>
           <Template src="skin:strip_loop.xml">
             <SetVariable name="channel">2</SetVariable>
-            <SetVariable name="pos">519,0</SetVariable>
+            <SetVariable name="pos">513,0</SetVariable>
           </Template>
         </Children>
         <Connection>
@@ -167,11 +167,11 @@
       </WidgetGroup>
       <Template src="skin:deck.xml">
         <SetVariable name="channel">1</SetVariable>
-        <SetVariable name="pos">6,334</SetVariable>
+        <SetVariable name="pos">0,334</SetVariable>
       </Template>
       <Template src="skin:deck.xml">
         <SetVariable name="channel">2</SetVariable>
-        <SetVariable name="pos">519,334</SetVariable>
+        <SetVariable name="pos">513,334</SetVariable>
       </Template>
     </Children>
   </WidgetGroup>

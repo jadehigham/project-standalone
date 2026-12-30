@@ -6,11 +6,11 @@
     <Children>
       <Template src="skin:mini_deck.xml">
         <SetVariable name="channel">1</SetVariable>
-        <SetVariable name="pos">8,1</SetVariable>
+        <SetVariable name="pos">1,1</SetVariable>
       </Template>
       <Template src="skin:mini_deck.xml">
         <SetVariable name="channel">2</SetVariable>
-        <SetVariable name="pos">520,1</SetVariable>
+        <SetVariable name="pos">515,1</SetVariable>
       </Template>
     </Children>
   </WidgetGroup>

@@ -3,7 +3,7 @@
   <WidgetGroup>
     <ObjectName>RxDeck</ObjectName>
     <Pos><Variable name="pos"/></Pos>
-    <Size>499f,200f</Size>
+    <Size>511f,200f</Size>
     <Children>
       <PushButton>
         <ObjectName>RxDeckNo</ObjectName>
@@ -20,17 +20,18 @@
       <TrackProperty>
         <ObjectName>RxTitle</ObjectName>
         <Pos>77,3</Pos>
-        <Size>421f,46f</Size>
+        <Size>433f,46f</Size>
         <Alignment>left</Alignment>
         <Channel><Variable name="channel"/></Channel>
         <Property>titleInfo</Property>
         <Elide>right</Elide>
         <DisableActions>true</DisableActions>
       </TrackProperty>
+      <!-- As high as the BPM box and level with it. -->
       <CoverArt>
         <ObjectName>RxDeckCover</ObjectName>
-        <Pos>2,52</Pos>
-        <Size>74f,92f</Size>
+        <Pos>4,53</Pos>
+        <Size>70f,70f</Size>
         <Channel><Variable name="channel"/></Channel>
         <Group>[Channel<Variable name="channel"/>]</Group>
         <BgColor>#000000</BgColor>
@@ -38,8 +39,8 @@
       </CoverArt>
       <!-- Keeps a tap on the cover from opening a window over the decks. -->
       <WidgetGroup>
-        <Pos>2,52</Pos>
-        <Size>74f,92f</Size>
+        <Pos>4,53</Pos>
+        <Size>70f,70f</Size>
       </WidgetGroup>
       <Template src="skin:t/toggle.xml">
         <SetVariable name="name">RxQuantize</SetVariable>
@@ -103,14 +104,14 @@
       </NumberPos>
       <Template src="skin:t/label.xml">
         <SetVariable name="name">RxSmall</SetVariable>
-        <SetVariable name="pos">309,56</SetVariable>
+        <SetVariable name="pos">321,56</SetVariable>
         <SetVariable name="size">48f,16f</SetVariable>
         <SetVariable name="text">TEMPO</SetVariable>
         <SetVariable name="align">left</SetVariable>
       </Template>
       <Number>
         <ObjectName>RxRange</ObjectName>
-        <Pos>359,53</Pos>
+        <Pos>371,53</Pos>
         <Size>42f,22f</Size>
         <Text>%1%</Text>
         <NumberOfDigits>0</NumberOfDigits>
@@ -121,7 +122,7 @@
       </Number>
       <NumberRate>
         <ObjectName>RxRate</ObjectName>
-        <Pos>299,88</Pos>
+        <Pos>311,88</Pos>
         <Size>86f,32f</Size>
         <Alignment>right</Alignment>
         <Channel><Variable name="channel"/></Channel>
@@ -131,14 +132,14 @@
       </NumberRate>
       <Template src="skin:t/label.xml">
         <SetVariable name="name">RxPercent</SetVariable>
-        <SetVariable name="pos">386,92</SetVariable>
+        <SetVariable name="pos">398,92</SetVariable>
         <SetVariable name="size">16f,28f</SetVariable>
         <SetVariable name="text">%</SetVariable>
         <SetVariable name="align">left</SetVariable>
       </Template>
       <WidgetGroup>
         <ObjectName>RxBpmBox</ObjectName>
-        <Pos>404,53</Pos>
+        <Pos>416,53</Pos>
         <Size>90f,70f</Size>
         <Children>
           <Label>
@@ -180,7 +181,7 @@
         </Connection>
       </WidgetGroup>
       <Template src="skin:t/tap.xml">
-        <SetVariable name="pos">404,50</SetVariable>
+        <SetVariable name="pos">416,50</SetVariable>
         <SetVariable name="size">94f,76f</SetVariable>
         <SetVariable name="key">[Channel<Variable name="channel"/>],sync_leader</SetVariable>
       </Template>

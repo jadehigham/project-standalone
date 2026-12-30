@@ -2,7 +2,7 @@
 <Template>
   <WidgetGroup>
     <Pos><Variable name="pos"/></Pos>
-    <Size>496f,65f</Size>
+    <Size>508f,65f</Size>
     <Children>
       <Label>
         <ObjectName>RxMiniDeck</ObjectName>
@@ -51,7 +51,7 @@
       </Template>
       <WidgetGroup>
         <ObjectName>RxBpmBox</ObjectName>
-        <Pos>405,5</Pos>
+        <Pos>417,5</Pos>
         <Size>88f,54f</Size>
         <Children>
           <Label>

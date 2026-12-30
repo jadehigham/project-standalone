@@ -2,44 +2,44 @@
 <Template>
   <WidgetGroup>
     <Pos><Variable name="pos"/></Pos>
-    <Size>499f,54f</Size>
+    <Size>511f,54f</Size>
     <Children>
       <Template src="skin:t/label.xml">
         <SetVariable name="name">RxStripHead</SetVariable>
         <SetVariable name="pos">0,0</SetVariable>
-        <SetVariable name="size">499f,10f</SetVariable>
+        <SetVariable name="size">511f,10f</SetVariable>
         <SetVariable name="text">LOOP</SetVariable>
         <SetVariable name="align">center</SetVariable>
       </Template>
       <Template src="skin:t/push.xml">
         <SetVariable name="name">RxStripButton</SetVariable>
         <SetVariable name="pos">0,10</SetVariable>
-        <SetVariable name="size">70f,44f</SetVariable>
+        <SetVariable name="size">72f,44f</SetVariable>
         <SetVariable name="text">IN</SetVariable>
         <SetVariable name="key">[Channel<Variable name="channel"/>],loop_in</SetVariable>
       </Template>
       <Template src="skin:t/push.xml">
         <SetVariable name="name">RxStripButton</SetVariable>
-        <SetVariable name="pos">71,10</SetVariable>
-        <SetVariable name="size">70f,44f</SetVariable>
+        <SetVariable name="pos">73,10</SetVariable>
+        <SetVariable name="size">72f,44f</SetVariable>
         <SetVariable name="text">OUT</SetVariable>
         <SetVariable name="key">[Channel<Variable name="channel"/>],loop_out</SetVariable>
       </Template>
       <Template src="skin:t/push.xml">
         <SetVariable name="name">RxStripButton</SetVariable>
-        <SetVariable name="pos">142,10</SetVariable>
-        <SetVariable name="size">60f,44f</SetVariable>
+        <SetVariable name="pos">146,10</SetVariable>
+        <SetVariable name="size">62f,44f</SetVariable>
         <SetVariable name="text">1/2X</SetVariable>
         <SetVariable name="key">[Channel<Variable name="channel"/>],loop_halve</SetVariable>
       </Template>
       <WidgetGroup>
         <ObjectName>RxLoopSize</ObjectName>
-        <Pos>203,10</Pos>
-        <Size>94f,44f</Size>
+        <Pos>209,10</Pos>
+        <Size>96f,44f</Size>
         <Children>
           <BeatSpinBox>
             <ObjectName>RxLoopSpin</ObjectName>
-            <Pos>12,10</Pos>
+            <Pos>13,10</Pos>
             <Size>70f,24f</Size>
             <Value>[Channel<Variable name="channel"/>],beatloop_size</Value>
             <ReadOnly>true</ReadOnly>
@@ -51,21 +51,21 @@
         </Connection>
       </WidgetGroup>
       <Template src="skin:t/tap.xml">
-        <SetVariable name="pos">203,10</SetVariable>
-        <SetVariable name="size">94f,44f</SetVariable>
+        <SetVariable name="pos">209,10</SetVariable>
+        <SetVariable name="size">96f,44f</SetVariable>
         <SetVariable name="key">[Channel<Variable name="channel"/>],beatloop_activate</SetVariable>
       </Template>
       <Template src="skin:t/push.xml">
         <SetVariable name="name">RxStripButton</SetVariable>
-        <SetVariable name="pos">298,10</SetVariable>
-        <SetVariable name="size">60f,44f</SetVariable>
+        <SetVariable name="pos">306,10</SetVariable>
+        <SetVariable name="size">62f,44f</SetVariable>
         <SetVariable name="text">2X</SetVariable>
         <SetVariable name="key">[Channel<Variable name="channel"/>],loop_double</SetVariable>
       </Template>
       <Template src="skin:t/push.xml">
         <SetVariable name="name">RxStripButton</SetVariable>
-        <SetVariable name="pos">359,10</SetVariable>
-        <SetVariable name="size">138f,44f</SetVariable>
+        <SetVariable name="pos">369,10</SetVariable>
+        <SetVariable name="size">142f,44f</SetVariable>
         <SetVariable name="text">RELOOP / EXIT</SetVariable>
         <SetVariable name="key">[Channel<Variable name="channel"/>],reloop_toggle</SetVariable>
       </Template>

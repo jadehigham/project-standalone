@@ -3,12 +3,12 @@
 <Template>
   <WidgetGroup>
     <Pos><Variable name="pos"/></Pos>
-    <Size>499f,54f</Size>
+    <Size>511f,54f</Size>
     <Children>
       <Template src="skin:t/label.xml">
         <SetVariable name="name">RxStripHead</SetVariable>
         <SetVariable name="pos">0,0</SetVariable>
-        <SetVariable name="size">499f,10f</SetVariable>
+        <SetVariable name="size">511f,10f</SetVariable>
         <SetVariable name="text">HOT CUE</SetVariable>
         <SetVariable name="align">center</SetVariable>
       </Template>
@@ -18,7 +18,7 @@
         <Hotcue>1</Hotcue>
         <ClearBadge>true</ClearBadge>
         <Pos>0,10</Pos>
-        <Size>62f,44f</Size>
+        <Size>64f,44f</Size>
         <NumberStates>3</NumberStates>
         <State><Number>0</Number><Text>A</Text></State>
         <State><Number>1</Number><Text>A</Text></State>
@@ -29,8 +29,8 @@
         <Channel><Variable name="channel"/></Channel>
         <Hotcue>2</Hotcue>
         <ClearBadge>true</ClearBadge>
-        <Pos>62,10</Pos>
-        <Size>62f,44f</Size>
+        <Pos>64,10</Pos>
+        <Size>64f,44f</Size>
         <NumberStates>3</NumberStates>
         <State><Number>0</Number><Text>B</Text></State>
         <State><Number>1</Number><Text>B</Text></State>
@@ -41,8 +41,8 @@
         <Channel><Variable name="channel"/></Channel>
         <Hotcue>3</Hotcue>
         <ClearBadge>true</ClearBadge>
-        <Pos>125,10</Pos>
-        <Size>62f,44f</Size>
+        <Pos>128,10</Pos>
+        <Size>64f,44f</Size>
         <NumberStates>3</NumberStates>
         <State><Number>0</Number><Text>C</Text></State>
         <State><Number>1</Number><Text>C</Text></State>
@@ -53,8 +53,8 @@
         <Channel><Variable name="channel"/></Channel>
         <Hotcue>4</Hotcue>
         <ClearBadge>true</ClearBadge>
-        <Pos>187,10</Pos>
-        <Size>62f,44f</Size>
+        <Pos>192,10</Pos>
+        <Size>64f,44f</Size>
         <NumberStates>3</NumberStates>
         <State><Number>0</Number><Text>D</Text></State>
         <State><Number>1</Number><Text>D</Text></State>
@@ -65,8 +65,8 @@
         <Channel><Variable name="channel"/></Channel>
         <Hotcue>5</Hotcue>
         <ClearBadge>true</ClearBadge>
-        <Pos>250,10</Pos>
-        <Size>62f,44f</Size>
+        <Pos>256,10</Pos>
+        <Size>64f,44f</Size>
         <NumberStates>3</NumberStates>
         <State><Number>0</Number><Text>E</Text></State>
         <State><Number>1</Number><Text>E</Text></State>
@@ -77,8 +77,8 @@
         <Channel><Variable name="channel"/></Channel>
         <Hotcue>6</Hotcue>
         <ClearBadge>true</ClearBadge>
-        <Pos>312,10</Pos>
-        <Size>62f,44f</Size>
+        <Pos>320,10</Pos>
+        <Size>64f,44f</Size>
         <NumberStates>3</NumberStates>
         <State><Number>0</Number><Text>F</Text></State>
         <State><Number>1</Number><Text>F</Text></State>
@@ -89,8 +89,8 @@
         <Channel><Variable name="channel"/></Channel>
         <Hotcue>7</Hotcue>
         <ClearBadge>true</ClearBadge>
-        <Pos>374,10</Pos>
-        <Size>62f,44f</Size>
+        <Pos>384,10</Pos>
+        <Size>64f,44f</Size>
         <NumberStates>3</NumberStates>
         <State><Number>0</Number><Text>G</Text></State>
         <State><Number>1</Number><Text>G</Text></State>
@@ -101,8 +101,8 @@
         <Channel><Variable name="channel"/></Channel>
         <Hotcue>8</Hotcue>
         <ClearBadge>true</ClearBadge>
-        <Pos>437,10</Pos>
-        <Size>62f,44f</Size>
+        <Pos>448,10</Pos>
+        <Size>63f,44f</Size>
         <NumberStates>3</NumberStates>
         <State><Number>0</Number><Text>H</Text></State>
         <State><Number>1</Number><Text>H</Text></State>
