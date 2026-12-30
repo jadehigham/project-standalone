@@ -614,6 +614,22 @@ TEST_F(RekordboxAnlzTest, CorruptDatStillImportsExtCues) {
     EXPECT_EQ(QList<int>{mixxx::kHotCueBankStart}, hotcueIndices(pTrack));
 }
 
+// An empty or damaged song has no sample rate. Loading one that has cues in
+// rekordbox closed the program.
+TEST_F(RekordboxAnlzTest, SongWithoutSampleRateGetsNoCues) {
+    const TrackPointer pTrack = createTrack();
+
+    AnlzBuilder builder;
+    builder.addCueExtendedTag(kCueListTypeHotCue, {{1, kCueEntryTypeCue, 1000, 0, {}}});
+    builder.addCueExtendedTag(kCueListTypeMemory, {{0, kCueEntryTypeCue, 500, 0, {}}});
+    const QString path = writeFile(QStringLiteral("ANLZ0003.DAT"), builder.build());
+
+    EXPECT_TRUE(mixxx::rekordbox::readAnalyzeFiles(
+            pTrack, mixxx::audio::SampleRate(), 0, path)
+                    .isEmpty());
+    EXPECT_TRUE(pTrack->getCuePoints().isEmpty());
+}
+
 // A track rekordbox never analysed has an empty analyze path, which the
 // importer resolves to the device directory. That is not a broken export.
 TEST_F(RekordboxAnlzTest, NoAnalysisIsNotAFailure) {
