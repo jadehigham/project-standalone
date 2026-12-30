@@ -1485,6 +1485,14 @@ void readAnalyze(TrackPointer track,
         return;
     }
 
+    // Empty and damaged songs have no sample rate, and without one no time in
+    // the file can be placed in the song. Such a song does not play either.
+    if (!sampleRate.isValid()) {
+        qWarning() << "Not importing Rekordbox analysis, the song can not be read:"
+                   << track->getLocation();
+        return;
+    }
+
     qDebug() << "Rekordbox ANLZ path:" << anlzPath << " for: " << track->getTitle();
 
     std::ifstream ifs(anlzPath.toStdString(), std::ifstream::binary);
@@ -1711,9 +1719,11 @@ void readAnalyze(TrackPointer track,
                 // Set first chronological memory cue as Mixxx MainCue
                 track->setMainCuePosition(memoryCueOrLoop.startPosition);
                 CuePointer pMainCue = track->findCueByType(mixxx::CueType::MainCue);
-                pMainCue->setLabel(memoryCueOrLoop.comment);
-                if (memoryCueOrLoop.color) {
-                    pMainCue->setColor(*memoryCueOrLoop.color);
+                if (pMainCue) {
+                    pMainCue->setLabel(memoryCueOrLoop.comment);
+                    if (memoryCueOrLoop.color) {
+                        pMainCue->setColor(*memoryCueOrLoop.color);
+                    }
                 }
                 mainCueFound = true;
             }
