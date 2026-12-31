@@ -65,7 +65,7 @@ TEST_F(SoftwareUpdateTest, OffersANewerVersion) {
     start("[ $1 = check ] && printf 'version=0.12\\nnotes=Faster\\nnewer=1\\n'\n");
     openPage();
     EXPECT_EQ(1.0, ControlObject::get(key("update_stage")));
-    EXPECT_EQ(QStringLiteral("Version 0.12 is ready to install.\nFaster"), m_pUpdate->status());
+    EXPECT_EQ(QStringLiteral("Version 0.12 is ready to install."), m_pUpdate->status());
     EXPECT_EQ(0.0, ControlObject::get(key("update_back_available")));
 }
 

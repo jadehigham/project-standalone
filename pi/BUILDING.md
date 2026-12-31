@@ -19,13 +19,14 @@ The result is `/w/rx3-bitedj_0.11_arm64.deb`.
 Updates are on the branch `updates`, which has nothing else on it. A new version needs these files there, in one commit:
 
 - `VERSION/rx3-bitedj_VERSION_arm64.deb`. Never change it afterwards.
+- What is new goes at the top of `PATCHNOTES.md` on `main`, before the version is published. The screen with the updates links there. Only 0.12.8 and older show `notes`.
 - `latest.txt`, which tells the Pi about it:
 
   ```
   version=0.11
   size=(size of the deb in bytes)
   sha256=(sha256sum of the deb)
-  notes=(what is new, in at most 90 characters)
+  notes=Patch notes: github.com/jadehigham/project-standalone/blob/main/PATCHNOTES.md
   ```
 
 - `VERSION/rx3-bitedj-VERSION.zip` for the first installation: the deb, `install.sh`, `README.md`, `rx3-speedtest.py` and `SHA256SUMS`, with `@VERSION@` filled in

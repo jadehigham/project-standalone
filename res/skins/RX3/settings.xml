@@ -1317,6 +1317,12 @@
                     </Children>
                   </WidgetStack>
                 </Children>
+                <Connection>
+                  <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                  <ConfigKey>[System],factory_reset_arm</ConfigKey>
+                  <Transform><IsEqual>2</IsEqual><Not/></Transform>
+                  <BindProperty>visible</BindProperty>
+                </Connection>
               </WidgetGroup>
 
               <!-- Theme: the shipped and imported themes as chips, a colour
@@ -1380,6 +1386,57 @@
                     </Connection>
                   </PushButton>
                 </Children>
+                <Connection>
+                  <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                  <ConfigKey>[System],factory_reset_arm</ConfigKey>
+                  <Transform><IsEqual>2</IsEqual><Not/></Transform>
+                  <BindProperty>visible</BindProperty>
+                </Connection>
+              </WidgetGroup>
+
+              <!-- Patch notes: in the place of the two rows above while the
+                   updates are open. The picture is made for this address:
+                   segno, version 4-L, 4 pixels for each square, 4 squares of
+                   white around it. -->
+              <WidgetGroup>
+                <ObjectName>PatchNotesRow</ObjectName>
+                <Layout>horizontal</Layout>
+                <Size>0me,176f</Size>
+                <Children>
+                  <WidgetGroup>
+                    <ObjectName>PatchNotesCode</ObjectName>
+                    <Size>164f,164f</Size>
+                  </WidgetGroup>
+                  <WidgetGroup>
+                    <Layout>vertical</Layout>
+                    <SizePolicy>me,me</SizePolicy>
+                    <Children>
+                      <WidgetGroup><Size>0me,0me</Size></WidgetGroup>
+                      <Label>
+                        <ObjectName>PatchNotesTitle</ObjectName>
+                        <Text>Patch notes</Text>
+                        <Size>0me,30f</Size>
+                      </Label>
+                      <Label>
+                        <ObjectName>PatchNotesText</ObjectName>
+                        <Text>Scan the code with your phone, or open:</Text>
+                        <Size>0me,26f</Size>
+                      </Label>
+                      <Label>
+                        <ObjectName>PatchNotesText</ObjectName>
+                        <Text>github.com/jadehigham/project-standalone/blob/main/PATCHNOTES.md</Text>
+                        <Size>0me,26f</Size>
+                      </Label>
+                      <WidgetGroup><Size>0me,0me</Size></WidgetGroup>
+                    </Children>
+                  </WidgetGroup>
+                </Children>
+                <Connection>
+                  <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                  <ConfigKey>[System],factory_reset_arm</ConfigKey>
+                  <Transform><IsEqual>2</IsEqual></Transform>
+                  <BindProperty>visible</BindProperty>
+                </Connection>
               </WidgetGroup>
 
               <!-- Factory reset shares the footer with the version label

@@ -762,6 +762,32 @@ WBeatSpinBox::up-button {
   font-size: 14px;
 }
 
+/* The links to the patch notes on the page with the updates */
+#PatchNotesRow {
+  background-color: #101215;
+  border-radius: 4px;
+  margin: 0 16px;
+  padding: 6px;
+}
+
+#PatchNotesCode {
+  background-color: #ffffff;
+  image: url(skin:icons/patchnotes.png);
+}
+
+#PatchNotesTitle {
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: bold;
+  margin-left: 14px;
+}
+
+#PatchNotesText {
+  color: #c8c8c8;
+  font-size: 14px;
+  margin-left: 14px;
+}
+
 #SettingsFooterRow {
   padding: 4px 16px;
 }

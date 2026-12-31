@@ -189,12 +189,9 @@ void SoftwareUpdate::check() {
                     return;
                 }
                 m_availableVersion = field(output, QStringLiteral("version"));
-                QString status = tr("Version %1 is ready to install.").arg(m_availableVersion);
-                const QString notes = field(output, QStringLiteral("notes"));
-                if (!notes.isEmpty()) {
-                    status += QLatin1Char('\n') + notes;
-                }
-                setStage(Stage::Available, status);
+                // What is new is behind the link next to it, so not the notes.
+                setStage(Stage::Available,
+                        tr("Version %1 is ready to install.").arg(m_availableVersion));
             });
 }
 
