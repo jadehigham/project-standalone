@@ -45,7 +45,8 @@ namespace mixxx {
 /// late, started with little audio queued, or ran past what was queued. The
 /// ring is drained and logged from the main thread by drainAndLog(), every
 /// 5 s, next to the underrun count, with a summary line (outside of debug mode
-/// only the first few, to keep the log small). A callback that only
+/// only the first few, and only every minute unless there was an underflow or a
+/// major fault, to keep the log small). A callback that only
 /// ran long, with enough queued to absorb it, is just counted; those counts
 /// are logged with the next callback at risk, or once a minute.
 ///

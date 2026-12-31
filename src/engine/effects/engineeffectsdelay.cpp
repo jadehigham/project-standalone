@@ -1,5 +1,7 @@
 #include "engine/effects/engineeffectsdelay.h"
 
+#include <algorithm>
+
 #include "moc_engineeffectsdelay.cpp"
 #include "util/rampingvalue.h"
 #include "util/sample.h"
@@ -19,10 +21,17 @@ EngineEffectsDelay::~EngineEffectsDelay() {
 void EngineEffectsDelay::process(CSAMPLE* pInOut,
         const int iBufferSize) {
     if (m_prevDelaySamples == 0 && m_currentDelaySamples == 0) {
-        for (int i = 0; i < iBufferSize; ++i) {
-            // Put samples into delay buffer.
-            m_pDelayBuffer[m_delayBufferWritePos] = pInOut[i];
-            m_delayBufferWritePos = (m_delayBufferWritePos + 1) % kDelayBufferSize;
+        // Put samples into delay buffer. This runs for every effect chain in
+        // every callback, so copy whole blocks rather than sample by sample.
+        int copied = 0;
+        while (copied < iBufferSize) {
+            const int count = std::min<int>(iBufferSize - copied,
+                    kDelayBufferSize - m_delayBufferWritePos);
+            SampleUtil::copy(m_pDelayBuffer + m_delayBufferWritePos,
+                    pInOut + copied,
+                    count);
+            copied += count;
+            m_delayBufferWritePos = (m_delayBufferWritePos + count) % kDelayBufferSize;
         }
 
         return;
