@@ -3,6 +3,7 @@
 #include <QColor>
 #include <QList>
 #include <QPixmap>
+#include <memory>
 
 #include "analyzer/analyzerprogress.h"
 #include "track/track_decl.h"
@@ -12,6 +13,7 @@
 #include "waveform/renderers/waveformmarkset.h"
 #include "waveform/renderers/waveformsignalcolors.h"
 #include "waveform/waveform.h"
+#include "widget/overviewimage.h"
 #include "widget/trackdroptarget.h"
 #include "widget/wcuemenupopup.h"
 #include "widget/wwidget.h"
@@ -82,15 +84,6 @@ class WOverview : public WWidget, public TrackDropTarget {
     // Append the waveform overview pixmap according to available data
     // in waveform
     bool drawNextPixmapPart();
-    void drawNextPixmapPartHSV(QPainter* pPainter,
-            ConstWaveformPointer pWaveform,
-            const int nextCompletion);
-    void drawNextPixmapPartLMH(QPainter* pPainter,
-            ConstWaveformPointer pWaveform,
-            const int nextCompletion);
-    void drawNextPixmapPartRGB(QPainter* pPainter,
-            ConstWaveformPointer pWaveform,
-            const int nextCompletion);
 
     void drawEndOfTrackBackground(QPainter* pPainter);
     void drawAxis(QPainter* pPainter);
@@ -200,7 +193,7 @@ class WOverview : public WWidget, public TrackDropTarget {
     TrackPointer m_pCurrentTrack;
     ConstWaveformPointer m_pWaveform;
 
-    QImage m_waveformSourceImage;
+    std::shared_ptr<OverviewImage> m_pSourceImage;
     QImage m_waveformImageScaled;
 
     struct GridBeat {

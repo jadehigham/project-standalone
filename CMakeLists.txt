@@ -1039,6 +1039,7 @@ add_library(mixxx-lib STATIC EXCLUDE_FROM_ALL
   src/widget/wnumberdb.cpp
   src/widget/wnumberpos.cpp
   src/widget/wnumberrate.cpp
+  src/widget/overviewimage.cpp
   src/widget/woverview.cpp
   src/widget/wpixmapstore.cpp
   src/widget/wpushbutton.cpp
@@ -1634,6 +1635,7 @@ if(BUILD_TESTING)
     src/test/highcontrast_test.cpp
     src/test/skintheme_test.cpp
     src/test/usblogo_test.cpp
+    src/test/overviewimage_test.cpp
     src/test/waveformorientation_test.cpp
     src/test/hotcuecontrol_test.cpp
     src/test/imageutils_test.cpp
