@@ -68,6 +68,7 @@ void ControlNotifier::run() {
         for (const auto& pWeak : controls) {
             const QSharedPointer<ControlDoublePrivate> pControl = pWeak.toStrongRef();
             if (pControl) {
+                const std::lock_guard<std::recursive_mutex> lock(m_emitMutex);
                 pControl->emitDeferredNotify();
             }
         }

@@ -104,6 +104,12 @@ class ControlDoublePrivate : public QObject {
     /// Called on the ControlNotifier thread: emits valueChanged() with the
     /// current value if a deferred set is pending.
     void emitDeferredNotify();
+
+    /// To be called first thing when a listener is destroyed, by the class
+    /// whose slot it is. After it, the notifier thread is not, and will not be,
+    /// inside one of its slots. Does nothing for a control without deferred
+    /// notification.
+    void disconnectListener(QObject* pListener);
     // directly sets the control value. Must be used from and only from the
     // ValueChangeRequest slot.
     void setAndConfirm(double value, QObject* pSender);

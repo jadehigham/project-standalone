@@ -40,6 +40,7 @@ ControlObject::ControlObject(const ConfigKey& key,
 
 ControlObject::~ControlObject() {
     DEBUG_ASSERT(m_pControl);
+    m_pControl->disconnectListener(this);
     const bool success = m_pControl->resetCreatorCO(this);
     DEBUG_ASSERT(success);
 }
