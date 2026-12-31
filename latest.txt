@@ -1,4 +1,4 @@
-version=0.12.6
-size=7856120
-sha256=0f736ee2a0932b6d5aa2d49243510f40ce5214c073ff87bc33c7e4db2fef0cfd
-notes=Calmer mini waveforms, crash and freeze fixes, and RESET works
+version=0.12.7
+size=7862060
+sha256=47c37115b5bf383288ee42eedfdd3d9b9f4ad41664753a9835b48149c04dd530
+notes=Decks closer together, level artwork, and searches say when nothing matches
