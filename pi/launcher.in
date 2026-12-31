@@ -43,6 +43,18 @@ autostart)
     AUTOSTART=1
     shift ;;
 esac
+# Opened from a remote shell or a terminal, it stays open when that goes away.
+# Otherwise it would close in the middle of a set, or of an update, and leave
+# nothing in its log. The program gets this from here.
+trap '' HUP
+# While an update is put in, half of the files are new.
+for STEP in install back; do
+    if [ "$(systemctl is-active "rx3-@NAME@-update@$STEP.service" 2>/dev/null)" = activating ]; then
+        echo "An update is being installed. Keep the power on and try again in a few minutes."
+        exit 0
+    fi
+done
+STEP=
 # Two at once would fight over the settings and the sound.
 if pgrep -u "$(id -u)" -f "^/opt/rx3-@V@/bin/mixxx" >/dev/null 2>&1; then
     echo "It is already open, or still loading."
