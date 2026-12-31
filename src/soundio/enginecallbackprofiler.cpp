@@ -586,11 +586,9 @@ void drainAndLog() {
         w.sinceNs = nowNs;
     }
     w.callbacks += s_callbacks.exchange(0, std::memory_order_relaxed);
-    const uint32_t atRiskNow = s_atRisk.exchange(0, std::memory_order_relaxed);
-    w.atRisk += atRiskNow;
+    w.atRisk += s_atRisk.exchange(0, std::memory_order_relaxed);
     w.longInTime += s_longInTime.exchange(0, std::memory_order_relaxed);
-    const uint32_t droppedNow = s_dropped.exchange(0, std::memory_order_relaxed);
-    w.dropped += droppedNow;
+    w.dropped += s_dropped.exchange(0, std::memory_order_relaxed);
     w.maxRanUs = std::max(w.maxRanUs, s_maxRanUs.exchange(0, std::memory_order_relaxed));
     w.maxGapUs = std::max(w.maxGapUs, s_maxGapUs.exchange(0, std::memory_order_relaxed));
     w.minflt += s_minflt.exchange(0, std::memory_order_relaxed);
@@ -601,7 +599,22 @@ void drainAndLog() {
 
     const uint32_t head = s_head.load(std::memory_order_acquire);
     uint32_t tail = s_tail.load(std::memory_order_relaxed);
-    const int maxLogged = Logging::enabled(LogLevel::Debug) ? kRingSize : kLoggedPerDrain;
+    const bool debugMode = Logging::enabled(LogLevel::Debug);
+    const bool quietDue = nowNs - w.sinceNs >= kQuietSummaryEveryNs;
+    // Behind a sound server every callback starts with little audio queued, so
+    // all of them count as at risk while the sound is fine. Without an actual
+    // underflow or a page fault that had to wait for the disk, once a minute is
+    // enough: writing the log every 5 s keeps the SD card busy.
+    bool urgent = debugMode || majfltNow > 0;
+    for (uint32_t i = tail; !urgent && i != head; ++i) {
+        urgent = s_ring[i % kRingSize].underflow;
+    }
+    int maxLogged = 0;
+    if (debugMode) {
+        maxLogged = kRingSize;
+    } else if (urgent || quietDue) {
+        maxLogged = kLoggedPerDrain;
+    }
     for (int logged = 0; tail != head; ++tail, ++logged) {
         if (logged >= maxLogged) {
             continue;
@@ -620,12 +633,10 @@ void drainAndLog() {
     }
     s_tail.store(tail, std::memory_order_release);
 
-    const bool anyAtRisk = atRiskNow > 0 || droppedNow > 0 || majfltNow > 0;
-    const bool quietDue = nowNs - w.sinceNs >= kQuietSummaryEveryNs;
-    if (!anyAtRisk && !quietDue) {
+    if (!urgent && !quietDue) {
         return;
     }
-    if (anyAtRisk || w.longInTime > 0) {
+    if (w.atRisk > 0 || w.dropped > 0 || w.majflt > 0 || w.longInTime > 0) {
         const int seconds = static_cast<int>((nowNs - w.sinceNs + 500000000) / 1000000000);
         const QString notRecorded = w.dropped
                 ? QStringLiteral(" (%1 not recorded)").arg(w.dropped)

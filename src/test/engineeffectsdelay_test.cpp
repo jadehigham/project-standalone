@@ -350,6 +350,36 @@ TEST_F(EngineEffectsDelayTest, CopyWholeBufferForZeroDelay) {
     AssertIdenticalBufferEquals(pInOut.span(), secondExpectedResult);
 }
 
+// Without a delay the samples are still recorded, so that a delay set later has
+// something to play. More samples than the buffer holds, in blocks that do not
+// fit into it a whole number of times.
+TEST_F(EngineEffectsDelayTest, SamplesBeforeTheDelayAreRecorded) {
+    EngineEffectsDelay delay;
+    const SINT blockSize = 2 * 1019;
+    const SINT delayFrames = 700;
+    mixxx::SampleBuffer block(blockSize);
+    const auto valueAt = [](SINT i) {
+        return static_cast<CSAMPLE>(i % 100003) / 100003;
+    };
+    SINT position = 0;
+    const auto nextBlock = [&] {
+        for (SINT i = 0; i < blockSize; ++i) {
+            block[i] = valueAt(position++);
+        }
+        delay.process(block.data(), blockSize);
+    };
+    while (position < 2 * kDelayBufferSize) {
+        nextBlock();
+    }
+    delay.setDelayFrames(delayFrames);
+    nextBlock(); // fades over to the delay
+    nextBlock();
+    for (SINT i = 0; i < blockSize; ++i) {
+        ASSERT_FLOAT_EQ(block[i],
+                valueAt(position - blockSize + i - 2 * delayFrames));
+    }
+}
+
 static void BM_ZeroDelay(benchmark::State& state) {
     const SINT bufferSizeInSamples = static_cast<SINT>(state.range(0));
 
