@@ -1147,7 +1147,12 @@ WBeatSpinBox::up-button {
 #RxPercent { color: #f2f2f2; font-size: 14px; }
 #RxBpmBox { background-color: #000000; border: 1px solid #d0d0d0; }
 #RxBpmBox[on="1"], #RxBpmBox[on="2"] { border: 1px solid #e8862e; }
-#RxMaster { background-color: #e8862e; color: #000000; font-size: 13px; }
+#RxTitleEnd { background-color: #212121; }
+#RxMaster { margin: 9px 6px 9px 5px; background: transparent; border: 1px solid #555555; border-radius: 4px;
+  color: #858585; font-size: 15px; font-weight: 600; }
+/* The letters have the colour of the title bar, as if cut out of the box. */
+#RxMaster[displayValue="1"] { background-color: #e8862e; border-color: #e8862e; color: #212121; }
+#RxMiniMaster { background-color: #e8862e; color: #000000; font-size: 13px; }
 #RxBpm { color: #f2f2f2; font-size: 34px; font-weight: 300; }
 #RxBpm[highlight="1"], #RxBpm[highlight="2"] { color: #e8862e; }
 

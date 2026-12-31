@@ -3126,3 +3126,102 @@ TEST_F(EngineSyncTest, BeatContextRounding) {
             m_pChannel1->getEngineBuffer()->getVisualPlayPos(),
             kMaxFloatingPointErrorHighPrecision);
 }
+
+// The MASTER light on the player screen, which works without SYNC.
+class MasterLightTest : public EngineSyncTest {
+  protected:
+    void play(const QString& group, bool play) {
+        ControlObject::set(ConfigKey(group, "play"), play ? 1.0 : 0.0);
+        ProcessBuffer();
+    }
+    void tap(const QString& group, double value = 1.0) {
+        ControlObject::set(ConfigKey(group, "tempo_master"), value);
+        ProcessBuffer();
+    }
+    void setBpms(double bpm1, double bpm2) {
+        m_pTrack1->trySetBeats(mixxx::Beats::fromConstTempo(m_pTrack1->getSampleRate(),
+                mixxx::audio::kStartFramePos,
+                mixxx::Bpm(bpm1)));
+        m_pTrack2->trySetBeats(mixxx::Beats::fromConstTempo(m_pTrack2->getSampleRate(),
+                mixxx::audio::kStartFramePos,
+                mixxx::Bpm(bpm2)));
+    }
+    QString master() {
+        const bool one = ControlObject::toBool(ConfigKey(m_sGroup1, "tempo_master"));
+        const bool two = ControlObject::toBool(ConfigKey(m_sGroup2, "tempo_master"));
+        EXPECT_FALSE(one && two);
+        return one ? m_sGroup1 : two ? m_sGroup2 : QString();
+    }
+};
+
+TEST_F(MasterLightTest, FirstPlayingDeckKeepsItUntilItStops) {
+    ProcessBuffer();
+    EXPECT_EQ(QString(), master());
+    play(m_sGroup1, true);
+    EXPECT_EQ(m_sGroup1, master());
+    play(m_sGroup2, true);
+    EXPECT_EQ(m_sGroup1, master());
+    play(m_sGroup1, false);
+    EXPECT_EQ(m_sGroup2, master());
+    // Comes back, but the other one is the master now.
+    play(m_sGroup1, true);
+    EXPECT_EQ(m_sGroup2, master());
+    // Nothing plays: the last one stays, until another one starts.
+    play(m_sGroup1, false);
+    play(m_sGroup2, false);
+    EXPECT_EQ(m_sGroup2, master());
+    play(m_sGroup1, true);
+    EXPECT_EQ(m_sGroup1, master());
+    // SYNC stays off.
+    EXPECT_FALSE(ControlObject::toBool(ConfigKey(m_sGroup1, "sync_enabled")));
+    EXPECT_FALSE(ControlObject::toBool(ConfigKey(m_sGroup2, "sync_enabled")));
+}
+
+TEST_F(MasterLightTest, TapPicksTheMaster) {
+    play(m_sGroup1, true);
+    play(m_sGroup2, true);
+    tap(m_sGroup2);
+    EXPECT_EQ(m_sGroup2, master());
+    // A second tap does not leave the decks without a master.
+    tap(m_sGroup2, 0.0);
+    EXPECT_EQ(m_sGroup2, master());
+    EXPECT_FALSE(ControlObject::toBool(ConfigKey(m_sGroup2, "sync_enabled")));
+    play(m_sGroup2, false);
+    EXPECT_EQ(m_sGroup1, master());
+    // A deck that stands still can be picked ahead of time.
+    tap(m_sGroup2);
+    ProcessBuffer();
+    EXPECT_EQ(m_sGroup2, master());
+    play(m_sGroup2, true);
+    EXPECT_EQ(m_sGroup2, master());
+    play(m_sGroup2, false);
+    EXPECT_EQ(m_sGroup1, master());
+}
+
+TEST_F(MasterLightTest, SyncOnTheOtherDeckDoesNotMoveIt) {
+    setBpms(130, 140);
+    play(m_sGroup1, true);
+    play(m_sGroup2, true);
+    ControlObject::set(ConfigKey(m_sGroup2, "sync_enabled"), 1.0);
+    ProcessBuffer();
+    // The engine calls deck 2 its leader here, although it follows deck 1.
+    EXPECT_NEAR(130.0, ControlObject::get(ConfigKey(m_sGroup2, "bpm")), 0.01);
+    EXPECT_EQ(m_sGroup1, master());
+}
+
+TEST_F(MasterLightTest, TapLeadsTheSyncedDecksUntilItStops) {
+    setBpms(130, 140);
+    play(m_sGroup1, true);
+    play(m_sGroup2, true);
+    ControlObject::set(ConfigKey(m_sGroup1, "sync_enabled"), 1.0);
+    ControlObject::set(ConfigKey(m_sGroup2, "sync_enabled"), 1.0);
+    ProcessBuffer();
+    const double bpm = ControlObject::get(ConfigKey(m_sGroup1, "bpm"));
+    tap(m_sGroup2);
+    EXPECT_TRUE(isExplicitLeader(m_sGroup2));
+    EXPECT_EQ(m_sGroup2, master());
+    play(m_sGroup2, false);
+    EXPECT_EQ(m_sGroup1, master());
+    EXPECT_TRUE(isSoftLeader(m_sGroup1));
+    EXPECT_NEAR(bpm, ControlObject::get(ConfigKey(m_sGroup1, "bpm")), 0.01);
+}

@@ -20,13 +20,26 @@
       <TrackProperty>
         <ObjectName>RxTitle</ObjectName>
         <Pos>77,3</Pos>
-        <Size>433f,46f</Size>
+        <Size>336f,46f</Size>
         <Alignment>left</Alignment>
         <Channel><Variable name="channel"/></Channel>
         <Property>titleInfo</Property>
         <Elide>right</Elide>
         <DisableActions>true</DisableActions>
       </TrackProperty>
+      <!-- Lit on the master deck. A tap makes this deck the master. -->
+      <WidgetGroup>
+        <ObjectName>RxTitleEnd</ObjectName>
+        <Pos>413,3</Pos>
+        <Size>97f,46f</Size>
+      </WidgetGroup>
+      <Template src="skin:t/toggle.xml">
+        <SetVariable name="name">RxMaster</SetVariable>
+        <SetVariable name="pos">413,3</SetVariable>
+        <SetVariable name="size">97f,46f</SetVariable>
+        <SetVariable name="text">MASTER</SetVariable>
+        <SetVariable name="key">[Channel<Variable name="channel"/>],tempo_master</SetVariable>
+      </Template>
       <!-- As high as the BPM box and level with it. -->
       <CoverArt>
         <ObjectName>RxDeckCover</ObjectName>
@@ -148,17 +161,6 @@
             <Size>30f,16f</Size>
             <Text>BPM</Text>
           </Label>
-          <Label>
-            <ObjectName>RxMaster</ObjectName>
-            <Pos>32,0</Pos>
-            <Size>58f,18f</Size>
-            <Text>MASTER</Text>
-            <Alignment>center</Alignment>
-            <Connection>
-              <ConfigKey>[Channel<Variable name="channel"/>],sync_leader</ConfigKey>
-              <BindProperty>visible</BindProperty>
-            </Connection>
-          </Label>
           <Number>
             <ObjectName>RxBpm</ObjectName>
             <Pos>1,22</Pos>
@@ -170,27 +172,27 @@
               <ConfigKey>[Channel<Variable name="channel"/>],visual_bpm</ConfigKey>
             </Connection>
             <Connection>
-              <ConfigKey>[Channel<Variable name="channel"/>],sync_leader</ConfigKey>
+              <ConfigKey>[Channel<Variable name="channel"/>],tempo_master</ConfigKey>
               <BindProperty>highlight</BindProperty>
             </Connection>
           </Number>
         </Children>
         <Connection>
-          <ConfigKey>[Channel<Variable name="channel"/>],sync_leader</ConfigKey>
+          <ConfigKey>[Channel<Variable name="channel"/>],tempo_master</ConfigKey>
           <BindProperty>on</BindProperty>
         </Connection>
       </WidgetGroup>
       <Template src="skin:t/tap.xml">
         <SetVariable name="pos">416,50</SetVariable>
         <SetVariable name="size">94f,76f</SetVariable>
-        <SetVariable name="key">[Channel<Variable name="channel"/>],sync_leader</SetVariable>
+        <SetVariable name="key">[Channel<Variable name="channel"/>],tempo_master</SetVariable>
       </Template>
       <Template src="skin:overview.xml">
         <SetVariable name="pos">80,140</SetVariable>
       </Template>
     </Children>
     <Connection>
-      <ConfigKey>[Channel<Variable name="channel"/>],sync_leader</ConfigKey>
+      <ConfigKey>[Channel<Variable name="channel"/>],tempo_master</ConfigKey>
       <BindProperty>on</BindProperty>
     </Connection>
   </WidgetGroup>

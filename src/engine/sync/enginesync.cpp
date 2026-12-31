@@ -2,6 +2,7 @@
 
 #include <QMetaType>
 
+#include "control/controlpushbutton.h"
 #include "engine/channels/enginechannel.h"
 #include "engine/enginebuffer.h"
 #include "engine/sync/internalclock.h"
@@ -17,7 +18,10 @@ constexpr mixxx::Bpm kDefaultBpm = mixxx::Bpm(124.0);
 EngineSync::EngineSync(UserSettingsPointer pConfig)
         : m_pConfig(pConfig),
           m_pInternalClock(new InternalClock(kInternalClockGroup, this)),
-          m_pLeaderSyncable(nullptr) {
+          m_pLeaderSyncable(nullptr),
+          m_masterIndex(-1),
+          m_masterWaitsForPlay(false),
+          m_requestedMaster(-1) {
     qRegisterMetaType<SyncMode>("SyncMode");
     m_pInternalClock->updateLeaderBpm(kDefaultBpm);
 }
@@ -580,6 +584,96 @@ void EngineSync::addSyncableDeck(Syncable* pSyncable) {
         return;
     }
     m_syncables.append(pSyncable);
+
+    EngineChannel* pChannel = pSyncable->getChannel();
+    if (!pChannel || !pChannel->isPrimaryDeck()) {
+        return;
+    }
+    const int index = static_cast<int>(m_masterLights.size());
+    auto pControl = std::make_unique<ControlPushButton>(
+            ConfigKey(pSyncable->getGroup(), QStringLiteral("tempo_master")));
+    pControl->setButtonMode(ControlPushButton::TOGGLE);
+    // Every press asks for this deck. A second press does not switch it off,
+    // because then no deck would be the master.
+    pControl->connectValueChangeRequest(
+            pControl.get(),
+            [this, index](double) {
+                m_requestedMaster.store(index);
+            },
+            Qt::DirectConnection);
+    m_masterLights.push_back({pSyncable, std::move(pControl), false});
+}
+
+void EngineSync::setMasterLight(int index) {
+    if (index == m_masterIndex) {
+        return;
+    }
+    m_masterIndex = index;
+    for (int i = 0; i < static_cast<int>(m_masterLights.size()); ++i) {
+        m_masterLights[i].pControl->setAndConfirm(i == index ? 1.0 : 0.0);
+    }
+}
+
+void EngineSync::updateMasterLight() {
+    const auto isLoaded = [](const MasterLight& light) {
+        const EngineBuffer* pBuffer = light.pSyncable->getChannel()->getEngineBuffer();
+        return pBuffer && pBuffer->isTrackLoaded();
+    };
+
+    const int requested = m_requestedMaster.exchange(-1);
+    if (requested >= 0 && isLoaded(m_masterLights[requested])) {
+        Syncable* pSyncable = m_masterLights[requested].pSyncable;
+        setMasterLight(requested);
+        m_masterWaitsForPlay = !pSyncable->isPlaying();
+        if (pSyncable->isSynchronized()) {
+            requestSyncMode(pSyncable, SyncMode::LeaderExplicit);
+        }
+    }
+
+    // The deck that has just started wins over one that played all along only
+    // if there is no master, so look for the latter first.
+    int playing = -1;
+    int started = -1;
+    for (int i = 0; i < static_cast<int>(m_masterLights.size()); ++i) {
+        MasterLight& light = m_masterLights[i];
+        const bool isPlaying = light.pSyncable->isPlaying();
+        if (isPlaying && light.wasPlaying && playing < 0) {
+            playing = i;
+        } else if (isPlaying && !light.wasPlaying && started < 0) {
+            started = i;
+        }
+        light.wasPlaying = isPlaying;
+    }
+
+    if (m_masterIndex >= 0) {
+        const MasterLight& master = m_masterLights[m_masterIndex];
+        if (master.wasPlaying) {
+            m_masterWaitsForPlay = false;
+            return;
+        }
+        if (!isLoaded(master)) {
+            m_masterWaitsForPlay = false;
+            setMasterLight(-1);
+        } else if (m_masterWaitsForPlay) {
+            return;
+        }
+    }
+
+    const int next = playing >= 0 ? playing : started;
+    if (next < 0) {
+        // Nothing plays: the last master stays.
+        return;
+    }
+    // A deck that was picked by hand would keep leading while it stands still.
+    // Leave any other leader alone, such as the internal clock.
+    const bool oldMasterLeads = m_masterIndex >= 0 &&
+            m_masterLights[m_masterIndex].pSyncable == m_pLeaderSyncable &&
+            m_pLeaderSyncable->getSyncMode() == SyncMode::LeaderExplicit;
+    setMasterLight(next);
+    Syncable* pNext = m_masterLights[next].pSyncable;
+    if (oldMasterLeads && pNext->isSynchronized()) {
+        requestSyncMode(pNext, SyncMode::LeaderSoft);
+    }
 }
 
 void EngineSync::onCallbackStart(mixxx::audio::SampleRate sampleRate, int bufferSize) {
@@ -588,6 +682,7 @@ void EngineSync::onCallbackStart(mixxx::audio::SampleRate sampleRate, int buffer
 
 void EngineSync::onCallbackEnd(mixxx::audio::SampleRate sampleRate, int bufferSize) {
     m_pInternalClock->onCallbackEnd(sampleRate, bufferSize);
+    updateMasterLight();
 }
 
 EngineChannel* EngineSync::getLeaderChannel() const {
