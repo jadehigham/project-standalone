@@ -3,6 +3,7 @@
 #include <QMetaType>
 
 #include "control/controlpushbutton.h"
+#include "control/pollingcontrolproxy.h"
 #include "engine/channels/enginechannel.h"
 #include "engine/enginebuffer.h"
 #include "engine/sync/internalclock.h"
@@ -20,7 +21,7 @@ EngineSync::EngineSync(UserSettingsPointer pConfig)
           m_pInternalClock(new InternalClock(kInternalClockGroup, this)),
           m_pLeaderSyncable(nullptr),
           m_masterIndex(-1),
-          m_masterWaitsForPlay(false),
+          m_masterWaits(false),
           m_requestedMaster(-1) {
     qRegisterMetaType<SyncMode>("SyncMode");
     m_pInternalClock->updateLeaderBpm(kDefaultBpm);
@@ -601,7 +602,20 @@ void EngineSync::addSyncableDeck(Syncable* pSyncable) {
                 m_requestedMaster.store(index);
             },
             Qt::DirectConnection);
-    m_masterLights.push_back({pSyncable, std::move(pControl), false});
+    m_masterLights.push_back({pSyncable, std::move(pControl), false, nullptr});
+}
+
+void EngineSync::addChannelFader(const QString& group) {
+    for (MasterLight& light : m_masterLights) {
+        if (light.pSyncable->getGroup() == group) {
+            light.pFader = std::make_unique<PollingControlProxy>(
+                    group, QStringLiteral("volume"));
+        }
+    }
+}
+
+bool EngineSync::MasterLight::isFaderUp() const {
+    return !pFader || pFader->get() > 0.0;
 }
 
 void EngineSync::setMasterLight(int index) {
@@ -624,23 +638,30 @@ void EngineSync::updateMasterLight() {
     if (requested >= 0 && isLoaded(m_masterLights[requested])) {
         Syncable* pSyncable = m_masterLights[requested].pSyncable;
         setMasterLight(requested);
-        m_masterWaitsForPlay = !pSyncable->isPlaying();
+        m_masterWaits = !pSyncable->isPlaying() ||
+                !m_masterLights[requested].isFaderUp();
         if (pSyncable->isSynchronized()) {
             requestSyncMode(pSyncable, SyncMode::LeaderExplicit);
         }
     }
 
-    // The deck that has just started wins over one that played all along only
-    // if there is no master, so look for the latter first.
-    int playing = -1;
-    int started = -1;
+    // Who could take over: best a deck that can be heard, and one that played
+    // all along rather than one that has just started.
+    int next = -1;
+    int nextRank = 0;
+    bool masterJustStopped = false;
     for (int i = 0; i < static_cast<int>(m_masterLights.size()); ++i) {
         MasterLight& light = m_masterLights[i];
         const bool isPlaying = light.pSyncable->isPlaying();
-        if (isPlaying && light.wasPlaying && playing < 0) {
-            playing = i;
-        } else if (isPlaying && !light.wasPlaying && started < 0) {
-            started = i;
+        if (isPlaying && i != m_masterIndex) {
+            const int rank = 1 + (light.wasPlaying ? 1 : 0) + (light.isFaderUp() ? 2 : 0);
+            if (rank > nextRank) {
+                next = i;
+                nextRank = rank;
+            }
+        }
+        if (i == m_masterIndex) {
+            masterJustStopped = light.wasPlaying && !isPlaying;
         }
         light.wasPlaying = isPlaying;
     }
@@ -648,24 +669,30 @@ void EngineSync::updateMasterLight() {
     if (m_masterIndex >= 0) {
         const MasterLight& master = m_masterLights[m_masterIndex];
         if (master.wasPlaying) {
-            m_masterWaitsForPlay = false;
-            return;
-        }
-        if (!isLoaded(master)) {
-            m_masterWaitsForPlay = false;
+            if (master.isFaderUp()) {
+                m_masterWaits = false;
+                return;
+            }
+            // Faded out: over to a deck that can be heard, if there is one.
+            if (m_masterWaits || nextRank < 3) {
+                return;
+            }
+        } else if (!isLoaded(master)) {
+            m_masterWaits = false;
             setMasterLight(-1);
-        } else if (m_masterWaitsForPlay) {
+        } else if (masterJustStopped) {
+            m_masterWaits = false;
+        } else if (m_masterWaits) {
             return;
         }
     }
 
-    const int next = playing >= 0 ? playing : started;
     if (next < 0) {
-        // Nothing plays: the last master stays.
+        // Nothing else plays: the last master stays.
         return;
     }
-    // A deck that was picked by hand would keep leading while it stands still.
-    // Leave any other leader alone, such as the internal clock.
+    // A deck that was picked by hand would keep leading. Leave any other leader
+    // alone, such as the internal clock.
     const bool oldMasterLeads = m_masterIndex >= 0 &&
             m_masterLights[m_masterIndex].pSyncable == m_pLeaderSyncable &&
             m_pLeaderSyncable->getSyncMode() == SyncMode::LeaderExplicit;

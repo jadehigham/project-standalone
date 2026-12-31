@@ -3134,6 +3134,11 @@ class MasterLightTest : public EngineSyncTest {
         ControlObject::set(ConfigKey(group, "play"), play ? 1.0 : 0.0);
         ProcessBuffer();
     }
+    /// Position from 0 to 1, as a controller sends it.
+    void fader(const QString& group, double position) {
+        ControlObject::getControl(ConfigKey(group, "volume"))->setParameter(position);
+        ProcessBuffer();
+    }
     void tap(const QString& group, double value = 1.0) {
         ControlObject::set(ConfigKey(group, "tempo_master"), value);
         ProcessBuffer();
@@ -3195,6 +3200,46 @@ TEST_F(MasterLightTest, TapPicksTheMaster) {
     play(m_sGroup2, true);
     EXPECT_EQ(m_sGroup2, master());
     play(m_sGroup2, false);
+    EXPECT_EQ(m_sGroup1, master());
+}
+
+TEST_F(MasterLightTest, PassesOnWhenTheFaderIsAtZero) {
+    fader(m_sGroup1, 1.0);
+    fader(m_sGroup2, 0.0);
+    play(m_sGroup1, true);
+    play(m_sGroup2, true);
+    EXPECT_EQ(m_sGroup1, master());
+    // Both can be heard, and a low fader is not a closed one.
+    fader(m_sGroup2, 1.0);
+    fader(m_sGroup1, 0.05);
+    EXPECT_EQ(m_sGroup1, master());
+    fader(m_sGroup1, 0.0);
+    EXPECT_EQ(m_sGroup2, master());
+    // Coming back does not take it back.
+    fader(m_sGroup1, 1.0);
+    EXPECT_EQ(m_sGroup2, master());
+    // Nobody to pass it on to: the other fader is at zero, or nothing plays.
+    fader(m_sGroup1, 0.0);
+    fader(m_sGroup2, 0.0);
+    EXPECT_EQ(m_sGroup2, master());
+    fader(m_sGroup1, 1.0);
+    EXPECT_EQ(m_sGroup1, master());
+    play(m_sGroup2, false);
+    fader(m_sGroup1, 0.0);
+    fader(m_sGroup2, 1.0);
+    EXPECT_EQ(m_sGroup1, master());
+}
+
+TEST_F(MasterLightTest, TapOnAFadedOutDeckStays) {
+    fader(m_sGroup1, 1.0);
+    fader(m_sGroup2, 0.0);
+    play(m_sGroup1, true);
+    play(m_sGroup2, true);
+    tap(m_sGroup2);
+    ProcessBuffer();
+    EXPECT_EQ(m_sGroup2, master());
+    fader(m_sGroup2, 1.0);
+    fader(m_sGroup2, 0.0);
     EXPECT_EQ(m_sGroup1, master());
 }
 
