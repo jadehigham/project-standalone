@@ -1122,7 +1122,7 @@
               </UsbList>
 
               <!-- One row carries everything on this page that isn't a drive:
-                   rotation and Power. The USB list is the reason: it is the
+                   opening at power-on and Power. The USB list is the reason: it is the
                    page's only content that grows with the hardware (three
                    slots), and at the 420px floor a second and third drive
                    were pushing it into the rows below. Folding the old 72f
@@ -1200,35 +1200,10 @@
                               <BindProperty>visible</BindProperty>
                             </Connection>
                           </WidgetGroup>
-                          <Label>
-                            <ObjectName>SettingsRowLabel</ObjectName>
-                            <Text>Screen</Text>
-                            <Size>0me,0me</Size>
-                          </Label>
+                          <!-- Keeps Power at the right end of the row. -->
                           <WidgetGroup>
-                            <ObjectName>ScreenRotSegmented</ObjectName>
                             <Layout>horizontal</Layout>
-                            <Size>132f,44f</Size>
-                            <Children>
-                              <Template src="skin:templates/setting_segment_button.xml">
-                                <SetVariable name="ObjectName">SettingsSegmentLeft</SetVariable>
-                                <SetVariable name="Text">0°</SetVariable>
-                                <SetVariable name="ConfigKey">[BiteDJ],screen_rotation</SetVariable>
-                                <SetVariable name="Value">0</SetVariable>
-                              </Template>
-                              <Template src="skin:templates/setting_segment_button.xml">
-                                <SetVariable name="ObjectName">SettingsSegmentRight</SetVariable>
-                                <SetVariable name="Text">180°</SetVariable>
-                                <SetVariable name="ConfigKey">[BiteDJ],screen_rotation</SetVariable>
-                                <SetVariable name="Value">180</SetVariable>
-                              </Template>
-                            </Children>
-                          </WidgetGroup>
-                          <!-- Wider than the gap above: Power is not part of
-                               the screen group and must not read as a third
-                               segment of it. -->
-                          <WidgetGroup>
-                            <Size>16f,0me</Size>
+                            <SizePolicy>me,me</SizePolicy>
                           </WidgetGroup>
                           <PushButton>
                             <ObjectName>SettingsActionButton</ObjectName>
@@ -1318,7 +1293,7 @@
                    themes from <stick>/BiteDJ/themes on any mounted USB drive.
                    A change rebuilds the skin, like the waveform layout.
                    Night / Day lives here too, so everything that sets how the
-                   screen looks is in one row, under rotation. The USB list
+                   screen looks is in one row, under Power. The USB list
                    above scrolls, so this row costs it height, not drives. -->
               <WidgetGroup>
                 <ObjectName>ThemeRow</ObjectName>
