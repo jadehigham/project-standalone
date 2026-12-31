@@ -1,11 +1,10 @@
 #pragma once
 
-#include "shaders/rgbashader.h"
 #include <vector>
 
+#include "shaders/rgbashader.h"
 #include "util/class.h"
-#include "waveform/renderers/allshader/rgbadata.h"
-#include "waveform/renderers/allshader/vertexdata.h"
+#include "waveform/renderers/allshader/quaddata.h"
 #include "waveform/renderers/allshader/waveformrenderersignalbase.h"
 
 namespace allshader {
@@ -26,8 +25,7 @@ class allshader::WaveformRendererRGB final : public allshader::WaveformRendererS
 
   private:
     mixxx::RGBAShader m_shader;
-    VertexData m_vertices;
-    RGBAData m_colors;
+    QuadData m_quads;
 
     struct Column {
         float top;

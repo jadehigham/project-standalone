@@ -93,21 +93,16 @@ void WaveformRendererRGB::paintGL() {
     const float mid_b = static_cast<float>(m_rgbMidColor_b);
     const float high_b = static_cast<float>(m_rgbHighColor_b);
 
-    const int numVerticesPerLine = 6; // 2 triangles
-
     // The axis, plus up to three spans per pixel (see emitCoverageBlend).
-    const int reserved = numVerticesPerLine * (3 * length + 1);
+    const int reserved = 3 * length + 1;
 
-    m_vertices.clear();
-    m_vertices.reserve(reserved);
-    m_colors.clear();
-    m_colors.reserve(reserved);
+    m_quads.clear();
+    m_quads.reserve(reserved);
 
-    m_vertices.addRectangle(0.f,
+    m_quads.addRectangle(0.f,
             halfBreadth - 0.5f * devicePixelRatio,
             static_cast<float>(length),
-            m_isSlipRenderer ? halfBreadth : halfBreadth + 0.5f * devicePixelRatio);
-    m_colors.addForRectangle(
+            m_isSlipRenderer ? halfBreadth : halfBreadth + 0.5f * devicePixelRatio,
             static_cast<float>(m_axesColor_r),
             static_cast<float>(m_axesColor_g),
             static_cast<float>(m_axesColor_b),
@@ -217,16 +212,18 @@ void WaveformRendererRGB::paintGL() {
                 b.bottom,
                 t,
                 [&](float top, float bottom, float colourMix, float alpha) {
-                    m_vertices.addRectangle(fpos, top, fpos + 1.f, bottom);
-                    m_colors.addForRectangle(lerp(a.red, b.red, colourMix),
+                    m_quads.addRectangle(fpos,
+                            top,
+                            fpos + 1.f,
+                            bottom,
+                            lerp(a.red, b.red, colourMix),
                             lerp(a.green, b.green, colourMix),
                             lerp(a.blue, b.blue, colourMix),
                             alpha);
                 });
     }
 
-    DEBUG_ASSERT(reserved >= m_vertices.size());
-    DEBUG_ASSERT(m_colors.size() == m_vertices.size());
+    DEBUG_ASSERT(reserved >= m_quads.size());
 
     const QMatrix4x4 matrix = matrixForWidgetGeometry(m_waveformRenderer, true);
 
@@ -243,12 +240,7 @@ void WaveformRendererRGB::paintGL() {
 
     m_shader.setUniformValue(matrixLocation, matrix);
 
-    m_shader.setAttributeArray(
-            positionLocation, GL_FLOAT, m_vertices.constData(), 2);
-    m_shader.setAttributeArray(
-            colorLocation, GL_FLOAT, m_colors.constData(), 4);
-
-    glDrawArrays(GL_TRIANGLES, 0, m_vertices.size());
+    m_quads.draw(this, positionLocation, colorLocation);
 
     m_shader.disableAttributeArray(positionLocation);
     m_shader.disableAttributeArray(colorLocation);

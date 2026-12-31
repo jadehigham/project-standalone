@@ -215,6 +215,25 @@ void WaveformWidgetRenderer::onPreRender(VSyncThread* vsyncThread) {
     //         "m_gain" << m_gain;
 }
 
+bool WaveformWidgetRenderer::hasChanged() {
+    const ConstWaveformPointer pWaveform =
+            m_pTrack ? m_pTrack->getWaveform() : ConstWaveformPointer();
+    const FrameState state{{m_truePosSample[0], m_truePosSample[1]},
+            {m_firstDisplayedPosition[0], m_firstDisplayedPosition[1]},
+            m_visualSamplePerPixel,
+            m_gain,
+            m_trackSamples,
+            m_playMarkerPosition,
+            m_pTrack.get(),
+            pWaveform.data(),
+            pWaveform ? pWaveform->getCompletion() : 0,
+            m_width,
+            m_height};
+    const bool changed = !(state == m_lastFrameState);
+    m_lastFrameState = state;
+    return changed;
+}
+
 void WaveformWidgetRenderer::draw(QPainter* painter, QPaintEvent* event) {
 #ifdef WAVEFORMWIDGETRENDERER_DEBUG
     m_lastSystemFrameTime = m_timer->restart().toIntegerNanos();
