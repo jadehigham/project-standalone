@@ -10,6 +10,7 @@
 #include "preferences/usersettings.h"
 
 class ControlPushButton;
+class PollingControlProxy;
 class InternalClock;
 class EngineChannel;
 
@@ -75,6 +76,8 @@ class EngineSync : public SyncableListener {
     bool otherSyncedPlaying(const QString& group);
 
     void addSyncableDeck(Syncable* pSyncable);
+    /// To be called once the deck's [ChannelN],volume exists.
+    void addChannelFader(const QString& group);
     EngineChannel* getLeaderChannel() const;
     void onCallbackStart(mixxx::audio::SampleRate sampleRate, int bufferSize);
     void onCallbackEnd(mixxx::audio::SampleRate sampleRate, int bufferSize);
@@ -85,11 +88,17 @@ class EngineSync : public SyncableListener {
         Syncable* pSyncable;
         std::unique_ptr<ControlPushButton> pControl;
         bool wasPlaying;
+        /// The channel fader, see addChannelFader(). A deck without one counts
+        /// as up.
+        std::unique_ptr<PollingControlProxy> pFader;
+
+        bool isFaderUp() const;
     };
 
     /// Decide which deck is shown as the master. Unlike the sync leader there
     /// is one without SYNC too: the deck that started first keeps it until it
-    /// stops while another one plays. Called at the end of every callback.
+    /// stops, or its fader is at zero, while another one plays. Called at the
+    /// end of every callback.
     void updateMasterLight();
     void setMasterLight(int index);
 
@@ -189,9 +198,9 @@ class EngineSync : public SyncableListener {
     std::vector<MasterLight> m_masterLights;
     /// Index into m_masterLights, -1 for none. Audio thread only.
     int m_masterIndex;
-    /// The master was picked by hand and has not played since, so it may stand
-    /// still while another deck plays.
-    bool m_masterWaitsForPlay;
+    /// The master was picked by hand and has not been heard since, so it may
+    /// stand still or have its fader at zero while another deck plays.
+    bool m_masterWaits;
     /// Set by a tap, taken by the audio thread. -1 for none.
     std::atomic<int> m_requestedMaster;
 };

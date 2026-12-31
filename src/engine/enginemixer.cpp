@@ -888,6 +888,7 @@ void EngineMixer::addChannel(EngineChannel* pChannel) {
     constexpr double defaultVolume = 1.0;
     pChannelInfo->m_pVolumeControl->setDefaultValue(defaultVolume);
     pChannelInfo->m_pVolumeControl->set(defaultVolume);
+    m_pEngineSync->addChannelFader(group);
     pChannelInfo->m_pMuteControl = std::make_unique<ControlPushButton>(
             ConfigKey(group, "mute"));
     pChannelInfo->m_pMuteControl->setButtonMode(ControlPushButton::POWERWINDOW);
