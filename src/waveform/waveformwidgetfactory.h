@@ -57,6 +57,13 @@ class WaveformWidgetHolder {
     QDomNode m_skinNodeCache;
     SkinContext m_skinContextCache;
 
+    // Decides whether the waveform has to be drawn in this frame, see
+    // WaveformWidgetFactory::renderSelf()
+    bool shouldDraw(bool visible, int refreshEveryNFrames);
+    int m_unchangedFrames{0};
+    // Drawn, but not on the screen yet
+    bool m_swapPending{false};
+
     friend class WaveformWidgetFactory;
 };
 

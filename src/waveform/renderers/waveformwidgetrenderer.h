@@ -36,6 +36,13 @@ class WaveformWidgetRenderer {
 
     void setup(const QDomNode& node, const SkinContext& context);
     void onPreRender(VSyncThread* vsyncThread);
+
+    /// To be called once after every onPreRender(). Whether anything that
+    /// normally changes the picture did so since the last call: the position,
+    /// the zoom, the gain, the track, its waveform or the size. Not complete:
+    /// a moved cue, for example, is not noticed.
+    bool hasChanged();
+
     void draw(QPainter* painter, QPaintEvent* event);
 
     const QString& getGroup() const {
@@ -276,4 +283,21 @@ private:
     bool m_subPixelScrolling;
     bool m_scrolling[2];
     double m_lastTruePos[2];
+
+    // See hasChanged()
+    struct FrameState {
+        double truePosSample[2];
+        double firstDisplayedPosition[2];
+        double visualSamplePerPixel;
+        double gain;
+        double trackSamples;
+        double playMarkerPosition;
+        const void* pTrack;
+        const void* pWaveform;
+        int waveformCompletion;
+        int width;
+        int height;
+        bool operator==(const FrameState& other) const = default;
+    };
+    FrameState m_lastFrameState{};
 };

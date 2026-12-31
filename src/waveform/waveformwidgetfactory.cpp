@@ -13,6 +13,7 @@
 #include <QStringList>
 #include <QWidget>
 #include <QWindow>
+#include <algorithm>
 
 #include "control/controlobject.h"
 #include "control/controlpushbutton.h"
@@ -58,6 +59,11 @@
 #include "widget/wwaveformviewer.h"
 
 namespace {
+// How long a waveform that no longer changes is still drawn in every frame, and
+// how often it is drawn after that. See WaveformWidgetFactory::renderSelf().
+constexpr int kSettleFrames = 15;
+constexpr int kStillRefreshMicros = 80000;
+
 bool isDeprecated(WaveformWidgetType::Type t) {
     switch (t) {
     case WaveformWidgetType::GLRGBWaveform:
@@ -902,12 +908,29 @@ void WaveformWidgetFactory::notifyZoomChange(WWaveformViewer* viewer) {
     }
 }
 
+bool WaveformWidgetHolder::shouldDraw(bool visible, int refreshEveryNFrames) {
+    if (!visible) {
+        m_unchangedFrames = 0;
+        m_swapPending = false;
+        return false;
+    }
+    if (m_waveformWidget->hasChanged()) {
+        m_unchangedFrames = 0;
+        return true;
+    }
+    ++m_unchangedFrames;
+    return m_unchangedFrames <= kSettleFrames ||
+            m_unchangedFrames % refreshEveryNFrames == 0;
+}
+
 void WaveformWidgetFactory::renderSelf() {
     ScopedTimer t(u"WaveformWidgetFactory::render() %1waveforms",
             static_cast<int>(m_waveformWidgetHolders.size()));
 
     if (!m_skipRender) {
         if (m_type) {   // no regular updates for an empty waveform
+            const int refreshEveryNFrames = std::max(1,
+                    kStillRefreshMicros / std::max(1, m_vsyncThread->getSyncIntervalTimeMicros()));
             // next rendered frame is displayed after next buffer swap and than after VSync
             QVarLengthArray<bool, 10> shouldRenderWaveforms(
                     static_cast<int>(m_waveformWidgetHolders.size()));
@@ -920,10 +943,17 @@ void WaveformWidgetFactory::renderSelf() {
                 bool shouldRender = shouldRenderWaveform(pWaveformWidget);
                 shouldRenderWaveforms[static_cast<int>(i)] = shouldRender;
                 if (!shouldRender) {
+                    m_waveformWidgetHolders[i].shouldDraw(false, refreshEveryNFrames);
                     continue;
                 }
                 // Calculate play position for the new Frame in following run
                 pWaveformWidget->preRender(m_vsyncThread);
+                // The waveform of a deck that stands still is the same picture
+                // in every frame, and drawing it costs as much as when it
+                // plays. A few times a second is enough then, for the changes
+                // that hasChanged() can not see.
+                shouldRenderWaveforms[static_cast<int>(i)] =
+                        m_waveformWidgetHolders[i].shouldDraw(true, refreshEveryNFrames);
             }
             //qDebug() << "prerender" << m_vsyncThread->elapsed();
 
@@ -938,6 +968,7 @@ void WaveformWidgetFactory::renderSelf() {
                     continue;
                 }
                 pWaveformWidget->render();
+                m_waveformWidgetHolders[i].m_swapPending = true;
                 //qDebug() << "render" << i << m_vsyncThread->elapsed();
             }
         }
@@ -1033,7 +1064,12 @@ void WaveformWidgetFactory::swapSelf() {
         if (m_type) {   // no regular updates for an empty waveform
             // Show rendered buffer from last render() run
             //qDebug() << "swap() start" << m_vsyncThread->elapsed();
-            for (const auto& holder : std::as_const(m_waveformWidgetHolders)) {
+            for (auto& holder : m_waveformWidgetHolders) {
+                // Nothing new to show, see renderSelf()
+                if (!holder.m_swapPending) {
+                    continue;
+                }
+                holder.m_swapPending = false;
                 WaveformWidgetAbstract* pWaveformWidget = holder.m_waveformWidget;
 
                 // Don't swap invalid / invisible widgets or widgets with an
