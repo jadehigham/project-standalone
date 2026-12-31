@@ -801,6 +801,7 @@ add_library(mixxx-lib STATIC EXCLUDE_FROM_ALL
   src/preferences/replaygainsettings.cpp
   src/preferences/settingsmanager.cpp
   src/preferences/poweronstart.cpp
+  src/preferences/loadinglogo.cpp
   src/preferences/softwareupdate.cpp
   src/preferences/systemsettings.cpp
   src/preferences/upgrade.cpp
@@ -936,6 +937,7 @@ add_library(mixxx-lib STATIC EXCLUDE_FROM_ALL
   src/util/time.cpp
   src/util/timer.cpp
   src/util/usbdevice.cpp
+  src/util/usblogo.cpp
   src/util/valuetransformer.cpp
   src/util/versionstore.cpp
   src/util/widgethelper.cpp
@@ -1065,6 +1067,7 @@ add_library(mixxx-lib STATIC EXCLUDE_FROM_ALL
   src/widget/wrx3browse.cpp
   src/widget/wrx3panels.cpp
   src/widget/wusblist.cpp
+  src/widget/wlogoselector.cpp
   src/widget/wupdatestatus.cpp
   src/widget/wversionlabel.cpp
   src/widget/wstatuslight.cpp
@@ -1630,6 +1633,7 @@ if(BUILD_TESTING)
     src/test/characterpriority_test.cpp
     src/test/highcontrast_test.cpp
     src/test/skintheme_test.cpp
+    src/test/usblogo_test.cpp
     src/test/waveformorientation_test.cpp
     src/test/hotcuecontrol_test.cpp
     src/test/imageutils_test.cpp

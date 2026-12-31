@@ -1200,6 +1200,38 @@
                               <BindProperty>visible</BindProperty>
                             </Connection>
                           </WidgetGroup>
+                          <!-- Logo of the loading screen, see LoadingLogo.
+                               Delete is only there with a saved one. -->
+                          <Label>
+                            <ObjectName>SettingsRowLabel</ObjectName>
+                            <Text>Logo</Text>
+                            <Size>56f,0me</Size>
+                          </Label>
+                          <LogoSelector>
+                            <ObjectName>LogoSelector</ObjectName>
+                            <Size>290f,44f</Size>
+                          </LogoSelector>
+                          <WidgetGroup>
+                            <Size>8f,0me</Size>
+                          </WidgetGroup>
+                          <PushButton>
+                            <ObjectName>SettingsActionButton</ObjectName>
+                            <Size>84f,44f</Size>
+                            <NumberStates>1</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>Delete</Text>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[BiteDJ],loading_logo_delete</ConfigKey>
+                              <EmitOnDownPress>true</EmitOnDownPress>
+                            </Connection>
+                            <Connection>
+                              <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                              <ConfigKey>[BiteDJ],loading_logo_saved</ConfigKey>
+                              <BindProperty>visible</BindProperty>
+                            </Connection>
+                          </PushButton>
                           <!-- Keeps Power at the right end of the row. -->
                           <WidgetGroup>
                             <Layout>horizontal</Layout>

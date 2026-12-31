@@ -1195,3 +1195,13 @@ WBeatSpinBox::up-button {
 #RxFxSelector { combobox-popup: 0; text-transform: none; }
 #RxFxSelector QAbstractItemView::item { min-height: 44px; color: #f2f2f2; padding-left: 10px; }
 #RxFxSelector QAbstractItemView::item:selected { background-color: #2b73d5; color: #ffffff; }
+
+/* logo of the loading screen, MENU > SYSTEM */
+#LogoSelector { background-color: #181b20; border: 2px solid @accent; border-radius: 4px; color: #e7e8e9;
+  font-family: 'Noto Sans'; font-size: 16px; padding-left: 8px; combobox-popup: 0; text-transform: none; }
+#LogoSelector::drop-down { border: none; width: 28px; }
+#LogoSelector::down-arrow { image: url(skin:icons/dropdown_arrow.svg); width: 12px; height: 12px; }
+#LogoSelector QAbstractItemView { background-color: #1c1c1c; color: #f2f2f2; font-family: 'Noto Sans'; font-size: 16px;
+  selection-background-color: @accent; outline: none; }
+#LogoSelector QAbstractItemView::item { background-color: #1c1c1c; min-height: 44px; color: #f2f2f2; padding-left: 8px; }
+#LogoSelector QAbstractItemView::item:selected { background-color: @accent; color: #ffffff; }

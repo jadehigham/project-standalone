@@ -60,6 +60,7 @@
 #include "widget/wknob.h"
 #include "widget/wknobcomposed.h"
 #include "widget/wlabel.h"
+#include "widget/wlogoselector.h"
 #include "widget/wlibrarybreadcrumb.h"
 #include "widget/wlibrary.h"
 #include "widget/wlibrarysidebar.h"
@@ -486,6 +487,7 @@ LaunchImage* LegacySkinParser::parseLaunchImage(const QString& skinPath, QWidget
     // See stylesheetAbsIconPaths() for details.
     LaunchImage* pLaunchImage = new LaunchImage(pParent, stylesheetAbsIconPaths(styleSheet));
     setupSize(skinDocument, pLaunchImage);
+    pLaunchImage->showChosenLogo(m_pConfig);
     return pLaunchImage;
 }
 
@@ -594,6 +596,8 @@ QList<QWidget*> LegacySkinParser::parseNode(const QDomElement& node) {
         result = wrapWidget(parseStandardWidget<WControllerList>(node));
     } else if (nodeName == "SamplerDrive") {
         result = wrapWidget(parseStandardWidget<WSamplerDrive>(node));
+    } else if (nodeName == "LogoSelector") {
+        result = wrapWidget(parseStandardWidget<WLogoSelector>(node));
     } else if (nodeName == "ThemePicker") {
         result = wrapWidget(parseStandardWidget<WThemePicker>(node));
     } else if (nodeName == "AccentPicker") {

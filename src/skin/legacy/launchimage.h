@@ -1,14 +1,22 @@
 #pragma once
 
 #include <QWidget>
+#include <memory>
+
+#include "preferences/usersettings.h"
 
 QT_FORWARD_DECLARE_CLASS(QProgressBar);
 QT_FORWARD_DECLARE_CLASS(QLabel);
+
+namespace mixxx {
+class UsbLogoSearch;
+}
 
 // This is a widget that is shown in the Mixxx main window
 // until the skin is ready to use.
 // It shows a centered Image and a progress bar below.
 // By default a symbolic Mixxx icon and logo is shown.
+// The logo that the DJ picked takes the place of the image, see LoadingLogo.
 // It can be modified in the skin.xml file at <skin> section,
 // to match the skin like that:
 //    <LaunchImageStyle>
@@ -38,12 +46,17 @@ class LaunchImage: public QWidget {
     Q_OBJECT
   public:
     LaunchImage(QWidget* pParent, const QString& styleSheet);
-    ~LaunchImage() override = default;
+    ~LaunchImage() override;
     void progress(int value, const QString& serviceName);
+    void showChosenLogo(const UserSettingsPointer& pConfig);
 
   protected:
     void paintEvent(QPaintEvent*) override;
 
   private:
+    void showLogo(const QImage& logo);
+
+    QLabel* m_pLabel;
     QProgressBar* m_pProgressBar;
+    std::unique_ptr<mixxx::UsbLogoSearch> m_pUsbLogoSearch;
 };
