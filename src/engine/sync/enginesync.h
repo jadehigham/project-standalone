@@ -2,9 +2,14 @@
 
 #include <gtest/gtest_prod.h>
 
+#include <atomic>
+#include <memory>
+#include <vector>
+
 #include "engine/sync/syncable.h"
 #include "preferences/usersettings.h"
 
+class ControlPushButton;
 class InternalClock;
 class EngineChannel;
 
@@ -75,6 +80,19 @@ class EngineSync : public SyncableListener {
     void onCallbackEnd(mixxx::audio::SampleRate sampleRate, int bufferSize);
 
   private:
+    /// A deck with its MASTER light, [ChannelN],tempo_master.
+    struct MasterLight {
+        Syncable* pSyncable;
+        std::unique_ptr<ControlPushButton> pControl;
+        bool wasPlaying;
+    };
+
+    /// Decide which deck is shown as the master. Unlike the sync leader there
+    /// is one without SYNC too: the deck that started first keeps it until it
+    /// stops while another one plays. Called at the end of every callback.
+    void updateMasterLight();
+    void setMasterLight(int index);
+
     /// Iterate over decks, and based on sync and play status, pick a new Leader, or return the
     /// explicit leader if the one has been selected. If triggering_syncable is not null, we treat
     /// it as if it had newStatus because we may be in the process of enabling or disabling it.
@@ -167,4 +185,13 @@ class EngineSync : public SyncableListener {
     Syncable* m_pLeaderSyncable;
     /// The list of all Syncables registered via addSyncableDeck.
     QList<Syncable*> m_syncables;
+
+    std::vector<MasterLight> m_masterLights;
+    /// Index into m_masterLights, -1 for none. Audio thread only.
+    int m_masterIndex;
+    /// The master was picked by hand and has not played since, so it may stand
+    /// still while another deck plays.
+    bool m_masterWaitsForPlay;
+    /// Set by a tap, taken by the audio thread. -1 for none.
+    std::atomic<int> m_requestedMaster;
 };

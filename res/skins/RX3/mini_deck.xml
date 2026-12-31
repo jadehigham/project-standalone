@@ -61,13 +61,13 @@
             <Text>BPM</Text>
           </Label>
           <Label>
-            <ObjectName>RxMaster</ObjectName>
+            <ObjectName>RxMiniMaster</ObjectName>
             <Pos>32,0</Pos>
             <Size>56f,17f</Size>
             <Text>MASTER</Text>
             <Alignment>center</Alignment>
             <Connection>
-              <ConfigKey>[Channel<Variable name="channel"/>],sync_leader</ConfigKey>
+              <ConfigKey>[Channel<Variable name="channel"/>],tempo_master</ConfigKey>
               <BindProperty>visible</BindProperty>
             </Connection>
           </Label>
@@ -82,13 +82,13 @@
               <ConfigKey>[Channel<Variable name="channel"/>],visual_bpm</ConfigKey>
             </Connection>
             <Connection>
-              <ConfigKey>[Channel<Variable name="channel"/>],sync_leader</ConfigKey>
+              <ConfigKey>[Channel<Variable name="channel"/>],tempo_master</ConfigKey>
               <BindProperty>highlight</BindProperty>
             </Connection>
           </Number>
         </Children>
         <Connection>
-          <ConfigKey>[Channel<Variable name="channel"/>],sync_leader</ConfigKey>
+          <ConfigKey>[Channel<Variable name="channel"/>],tempo_master</ConfigKey>
           <BindProperty>on</BindProperty>
         </Connection>
       </WidgetGroup>
