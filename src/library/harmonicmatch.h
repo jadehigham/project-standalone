@@ -16,7 +16,9 @@ class ControlProxy;
 /// The reference is the *playing* key of a deck (`[ChannelN],key`), not the
 /// file key: with keylock off a pitched-up track really is in a different key,
 /// and that is what the next track has to sit against. The deck is, in order:
-/// - the audible one, PlayerInfo's choice (the signal the played tint and the
+/// - the one with the MASTER light (`[ChannelN],tempo_master`), so that the
+///   DJ sees and picks what the green tracks go with;
+/// - else the audible one, PlayerInfo's choice (the signal the played tint and the
 ///   history use), so with the mix running the deck out front wins over one
 ///   cued in the headphones;
 /// - else a playing one: decks here start with their fader down and the skin
@@ -125,6 +127,7 @@ class HarmonicMatch : public QObject {
     struct DeckControls {
         ControlProxy* pPlay;
         ControlProxy* pKey;
+        ControlProxy* pMaster;
     };
 
     Mode m_mode;

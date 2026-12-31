@@ -143,9 +143,14 @@ void HarmonicMatch::slotNumDecksChanged(double value) {
                 new ControlProxy(group,
                         QStringLiteral("key"),
                         this,
+                        ControlFlag::NoAssertIfMissing),
+                new ControlProxy(group,
+                        QStringLiteral("tempo_master"),
+                        this,
                         ControlFlag::NoAssertIfMissing)};
         controls.pPlay->connectValueChanged(this, &HarmonicMatch::updateReferenceKey);
         controls.pKey->connectValueChanged(this, &HarmonicMatch::updateReferenceKey);
+        controls.pMaster->connectValueChanged(this, &HarmonicMatch::updateReferenceKey);
         m_decks.append(controls);
     }
     updateReferenceKey();
@@ -170,6 +175,11 @@ void HarmonicMatch::slotTrackChanged(const QString& group) {
 }
 
 int HarmonicMatch::referenceDeck() const {
+    for (int deck : m_loadedDecks) {
+        if (deck < m_decks.size() && m_decks.at(deck).pMaster->toBool()) {
+            return deck;
+        }
+    }
     // PlayerInfo only re-polls the audible deck every 2 s, so it can still
     // name a deck that was just ejected.
     if (m_loadedDecks.contains(m_audibleDeck)) {
