@@ -75,7 +75,15 @@ SPLASH=
 UDISKIE=
 trap 'kill $SPLASH $UDISKIE 2>/dev/null' EXIT
 if [ -x /opt/rx3-@V@/bin/rx3-splash ]; then
-    /opt/rx3-@V@/bin/rx3-splash /opt/rx3-@V@/share/splash.ppm 2>/dev/null &
+    # The logo that was picked in the menu. Without one, the program looks for a
+    # logo on the USB drives and puts it there while the splash is up.
+    LOGO="$CFG/loading-logo.ppm"
+    if [ ! -e "$LOGO" ]; then
+        LOGO="${XDG_RUNTIME_DIR:-$CFG}/rx3-@NAME@-logo.ppm"
+        rm -f "$LOGO"
+        export RX3_SPLASH_NEXT="$LOGO"
+    fi
+    /opt/rx3-@V@/bin/rx3-splash /opt/rx3-@V@/share/splash.ppm 60 "$LOGO" 2>/dev/null &
     SPLASH=$!
     export RX3_SPLASH_PID=$SPLASH
 fi
@@ -161,6 +169,7 @@ if [ -e "$TRYING" ]; then
 fi
 /opt/rx3-@V@/bin/mixxx --settings-path "$CFG" "$@"
 CODE=$?
+[ -z "$RX3_SPLASH_NEXT" ] || rm -f "$RX3_SPLASH_NEXT"
 [ -z "$WATCH" ] || kill $WATCH 2>/dev/null
 # The program can not log its own crash. 135 is a file that could not be read, 137
 # out of memory or stopped by force, 139 a bug. The last five logs are kept.

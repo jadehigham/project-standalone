@@ -29,6 +29,7 @@ class AudioDeviceSettings;
 class ControllerSettings;
 class PowerOnStart;
 class SoftwareUpdate;
+class LoadingLogo;
 class SystemSettings;
 class CharacterPriority;
 class CrossfaderAssignLock;
@@ -167,6 +168,7 @@ class CoreServices : public QObject {
     std::unique_ptr<ControllerSettings> m_pControllerSettings;
     std::unique_ptr<SystemSettings> m_pSystemSettings;
     std::unique_ptr<SoftwareUpdate> m_pSoftwareUpdate;
+    std::unique_ptr<LoadingLogo> m_pLoadingLogo;
     std::unique_ptr<PowerOnStart> m_pPowerOnStart;
     // Constructed after SystemSettings, which is what it enumerates and watches
     // removable drives through.

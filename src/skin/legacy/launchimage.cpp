@@ -9,6 +9,8 @@
 #include <QVBoxLayout>
 
 #include "moc_launchimage.cpp"
+#include "preferences/loadinglogo.h"
+#include "util/usblogo.h"
 #include "util/versionstore.h"
 
 LaunchImage::LaunchImage(QWidget* pParent, const QString& styleSheet)
@@ -39,7 +41,8 @@ LaunchImage::LaunchImage(QWidget* pParent, const QString& styleSheet)
         setStyleSheet(styleSheet);
     }
 
-    QLabel *label = new QLabel(this);
+    m_pLabel = new QLabel(this);
+    m_pLabel->setAlignment(Qt::AlignCenter);
 
     m_pProgressBar = new QProgressBar(this);
     m_pProgressBar->setTextVisible(false);
@@ -47,7 +50,7 @@ LaunchImage::LaunchImage(QWidget* pParent, const QString& styleSheet)
     QHBoxLayout* hbox = new QHBoxLayout(this);
     QVBoxLayout* vbox = new QVBoxLayout();
     vbox->addStretch();
-    vbox->addWidget(label);
+    vbox->addWidget(m_pLabel);
     vbox->addWidget(m_pProgressBar);
     vbox->addStretch();
     hbox->addStretch();
@@ -55,10 +58,45 @@ LaunchImage::LaunchImage(QWidget* pParent, const QString& styleSheet)
     hbox->addStretch();
 }
 
+LaunchImage::~LaunchImage() = default;
+
 void LaunchImage::progress(int value, const QString& serviceName) {
     m_pProgressBar->setValue(value);
     // TODO: show serviceName
     Q_UNUSED(serviceName);
+
+    // At the end the player screen is up right away, a new logo would only flash.
+    if (m_pUsbLogoSearch && value < 100) {
+        showLogo(m_pUsbLogoSearch->take());
+    }
+}
+
+void LaunchImage::showChosenLogo(const UserSettingsPointer& pConfig) {
+    switch (LoadingLogo::choice(pConfig)) {
+    case LoadingLogo::Choice::Automatic:
+        m_pUsbLogoSearch = std::make_unique<mixxx::UsbLogoSearch>();
+        break;
+    case LoadingLogo::Choice::Saved:
+        showLogo(LoadingLogo::saved(pConfig).image);
+        break;
+    case LoadingLogo::Choice::Standalone:
+        break;
+    }
+}
+
+void LaunchImage::showLogo(const QImage& logo) {
+    if (logo.isNull()) {
+        return;
+    }
+    QPixmap pixmap = QPixmap::fromImage(logo);
+    // The style sheet of the skin sets how large the image may be.
+    m_pLabel->ensurePolished();
+    const QSize maxSize = m_pLabel->maximumSize();
+    if (pixmap.width() > maxSize.width() || pixmap.height() > maxSize.height()) {
+        pixmap = pixmap.scaled(maxSize, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    }
+    m_pLabel->setStyleSheet(QStringLiteral("image: none;"));
+    m_pLabel->setPixmap(pixmap);
 }
 
 void LaunchImage::paintEvent(QPaintEvent *)
