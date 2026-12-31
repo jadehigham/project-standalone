@@ -41,7 +41,11 @@ ControlPotmeter::ControlPotmeter(const ConfigKey& key,
     m_controls.setIsDefault(get() == default_value);
 }
 
-ControlPotmeter::~ControlPotmeter() = default;
+ControlPotmeter::~ControlPotmeter() {
+    // Before m_controls goes away, which privateValueChanged() uses.
+    // ~ControlObject() would be too late.
+    m_pControl->disconnectListener(this);
+}
 
 void ControlPotmeter::setStepCount(int count) {
     m_controls.setStepCount(count);

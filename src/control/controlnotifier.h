@@ -48,6 +48,15 @@ class ControlNotifier {
         sem_post(&m_sem);
     }
 
+    /// Held while valueChanged() is emitted. An object that listens to a
+    /// deferred control and is about to be destroyed takes it to disconnect,
+    /// so that it can not go away under a slot that is still running here.
+    /// Recursive, because a receiver may destroy a listener itself. Never
+    /// taken by the engine thread.
+    std::recursive_mutex& emitMutex() {
+        return m_emitMutex;
+    }
+
     ~ControlNotifier();
 
   private:
@@ -61,6 +70,7 @@ class ControlNotifier {
     std::atomic<bool> m_stop{false};
     // Guards m_controls. Never taken by the engine thread.
     std::mutex m_mutex;
+    std::recursive_mutex m_emitMutex;
     std::vector<QWeakPointer<ControlDoublePrivate>> m_controls;
     std::thread m_thread;
 };

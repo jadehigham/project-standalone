@@ -333,6 +333,15 @@ void ControlDoublePrivate::emitDeferredNotify() {
     emit valueChanged(get(), pSender);
 }
 
+void ControlDoublePrivate::disconnectListener(QObject* pListener) {
+    if (!m_deferredNotifyEnabled.load(std::memory_order_acquire)) {
+        return;
+    }
+    const std::lock_guard<std::recursive_mutex> lock(
+            ControlNotifier::instance().emitMutex());
+    disconnect(this, nullptr, pListener, nullptr);
+}
+
 void ControlDoublePrivate::setAndConfirm(double value, QObject* pSender) {
     setInner(value, pSender);
 }
