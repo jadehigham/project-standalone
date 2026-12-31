@@ -1,5 +1,5 @@
 // Tests for the Bite DJ compatible-key row tint: the Camelot-wheel rule, the
-// reference following the audible (else playing, else last loaded) deck's
+// reference following the master (else audible, playing, last loaded) deck's
 // playing key, and the tint on a Rekordbox playlist row (text-only key, no
 // key_id column).
 #include "library/harmonicmatch.h"
@@ -253,6 +253,48 @@ TEST_F(HarmonicMatchTest, ReferenceWithoutAudibleDeck) {
     plays[0]->set(0.0);
     QCoreApplication::processEvents();
     EXPECT_EQ(E_MINOR, match.referenceKey());
+}
+
+TEST_F(HarmonicMatchTest, ReferenceFollowsMasterLight) {
+    m_numDecks.set(2);
+    std::vector<std::unique_ptr<ControlObject>> controls;
+    ControlObject* plays[2];
+    ControlObject* masters[2];
+    for (int i = 0; i < 2; ++i) {
+        const QString group = QStringLiteral("[Channel%1]").arg(i + 1);
+        for (const char* item : {"pregain", "volume", "orientation"}) {
+            controls.push_back(std::make_unique<ControlObject>(ConfigKey(group, item)));
+        }
+        controls.push_back(std::make_unique<ControlObject>(ConfigKey(group, "play")));
+        plays[i] = controls.back().get();
+        controls.push_back(std::make_unique<ControlObject>(ConfigKey(group, "tempo_master")));
+        masters[i] = controls.back().get();
+        controls.push_back(std::make_unique<ControlObject>(ConfigKey(group, "key")));
+        controls.back()->set(KeyUtils::keyToNumericValue(i == 0 ? A_MINOR : E_MINOR));
+    }
+    HarmonicMatch::destroy();
+    HarmonicMatch& match = HarmonicMatch::instance();
+    match.setMode(HarmonicMatch::Mode::SameKey);
+    const auto pTrack = Track::newTemporary(
+            mixxx::FileAccess(mixxx::FileInfo(kTrackLocation)));
+    PlayerInfo::instance().setTrackInfo(QStringLiteral("[Channel1]"), pTrack);
+    PlayerInfo::instance().setTrackInfo(QStringLiteral("[Channel2]"), pTrack);
+
+    // Both play. Without a master the deck loaded last would win.
+    plays[0]->set(1.0);
+    plays[1]->set(1.0);
+    masters[0]->set(1.0);
+    QCoreApplication::processEvents();
+    EXPECT_EQ(A_MINOR, match.referenceKey());
+    EXPECT_EQ(1, match.referenceDeckNumber());
+
+    QSignalSpy spy(&match, &HarmonicMatch::matchChanged);
+    masters[0]->set(0.0);
+    masters[1]->set(1.0);
+    QCoreApplication::processEvents();
+    EXPECT_EQ(E_MINOR, match.referenceKey());
+    EXPECT_EQ(2, match.referenceDeckNumber());
+    EXPECT_GE(spy.count(), 1);
 }
 
 TEST_F(HarmonicMatchTest, ExternalModelTitleIsTinted) {
