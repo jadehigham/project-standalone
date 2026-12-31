@@ -8,7 +8,6 @@
 #include <QPen>
 #include <QVBoxLayout>
 #include <algorithm>
-#include <array>
 #include <cmath>
 
 #include "analyzer/analyzerprogress.h"
@@ -36,20 +35,16 @@ namespace {
 // normalized.
 constexpr float kNormalizedPeakHeight = 0.85f;
 
-/// The height to draw for a level of the overview, both up to 255. Loud music
-/// is near the top nearly all the time, which made the overview a solid block.
-/// The curve keeps the loudest parts and lowers the others, so that breaks and
-/// drops can be told apart. Only the picture changes, never the sound. Being a
-/// power, it does not depend on how loud the track is as a whole.
-int overviewHeight(unsigned char level) {
-    static const auto s_heights = [] {
-        std::array<int, 256> heights;
-        for (int i = 0; i < 256; ++i) {
-            heights[i] = static_cast<int>(std::lround(255.0 * std::pow(i / 255.0, 1.5)));
-        }
-        return heights;
-    }();
-    return s_heights[level];
+OverviewImage::Style imageStyle(WOverview::Type type) {
+    switch (type) {
+    case WOverview::Type::Filtered:
+        return OverviewImage::Style::Filtered;
+    case WOverview::Type::HSV:
+        return OverviewImage::Style::HSV;
+    case WOverview::Type::RGB:
+        break;
+    }
+    return OverviewImage::Style::RGB;
 }
 
 // Horizontal and vertical margin around the widget where we accept play pos dragging.
@@ -363,7 +358,7 @@ void WOverview::slotWaveformSummaryUpdated() {
         // without a null in between (RekordboxWaveform), so a different one
         // starts the pixmap over instead of drawing over the old one.
         if (m_pWaveform != pPrevious) {
-            m_waveformSourceImage = QImage();
+            m_pSourceImage.reset();
             m_actualCompletion = 0;
             m_waveformPeak = -1.0;
             m_pixmapDone = false;
@@ -381,7 +376,7 @@ void WOverview::slotWaveformSummaryUpdated() {
         }
     } else {
         // Null waveform pointer means waveform was cleared.
-        m_waveformSourceImage = QImage();
+        m_pSourceImage.reset();
         m_analyzerProgress = kAnalyzerProgressUnknown;
         m_actualCompletion = 0;
         m_waveformPeak = -1.0;
@@ -439,7 +434,7 @@ void WOverview::slotLoadingTrack(TrackPointer pNewTrack, TrackPointer pOldTrack)
                 &WOverview::slotBeatsUpdated);
     }
 
-    m_waveformSourceImage = QImage();
+    m_pSourceImage.reset();
     m_analyzerProgress = kAnalyzerProgressUnknown;
     m_actualCompletion = 0;
     m_waveformPeak = -1.0;
@@ -525,7 +520,7 @@ void WOverview::slotTypeControlChanged(double v) {
 
     m_type = type;
     m_pWaveform.clear();
-    m_waveformSourceImage = QImage();
+    m_pSourceImage.reset();
     slotWaveformSummaryUpdated();
 }
 
@@ -804,7 +799,8 @@ void WOverview::drawAxis(QPainter* pPainter) {
 
 void WOverview::drawWaveformPixmap(QPainter* pPainter) {
     WaveformWidgetFactory* widgetFactory = WaveformWidgetFactory::instance();
-    if (!m_waveformSourceImage.isNull()) {
+    if (m_pSourceImage) {
+        const QImage& sourceImage = m_pSourceImage->image();
         PainterScope painterScope(pPainter);
         float diffGain;
         bool normalize = widgetFactory->isOverviewNormalized();
@@ -821,10 +817,10 @@ void WOverview::drawWaveformPixmap(QPainter* pPainter) {
         if (m_diffGain != diffGain || m_waveformImageScaled.isNull()) {
             QRect sourceRect(0,
                     static_cast<int>(diffGain),
-                    m_waveformSourceImage.width(),
-                    m_waveformSourceImage.height() -
+                    sourceImage.width(),
+                    sourceImage.height() -
                             2 * static_cast<int>(diffGain));
-            QImage croppedImage = m_waveformSourceImage.copy(sourceRect);
+            QImage croppedImage = sourceImage.copy(sourceRect);
             if (m_orientation == Qt::Vertical) {
                 // Rotate pixmap
                 croppedImage = croppedImage.transformed(QTransform(0, 1, 1, 0, 0, 0));
@@ -841,7 +837,7 @@ void WOverview::drawWaveformPixmap(QPainter* pPainter) {
 
 void WOverview::drawPlayedOverlay(QPainter* pPainter) {
     // Overlay the played part of the overview-waveform with a skin defined color
-    if (!m_waveformSourceImage.isNull() && m_playedOverlayColor.alpha() > 0) {
+    if (m_pSourceImage && m_playedOverlayColor.alpha() > 0) {
         if (m_orientation == Qt::Vertical) {
             pPainter->fillRect(0,
                     0,
@@ -1484,7 +1480,7 @@ void WOverview::drawMarkLabels(QPainter* pPainter, const float offset, const flo
 }
 
 void WOverview::drawPassthroughOverlay(QPainter* pPainter) {
-    if (!m_waveformSourceImage.isNull() && m_passthroughOverlayColor.alpha() > 0) {
+    if (m_pSourceImage && m_passthroughOverlayColor.alpha() > 0) {
         // Overlay the entire overview-waveform with a skin defined color
         pPainter->fillRect(rect(), m_passthroughOverlayColor);
     }
@@ -1503,21 +1499,16 @@ bool WOverview::drawNextPixmapPart() {
         return false;
     }
 
-    if (m_waveformSourceImage.isNull()) {
-        // Waveform pixmap twice the height of the viewport to be scalable
-        // by total_gain
-        // We keep full range waveform data to scale it on paint
-        m_waveformSourceImage = QImage(
-                static_cast<int>(trackSamples / audioVisualRatio / 2) + 1,
-                2 * 255,
-                QImage::Format_ARGB32_Premultiplied);
-        m_waveformSourceImage.fill(QColor(0, 0, 0, 0).value());
-        if (dataSize / 2 != m_waveformSourceImage.width()) {
+    if (!m_pSourceImage) {
+        // Twice the height of the viewport to be scalable by total_gain. We
+        // keep full range waveform data to scale it on paint.
+        const int width = static_cast<int>(trackSamples / audioVisualRatio / 2) + 1;
+        m_pSourceImage = OverviewImage::get(pWaveform, imageStyle(m_type), m_signalColors, width);
+        if (dataSize / 2 != width) {
             qWarning() << "Track duration has changed since last analysis"
-                       << m_waveformSourceImage.width() << "!=" << dataSize / 2;
+                       << width << "!=" << dataSize / 2;
         }
     }
-    DEBUG_ASSERT(!m_waveformSourceImage.isNull());
 
     // Always multiple of 2
     const int waveformCompletion = pWaveform->getCompletion();
@@ -1538,16 +1529,9 @@ bool WOverview::drawNextPixmapPart() {
     //  << "waveformCompletion:" << waveformCompletion
     //  << "completionIncrement:" << completionIncrement;
 
-    QPainter painter(&m_waveformSourceImage);
-    painter.translate(0.0, static_cast<double>(m_waveformSourceImage.height()) / 2.0);
-
-    if (m_type == Type::Filtered) {
-        drawNextPixmapPartLMH(&painter, pWaveform, nextCompletion);
-    } else if (m_type == Type::HSV) {
-        drawNextPixmapPartHSV(&painter, pWaveform, nextCompletion);
-    } else { // Type::RGB:
-        drawNextPixmapPartRGB(&painter, pWaveform, nextCompletion);
-    }
+    m_pSourceImage->advanceTo(nextCompletion);
+    m_waveformPeak = m_pSourceImage->peak();
+    m_actualCompletion = nextCompletion;
 
     m_waveformImageScaled = QImage();
     m_diffGain = 0;
@@ -1559,212 +1543,6 @@ bool WOverview::drawNextPixmapPart() {
     }
 
     return true;
-}
-
-void WOverview::drawNextPixmapPartHSV(QPainter* pPainter,
-        ConstWaveformPointer pWaveform,
-        const int nextCompletion) {
-    DEBUG_ASSERT(!m_waveformSourceImage.isNull());
-    ScopedTimer t(QStringLiteral("WOverview::drawNextPixmapPartHSV"));
-
-    // Get HSV of low color.
-    float h, s, v;
-    getHsvF(m_signalColors.getLowColor(), &h, &s, &v);
-
-    QColor color;
-    float lo, hi, total;
-
-    unsigned char maxLow[2] = {0, 0};
-    unsigned char maxHigh[2] = {0, 0};
-    unsigned char maxMid[2] = {0, 0};
-    unsigned char maxAll[2] = {0, 0};
-
-    int currentCompletion = 0;
-    for (int currentCompletion = m_actualCompletion;
-            currentCompletion < nextCompletion;
-            currentCompletion += 2) {
-        maxAll[0] = pWaveform->getAll(currentCompletion);
-        maxAll[1] = pWaveform->getAll(currentCompletion + 1);
-        if (maxAll[0] || maxAll[1]) {
-            maxLow[0] = pWaveform->getLow(currentCompletion);
-            maxLow[1] = pWaveform->getLow(currentCompletion + 1);
-            maxMid[0] = pWaveform->getMid(currentCompletion);
-            maxMid[1] = pWaveform->getMid(currentCompletion + 1);
-            maxHigh[0] = pWaveform->getHigh(currentCompletion);
-            maxHigh[1] = pWaveform->getHigh(currentCompletion + 1);
-
-            total = (maxLow[0] + maxLow[1] + maxMid[0] + maxMid[1] +
-                            maxHigh[0] + maxHigh[1]) *
-                    1.2f;
-
-            // Prevent division by zero
-            if (total > 0) {
-                // Normalize low and high
-                // (mid not need, because it not change the color)
-                lo = (maxLow[0] + maxLow[1]) / total;
-                hi = (maxHigh[0] + maxHigh[1]) / total;
-            } else {
-                lo = hi = 0.0;
-            }
-
-            // Set color
-            color.setHsvF(h, 1.0f - hi, 1.0f - lo);
-
-            pPainter->setPen(color);
-            pPainter->drawLine(QPoint(currentCompletion / 2, -overviewHeight(maxAll[0])),
-                    QPoint(currentCompletion / 2, overviewHeight(maxAll[1])));
-        }
-    }
-
-    // Evaluate waveform ratio peak
-    for (currentCompletion = m_actualCompletion;
-            currentCompletion < nextCompletion;
-            currentCompletion += 2) {
-        m_waveformPeak = math_max3(
-                m_waveformPeak,
-                static_cast<float>(overviewHeight(pWaveform->getAll(currentCompletion))),
-                static_cast<float>(overviewHeight(pWaveform->getAll(currentCompletion + 1))));
-    }
-
-    m_actualCompletion = nextCompletion;
-}
-
-void WOverview::drawNextPixmapPartLMH(QPainter* pPainter,
-        ConstWaveformPointer pWaveform,
-        const int nextCompletion) {
-    DEBUG_ASSERT(!m_waveformSourceImage.isNull());
-    ScopedTimer t(QStringLiteral("WOverview::drawNextPixmapPartLMH"));
-
-    QColor lowColor = m_signalColors.getLowColor();
-    QPen lowColorPen(QBrush(lowColor), 1);
-
-    QColor midColor = m_signalColors.getMidColor();
-    QPen midColorPen(QBrush(midColor), 1);
-
-    QColor highColor = m_signalColors.getHighColor();
-    QPen highColorPen(QBrush(highColor), 1);
-
-    int currentCompletion = 0;
-    for (currentCompletion = m_actualCompletion;
-            currentCompletion < nextCompletion;
-            currentCompletion += 2) {
-        const int lowNeg = overviewHeight(pWaveform->getLow(currentCompletion));
-        const int lowPos = overviewHeight(pWaveform->getLow(currentCompletion + 1));
-        if (lowPos || lowNeg) {
-            pPainter->setPen(lowColorPen);
-            pPainter->drawLine(QPoint(currentCompletion / 2, -lowNeg),
-                    QPoint(currentCompletion / 2, lowPos));
-        }
-    }
-
-    for (currentCompletion = m_actualCompletion;
-            currentCompletion < nextCompletion;
-            currentCompletion += 2) {
-        pPainter->setPen(midColorPen);
-        pPainter->drawLine(QPoint(currentCompletion / 2,
-                                   -overviewHeight(pWaveform->getMid(currentCompletion))),
-                QPoint(currentCompletion / 2,
-                        overviewHeight(pWaveform->getMid(currentCompletion + 1))));
-    }
-
-    for (currentCompletion = m_actualCompletion;
-            currentCompletion < nextCompletion;
-            currentCompletion += 2) {
-        pPainter->setPen(highColorPen);
-        pPainter->drawLine(QPoint(currentCompletion / 2,
-                                   -overviewHeight(pWaveform->getHigh(currentCompletion))),
-                QPoint(currentCompletion / 2,
-                        overviewHeight(pWaveform->getHigh(currentCompletion + 1))));
-    }
-
-    // Evaluate waveform ratio peak
-
-    for (currentCompletion = m_actualCompletion;
-            currentCompletion < nextCompletion;
-            currentCompletion += 2) {
-        m_waveformPeak = math_max3(
-                m_waveformPeak,
-                static_cast<float>(overviewHeight(pWaveform->getAll(currentCompletion))),
-                static_cast<float>(overviewHeight(pWaveform->getAll(currentCompletion + 1))));
-    }
-
-    m_actualCompletion = nextCompletion;
-}
-
-void WOverview::drawNextPixmapPartRGB(QPainter* pPainter,
-        ConstWaveformPointer pWaveform,
-        const int nextCompletion) {
-    DEBUG_ASSERT(!m_waveformSourceImage.isNull());
-    ScopedTimer t(QStringLiteral("WOverview::drawNextPixmapPartRGB"));
-
-    QColor color;
-
-    float lowColor_r, lowColor_g, lowColor_b;
-    getRgbF(m_signalColors.getRgbLowColor(), &lowColor_r, &lowColor_g, &lowColor_b);
-
-    float midColor_r, midColor_g, midColor_b;
-    getRgbF(m_signalColors.getRgbMidColor(), &midColor_r, &midColor_g, &midColor_b);
-
-    float highColor_r, highColor_g, highColor_b;
-    getRgbF(m_signalColors.getRgbHighColor(), &highColor_r, &highColor_g, &highColor_b);
-
-    int currentCompletion = 0;
-    for (currentCompletion = m_actualCompletion;
-            currentCompletion < nextCompletion;
-            currentCompletion += 2) {
-        const int left = overviewHeight(pWaveform->getAll(currentCompletion));
-        const int right = overviewHeight(pWaveform->getAll(currentCompletion + 1));
-
-        // Retrieve "raw" LMH values from waveform
-        float low = static_cast<float>(pWaveform->getLow(currentCompletion));
-        float mid = static_cast<float>(pWaveform->getMid(currentCompletion));
-        float high = static_cast<float>(pWaveform->getHigh(currentCompletion));
-
-        // Do matrix multiplication
-        float red = low * lowColor_r + mid * midColor_r + high * highColor_r;
-        float green = low * lowColor_g + mid * midColor_g + high * highColor_g;
-        float blue = low * lowColor_b + mid * midColor_b + high * highColor_b;
-
-        // Normalize and draw
-        float max = math_max3(red, green, blue);
-        if (max > 0.0) {
-            color.setRgbF(red / max, green / max, blue / max);
-            pPainter->setPen(color);
-            pPainter->drawLine(QPointF(currentCompletion / 2, -left),
-                    QPointF(currentCompletion / 2, 0));
-        }
-
-        // Retrieve "raw" LMH values from waveform
-        low = static_cast<float>(pWaveform->getLow(currentCompletion + 1));
-        mid = static_cast<float>(pWaveform->getMid(currentCompletion + 1));
-        high = static_cast<float>(pWaveform->getHigh(currentCompletion + 1));
-
-        // Do matrix multiplication
-        red = low * lowColor_r + mid * midColor_r + high * highColor_r;
-        green = low * lowColor_g + mid * midColor_g + high * highColor_g;
-        blue = low * lowColor_b + mid * midColor_b + high * highColor_b;
-
-        // Normalize and draw
-        max = math_max3(red, green, blue);
-        if (max > 0.0) {
-            color.setRgbF(red / max, green / max, blue / max);
-            pPainter->setPen(color);
-            pPainter->drawLine(QPointF(currentCompletion / 2, 0),
-                    QPointF(currentCompletion / 2, right));
-        }
-    }
-
-    // Evaluate waveform ratio peak
-    for (currentCompletion = m_actualCompletion;
-            currentCompletion < nextCompletion;
-            currentCompletion += 2) {
-        m_waveformPeak = math_max3(
-                m_waveformPeak,
-                static_cast<float>(overviewHeight(pWaveform->getAll(currentCompletion))),
-                static_cast<float>(overviewHeight(pWaveform->getAll(currentCompletion + 1))));
-    }
-
-    m_actualCompletion = nextCompletion;
 }
 
 void WOverview::paintText(const QString& text, QPainter* pPainter) {
