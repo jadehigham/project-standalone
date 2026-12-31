@@ -669,6 +669,10 @@ void WTrackTableView::onSearch(const QString& text) {
         return;
     }
 
+    // Nothing else repaints a list that was empty and stays empty, and the text
+    // in it names the search. Painted once this has run.
+    viewport()->update();
+
     saveCurrentViewState();
     bool queryIsLessSpecific = SearchQueryParser::queryIsLessSpecific(
             pTrackModel->currentSearch(), text);
@@ -1254,19 +1258,30 @@ void WTrackTableView::paintEvent(QPaintEvent* pEvent) {
     if (!model() || model()->rowCount() > 0) {
         return;
     }
-    const SystemSettings* pSettings = SystemSettings::tryInstance();
     const TrackModel* pTrackModel = getTrackModel();
-    if (!pSettings || !pTrackModel ||
-            !pSettings->hasUnreadableLibrary(pTrackModel->backingLocation())) {
+    if (!pTrackModel) {
         return;
     }
-    // An empty list alone looks as if there were no songs.
+    // An empty list alone looks as if there were no songs, or as if the search
+    // had not run.
+    const SystemSettings* pSettings = SystemSettings::tryInstance();
+    QString message;
+    if (pSettings && pSettings->hasUnreadableLibrary(pTrackModel->backingLocation())) {
+        message = SystemSettings::unreadableLibraryText();
+    } else {
+        // The search stays on when its page is closed, so name it.
+        const QString search = pTrackModel->currentSearch().trimmed();
+        if (search.isEmpty()) {
+            return;
+        }
+        message = tr("No tracks found for \"%1\"").arg(search);
+    }
     QPainter painter(viewport());
     painter.setFont(font());
     painter.setPen(palette().color(QPalette::Text));
     painter.drawText(viewport()->rect().adjusted(18, 24, -18, 0),
             Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap,
-            SystemSettings::unreadableLibraryText());
+            message);
 }
 
 void WTrackTableView::resizeEvent(QResizeEvent* event) {
