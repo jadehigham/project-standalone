@@ -1,4 +1,4 @@
-version=0.12.7
-size=7862060
-sha256=47c37115b5bf383288ee42eedfdd3d9b9f4ad41664753a9835b48149c04dd530
-notes=Decks closer together, level artwork, and searches say when nothing matches
+version=0.12.8
+size=7889576
+sha256=465ddb2441788bb7b24eceb1367695dfa4896086c85060917ecb47e049cb6bd1
+notes=MASTER sign, green tracks follow the master, your own loading logo
