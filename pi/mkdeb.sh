@@ -2,11 +2,20 @@
 # inside tx chroot: mkdeb.sh v1 bitedj "desc"
 set -e; V=$1 N=$2 MORE= VERSION=${VERSION:-0.12.8}; D=/w/deb-$N; rm -rf "$D"; mkdir -p "$D"
 DESTDIR=$D cmake --install /w/$V --strip >/w/inst-$V.log
-# Not needed on this unit: the 38 MB manual of Mixxx, and in v1 the files for
-# controllers of other makers, which are all read at every start.
-rm -f $D/opt/rx3-$V/share/doc/mixxx/Mixxx-Manual.pdf
+# Not needed on this unit: the 38 MB manual of Mixxx and its keyboard sheet, and
+# in v1 the files for controllers of other makers, which are all read at every
+# start, with the scripts that only those use.
+rm -f $D/opt/rx3-$V/share/doc/mixxx/Mixxx-Manual.pdf $D/opt/rx3-$V/share/doc/mixxx/Mixxx-Keyboard-Shortcuts.pdf
 if [ $V = v1 ]; then
     find $D/opt/rx3-$V/share/mixxx/controllers -maxdepth 1 \( -name '*.midi.xml' -o -name '*.hid.xml' -o -name '*.bulk.xml' \) ! -name 'Pioneer*' ! -name 'bitedj*' -delete
+    (
+        cd $D/opt/rx3-$V/share/mixxx/controllers
+        for script in *.js; do
+            # The app itself loads this one for every controller
+            [ "$script" = common-controller-scripts.js ] && continue
+            grep -qF "\"$script\"" ./*.xml || rm -f "$script"
+        done
+    )
 fi
 P=$D/opt/rx3-$V; mkdir -p $P/defaults $D/DEBIAN $D/usr/bin $D/usr/share/applications $D/usr/share/doc/rx3-$N $D/etc/security/limits.d
 cp -r /w/pkg/settings-$V/. $P/defaults/
