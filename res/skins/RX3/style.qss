@@ -384,15 +384,12 @@ WBeatSpinBox::up-button {
 }
 
 #PowerOnSegmented,
-#ScreenRotSegmented,
 #ScreenModeSegmented {
   qproperty-layoutAlignment: 'AlignRight | AlignVCenter';
 }
 
 #PowerOnSegmented #SettingsSegmentLeft,
 #PowerOnSegmented #SettingsSegmentRight,
-#ScreenRotSegmented #SettingsSegmentLeft,
-#ScreenRotSegmented #SettingsSegmentRight,
 #ScreenModeSegmented #SettingsSegmentLeft,
 #ScreenModeSegmented #SettingsSegmentRight {
   min-width: 0;
