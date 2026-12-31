@@ -2,6 +2,14 @@
 
 What is new in each version of Project Standalone, newest first. Install updates on the Pi from **MENU > SYSTEM > UPDATES**; it always goes straight to the newest version.
 
+## 0.12.9
+
+- **Lighter.** Less work for the processor while the decks are paused, faster loading of the mini waveforms, less memory, and a smaller download. It looks the same.
+- **Patch notes.** MENU > SYSTEM > UPDATES shows a link and a QR code to this page.
+- Fixed: it closed when the remote shell or terminal it was started from went away.
+- Fixed: a rare crash while closing.
+- It does not open while an update is being installed.
+
 ## 0.12.8 (31 December 2026)
 
 - **MASTER button on each deck.** The deck that started first is the master, until it stops or its channel fader is at zero while the other deck plays. Tap MASTER to pick a deck yourself.
