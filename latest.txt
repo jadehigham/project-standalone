@@ -1,4 +1,4 @@
-version=0.12.8
-size=7889576
-sha256=465ddb2441788bb7b24eceb1367695dfa4896086c85060917ecb47e049cb6bd1
-notes=MASTER sign, green tracks follow the master, your own loading logo
+version=0.12.9
+size=7340656
+sha256=a3de4c605a0781e624c5de9ca448eff54c06493f89ed714aee6c2977039ab7e0
+notes=Patch notes: github.com/jadehigham/project-standalone/blob/main/PATCHNOTES.md
